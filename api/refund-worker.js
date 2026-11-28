@@ -8,8 +8,6 @@ const MAX_REFUND_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 function getConfig() {
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_SECRET_KEY;
-
-  // Server Key khusus worker, bukan Server Key pembayaran lama.
   const serverKey = process.env.MIDTRANS_WORKER_SERVER_KEY;
 
   const mode = String(process.env.MIDTRANS_MODE || "").toLowerCase();
@@ -56,8 +54,18 @@ async function supabaseRequest(path, options = {}) {
 
 async function readEligibleOrders() {
   const query = new URLSearchParams({
-    select:
-      "order_id,selling_price,payment_status,topup_status,refund_status,refund_key,refund_amount,refund_requested_at",
+    select: [
+      "order_id",
+      "midtrans_transaction_id",
+      "created_at",
+      "selling_price",
+      "payment_status",
+      "topup_status",
+      "refund_status",
+      "refund_key",
+      "refund_amount",
+      "refund_requested_at"
+    ].join(","),
     payment_status: "eq.paid",
     topup_status: "eq.failed",
     refund_status: "in.(not_requested,requesting,requested)",
@@ -112,20 +120,39 @@ function midtransHeaders() {
   return {
     Authorization:
       `Basic ${Buffer.from(`${serverKey}:`).toString("base64")}`,
-    Accept: "application/json"
+    Accept: "application/json",
+    "Content-Type": "application/json",
+    "transaction-source": "SNAP_API"
   };
 }
 
-async function midtransStatus(orderId) {
-  const { baseUrl } = getConfig();
+function getTransactionId(order) {
+  const transactionId = String(
+    order.midtrans_transaction_id || ""
+  ).trim();
 
-  const response = await fetch(
-    `${baseUrl}/v2/${encodeURIComponent(orderId)}/status`,
-    {
-      headers: midtransHeaders(),
-      signal: AbortSignal.timeout(15000)
-    }
-  );
+  if (!transactionId) {
+    throw new Error(
+      "midtrans_transaction_id kosong di database"
+    );
+  }
+
+  return transactionId;
+}
+
+async function midtransRequest(order, action, body = null) {
+  const { baseUrl } = getConfig();
+  const transactionId = getTransactionId(order);
+
+  const url =
+    `${baseUrl}/v2/${encodeURIComponent(transactionId)}/${action}`;
+
+  const response = await fetch(url, {
+    method: action === "status" ? "GET" : "POST",
+    headers: midtransHeaders(),
+    ...(body ? { body: JSON.stringify(body) } : {}),
+    signal: AbortSignal.timeout(20000)
+  });
 
   const raw = await response.text();
   let data;
@@ -133,62 +160,75 @@ async function midtransStatus(orderId) {
   try {
     data = raw ? JSON.parse(raw) : {};
   } catch {
-    throw new Error("Respons Status API Midtrans bukan JSON valid");
+    throw new Error(
+      `Respons Midtrans ${action} bukan JSON valid`
+    );
   }
 
   if (!response.ok) {
     throw new Error(
-      `Midtrans status gagal (${response.status}): ${raw}`
+      `Midtrans ${action} gagal (${response.status}): ${raw}`
     );
-  }
-
-  if (String(data.order_id) !== String(orderId)) {
-    throw new Error("Order ID Midtrans tidak cocok");
   }
 
   return data;
 }
 
-async function sendRefund(orderId, amount, key) {
-  const { baseUrl } = getConfig();
+async function midtransStatus(order) {
+  const expectedTransactionId = getTransactionId(order);
+  const data = await midtransRequest(order, "status");
 
-  const response = await fetch(
-    `${baseUrl}/v2/${encodeURIComponent(orderId)}/refund`,
-    {
-      method: "POST",
-      headers: {
-        ...midtransHeaders(),
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        refund_key: key,
-        amount,
-        reason: "Top-up Digiflazz gagal"
-      }),
-      signal: AbortSignal.timeout(20000)
-    }
-  );
-
-  const raw = await response.text();
-  let data;
-
-  try {
-    data = raw ? JSON.parse(raw) : {};
-  } catch {
-    throw new Error("Respons refund Midtrans bukan JSON valid");
-  }
-
-  if (!response.ok) {
+  if (
+    String(data.transaction_id || "") !== expectedTransactionId
+  ) {
     throw new Error(
-      `Midtrans refund gagal (${response.status}): ${raw}`
+      "Transaction ID pada respons Midtrans tidak cocok"
     );
   }
+
+  if (
+    String(data.order_id || "") !== String(order.order_id)
+  ) {
+    throw new Error(
+      "Order ID pada respons Midtrans tidak cocok"
+    );
+  }
+
+  return data;
+}
+
+async function sendRefund(order, amount, key) {
+  const data = await midtransRequest(order, "refund", {
+    refund_key: key,
+    amount,
+    reason: "Top-up Digiflazz gagal"
+  });
 
   if (
     data.status_code &&
     !["200", "201", "202"].includes(String(data.status_code))
   ) {
-    throw new Error(`Midtrans menolak refund: ${raw}`);
+    throw new Error(
+      `Midtrans menolak refund: ${JSON.stringify(data)}`
+    );
+  }
+
+  if (
+    data.transaction_id &&
+    String(data.transaction_id) !== getTransactionId(order)
+  ) {
+    throw new Error(
+      "Transaction ID pada respons refund tidak cocok"
+    );
+  }
+
+  if (
+    data.order_id &&
+    String(data.order_id) !== String(order.order_id)
+  ) {
+    throw new Error(
+      "Order ID pada respons refund tidak cocok"
+    );
   }
 
   return data;
@@ -198,7 +238,7 @@ async function markReview(order, message) {
   await patchOrder(
     order.order_id,
     {
-      refund_status: "neq.confirmed"
+      refund_status: "in.(not_requested,requesting,requested)"
     },
     {
       refund_status: "needs_review"
@@ -235,21 +275,34 @@ async function reconcileRefund(order, status) {
   const confirmed =
     confirmedAt && !Number.isNaN(confirmedAt.getTime());
 
-  await patchOrder(
+  const values = confirmed
+    ? {
+        refund_status: "confirmed",
+        refund_key: key,
+        refund_amount: amount,
+        refund_confirmed_at: confirmedAt.toISOString()
+      }
+    : {
+        refund_status: "requested",
+        refund_key: key,
+        refund_amount: amount
+      };
+
+  const updated = await patchOrder(
     order.order_id,
     {
-      refund_key: `eq.${key}`,
-      refund_status: "in.(requesting,requested)"
+      refund_status: "in.(not_requested,requesting,requested)"
     },
-    confirmed
-      ? {
-          refund_status: "confirmed",
-          refund_confirmed_at: confirmedAt.toISOString()
-        }
-      : {
-          refund_status: "requested"
-        }
+    values
   );
+
+  if (!updated.length) {
+    console.error("REFUND_WORKER_RECONCILE_NOT_UPDATED:", {
+      order_id: order.order_id
+    });
+
+    return false;
+  }
 
   return true;
 }
@@ -267,9 +320,26 @@ function isTooOld(order) {
     Date.now() - timestamp > MAX_REFUND_AGE_MS;
 }
 
+function getRefundAmount(order) {
+  const amount = Number(order.selling_price);
+
+  if (!Number.isSafeInteger(amount) || amount <= 0) {
+    throw new Error("Nominal penjualan tidak valid");
+  }
+
+  if (
+    order.refund_amount != null &&
+    Number(order.refund_amount) !== amount
+  ) {
+    throw new Error("Nominal refund tidak cocok");
+  }
+
+  return amount;
+}
+
 async function processOrder(order) {
   const orderId = String(order.order_id);
-  const amount = Number(order.selling_price);
+  const amount = getRefundAmount(order);
   const key = order.refund_key || makeRefundKey(orderId);
 
   if (
@@ -279,21 +349,12 @@ async function processOrder(order) {
     return "skipped";
   }
 
-  if (!Number.isSafeInteger(amount) || amount <= 0) {
-    await markReview(order, "Nominal penjualan tidak valid");
-    return "needs_review";
-  }
-
-  if (
-    order.refund_amount != null &&
-    Number(order.refund_amount) !== amount
-  ) {
-    await markReview(order, "Nominal refund tidak cocok");
-    return "needs_review";
-  }
-
   if (isTooOld(order)) {
-    await markReview(order, "Batas percobaan ulang 7 hari telah lewat");
+    await markReview(
+      order,
+      "Batas percobaan ulang 7 hari telah lewat"
+    );
+
     return "needs_review";
   }
 
@@ -315,21 +376,30 @@ async function processOrder(order) {
   }
 
   // Periksa status pembayaran dan refund langsung ke Midtrans.
-  const status = await midtransStatus(orderId);
+  const status = await midtransStatus(order);
 
   if (Number(status.gross_amount) !== amount) {
-    await markReview(order, "Nominal pembayaran Midtrans tidak cocok");
+    await markReview(
+      order,
+      "Nominal pembayaran Midtrans tidak cocok"
+    );
+
     return "needs_review";
   }
 
-  // Rekonsiliasi refund yang sudah ditemukan.
   if (await reconcileRefund(order, status)) {
     return "reconciled";
   }
 
+  const refundAmount = Number(status.refund_amount || 0);
+  const transactionStatus = String(
+    status.transaction_status || ""
+  ).toLowerCase();
+
   if (
-    Number(status.refund_amount || 0) > 0 ||
-    String(status.transaction_status || "").toLowerCase() === "refund"
+    refundAmount > 0 ||
+    transactionStatus === "refund" ||
+    transactionStatus === "partial_refund"
   ) {
     await markReview(
       order,
@@ -339,48 +409,59 @@ async function processOrder(order) {
     return "needs_review";
   }
 
-  if (
-    String(status.transaction_status || "").toLowerCase() !==
-    "settlement"
-  ) {
+  if (transactionStatus !== "settlement") {
     return "waiting_payment";
   }
 
-  // PENGAMAN: refund tidak dikirim tanpa pengaktifan eksplisit.
+  // Pengaman: refund otomatis harus tetap nonaktif.
   if (process.env.MIDTRANS_AUTO_REFUND !== "true") {
     return "auto_refund_disabled";
   }
 
-  if (order.refund_status === "not_requested") {
-    const claimed = await patchOrder(
-      orderId,
-      {
-        payment_status: "eq.paid",
-        topup_status: "eq.failed",
-        refund_status: "eq.not_requested"
-      },
-      {
-        refund_status: "requesting",
-        refund_key: key,
-        refund_amount: amount,
-        refund_requested_at: new Date().toISOString()
-      }
-    );
-
-    if (!claimed.length) {
-      return "already_claimed";
-    }
-  } else if (
-    !["requesting", "requested"].includes(order.refund_status)
+  // Jangan mengirim ulang refund yang statusnya belum pasti.
+  if (
+    ["requesting", "requested"].includes(order.refund_status)
   ) {
+    return "refund_unconfirmed";
+  }
+
+  if (order.refund_status !== "not_requested") {
     return "skipped";
   }
 
-  // Periksa ulang sebelum pengiriman refund.
-  const latestStatus = await midtransStatus(orderId);
+  // Klaim atomik sebelum pengiriman.
+  const claimed = await patchOrder(
+    orderId,
+    {
+      payment_status: "eq.paid",
+      topup_status: "eq.failed",
+      refund_status: "eq.not_requested"
+    },
+    {
+      refund_status: "requesting",
+      refund_key: key,
+      refund_amount: amount,
+      refund_requested_at: new Date().toISOString()
+    }
+  );
 
-  if (Number(latestStatus.gross_amount) !== amount) {
-    await markReview(order, "Nominal berubah sebelum refund");
+  if (!claimed.length) {
+    return "already_claimed";
+  }
+
+  // Periksa ulang sebelum pengiriman refund.
+  const latestStatus = await midtransStatus(order);
+
+  if (
+    Number(latestStatus.gross_amount) !== amount ||
+    String(latestStatus.transaction_status || "").toLowerCase() !==
+      "settlement"
+  ) {
+    await markReview(
+      order,
+      "Status atau nominal transaksi berubah sebelum refund"
+    );
+
     return "needs_review";
   }
 
@@ -388,26 +469,27 @@ async function processOrder(order) {
     return "reconciled";
   }
 
-  if (
-    Number(latestStatus.refund_amount || 0) > 0 ||
-    String(latestStatus.transaction_status || "").toLowerCase() !==
-      "settlement"
-  ) {
-    await markReview(order, "Status transaksi berubah sebelum refund");
+  if (Number(latestStatus.refund_amount || 0) > 0) {
+    await markReview(
+      order,
+      "Refund lain terdeteksi sebelum pengiriman"
+    );
+
     return "needs_review";
   }
 
   try {
-    await sendRefund(orderId, amount, key);
+    await sendRefund(order, amount, key);
   } catch (error) {
     console.error("REFUND_WORKER_REQUEST_ERROR:", {
       order_id: orderId,
       message: error.message
     });
 
-    // Periksa status lagi jika hasil permintaan tidak pasti.
+    // Jika hasil permintaan tidak pasti, periksa status.
+    // Jangan mengirim ulang secara otomatis.
     try {
-      const afterError = await midtransStatus(orderId);
+      const afterError = await midtransStatus(order);
 
       if (await reconcileRefund(order, afterError)) {
         return "reconciled_after_error";
@@ -419,10 +501,10 @@ async function processOrder(order) {
       });
     }
 
-    return "request_uncertain";
+    return "refund_unconfirmed";
   }
 
-  const after = await midtransStatus(orderId);
+  const after = await midtransStatus(order);
 
   if (await reconcileRefund(order, after)) {
     return "refund_submitted";
@@ -458,6 +540,7 @@ module.exports = async function handler(req, res) {
       refund_submitted: 0,
       refund_pending: 0,
       auto_refund_disabled: 0,
+      refund_unconfirmed: 0,
       needs_review: 0,
       errors: 0,
       skipped: 0
@@ -478,6 +561,8 @@ module.exports = async function handler(req, res) {
           summary.refund_pending++;
         } else if (result === "auto_refund_disabled") {
           summary.auto_refund_disabled++;
+        } else if (result === "refund_unconfirmed") {
+          summary.refund_unconfirmed++;
         } else if (result === "needs_review") {
           summary.needs_review++;
         } else {
@@ -509,4 +594,4 @@ module.exports = async function handler(req, res) {
     });
   }
 };
-      
+    
