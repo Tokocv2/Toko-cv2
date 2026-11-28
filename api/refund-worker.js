@@ -8,11 +8,16 @@ const MAX_REFUND_AGE_MS = 7 * 24 * 60 * 60 * 1000;
 function getConfig() {
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_SECRET_KEY;
-  const serverKey = process.env.MIDTRANS_SERVER_KEY;
+
+  // Server Key khusus worker, bukan Server Key pembayaran lama.
+  const serverKey = process.env.MIDTRANS_WORKER_SERVER_KEY;
+
   const mode = String(process.env.MIDTRANS_MODE || "").toLowerCase();
 
   if (!supabaseUrl || !supabaseKey || !serverKey) {
-    throw new Error("Konfigurasi Supabase atau Midtrans belum lengkap");
+    throw new Error(
+      "Konfigurasi Supabase atau MIDTRANS_WORKER_SERVER_KEY belum lengkap"
+    );
   }
 
   const baseUrl =
@@ -317,12 +322,11 @@ async function processOrder(order) {
     return "needs_review";
   }
 
-  // Jika refund dengan key yang sama sudah ditemukan, rekonsiliasi.
+  // Rekonsiliasi refund yang sudah ditemukan.
   if (await reconcileRefund(order, status)) {
     return "reconciled";
   }
 
-  // Refund lain yang tidak cocok dengan key toko harus diperiksa manual.
   if (
     Number(status.refund_amount || 0) > 0 ||
     String(status.transaction_status || "").toLowerCase() === "refund"
@@ -335,7 +339,6 @@ async function processOrder(order) {
     return "needs_review";
   }
 
-  // Refund penuh hanya diproses dari transaksi settlement.
   if (
     String(status.transaction_status || "").toLowerCase() !==
     "settlement"
@@ -343,13 +346,12 @@ async function processOrder(order) {
     return "waiting_payment";
   }
 
-  // PENGAMAN: refund tidak dikirim jika belum diaktifkan secara eksplisit.
+  // PENGAMAN: refund tidak dikirim tanpa pengaktifan eksplisit.
   if (process.env.MIDTRANS_AUTO_REFUND !== "true") {
     return "auto_refund_disabled";
   }
 
   if (order.refund_status === "not_requested") {
-    // Klaim atomik menggunakan kondisi refund_status.
     const claimed = await patchOrder(
       orderId,
       {
@@ -374,7 +376,7 @@ async function processOrder(order) {
     return "skipped";
   }
 
-  // Periksa lagi sebelum mengirim permintaan refund.
+  // Periksa ulang sebelum pengiriman refund.
   const latestStatus = await midtransStatus(orderId);
 
   if (Number(latestStatus.gross_amount) !== amount) {
@@ -403,7 +405,7 @@ async function processOrder(order) {
       message: error.message
     });
 
-    // Jika respons tidak pasti, periksa Midtrans sebelum mencoba ulang.
+    // Periksa status lagi jika hasil permintaan tidak pasti.
     try {
       const afterError = await midtransStatus(orderId);
 
