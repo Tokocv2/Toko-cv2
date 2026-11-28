@@ -1,4 +1,3 @@
-
 const crypto = require("node:crypto");
 
 const BATCH_SIZE = 20;
@@ -9,7 +8,6 @@ function getConfig() {
   const supabaseUrl = process.env.SUPABASE_URL;
   const supabaseKey = process.env.SUPABASE_SECRET_KEY;
   const serverKey = process.env.MIDTRANS_WORKER_SERVER_KEY;
-
   const mode = String(process.env.MIDTRANS_MODE || "").toLowerCase();
 
   if (!supabaseUrl || !supabaseKey || !serverKey) {
@@ -132,9 +130,7 @@ function getTransactionId(order) {
   ).trim();
 
   if (!transactionId) {
-    throw new Error(
-      "midtrans_transaction_id kosong di database"
-    );
+    throw new Error("midtrans_transaction_id kosong di database");
   }
 
   return transactionId;
@@ -235,7 +231,7 @@ async function sendRefund(order, amount, key) {
 }
 
 async function markReview(order, message) {
-  await patchOrder(
+  const updated = await patchOrder(
     order.order_id,
     {
       refund_status: "in.(not_requested,requesting,requested)"
@@ -247,8 +243,29 @@ async function markReview(order, message) {
 
   console.error("REFUND_WORKER_NEEDS_REVIEW:", {
     order_id: order.order_id,
+    updated: updated.length > 0,
     message
   });
+
+  return updated.length > 0;
+}
+
+function getRequestAge(order) {
+  if (!order.refund_requested_at) {
+    return null;
+  }
+
+  const timestamp = new Date(
+    order.refund_requested_at
+  ).getTime();
+
+  if (!Number.isFinite(timestamp)) {
+    return null;
+  }
+
+  const age = Date.now() - timestamp;
+
+  return age >= 0 ? age : null;
 }
 
 async function reconcileRefund(order, status) {
@@ -265,7 +282,7 @@ async function reconcileRefund(order, status) {
   );
 
   if (!found) {
-    return false;
+    return "not_found";
   }
 
   const confirmedAt = found.bank_confirmed_at
@@ -273,7 +290,8 @@ async function reconcileRefund(order, status) {
     : null;
 
   const confirmed =
-    confirmedAt && !Number.isNaN(confirmedAt.getTime());
+    confirmedAt &&
+    !Number.isNaN(confirmedAt.getTime());
 
   const values = confirmed
     ? {
@@ -301,23 +319,10 @@ async function reconcileRefund(order, status) {
       order_id: order.order_id
     });
 
-    return false;
+    return "not_updated";
   }
 
-  return true;
-}
-
-function isTooOld(order) {
-  if (!order.refund_requested_at) {
-    return false;
-  }
-
-  const timestamp = new Date(
-    order.refund_requested_at
-  ).getTime();
-
-  return Number.isFinite(timestamp) &&
-    Date.now() - timestamp > MAX_REFUND_AGE_MS;
+  return confirmed ? "confirmed" : "pending";
 }
 
 function getRefundAmount(order) {
@@ -349,10 +354,29 @@ async function processOrder(order) {
     return "skipped";
   }
 
-  if (isTooOld(order)) {
+  const existingRequest =
+    ["requesting", "requested"].includes(order.refund_status);
+
+  const requestAge = existingRequest
+    ? getRequestAge(order)
+    : null;
+
+  if (existingRequest && requestAge === null) {
     await markReview(
       order,
-      "Batas percobaan ulang 7 hari telah lewat"
+      "Waktu permintaan refund kosong atau tidak valid"
+    );
+
+    return "needs_review";
+  }
+
+  if (
+    existingRequest &&
+    requestAge > MAX_REFUND_AGE_MS
+  ) {
+    await markReview(
+      order,
+      "Refund tertahan lebih dari 7 hari"
     );
 
     return "needs_review";
@@ -360,22 +384,12 @@ async function processOrder(order) {
 
   if (
     order.refund_status === "requesting" &&
-    order.refund_requested_at
+    requestAge < IN_FLIGHT_GRACE_MS
   ) {
-    const age =
-      Date.now() -
-      new Date(order.refund_requested_at).getTime();
-
-    if (
-      Number.isFinite(age) &&
-      age >= 0 &&
-      age < IN_FLIGHT_GRACE_MS
-    ) {
-      return "in_flight";
-    }
+    return "in_flight";
   }
 
-  // Periksa status pembayaran dan refund langsung ke Midtrans.
+  // Periksa status transaksi dan refund langsung ke Midtrans.
   const status = await midtransStatus(order);
 
   if (Number(status.gross_amount) !== amount) {
@@ -387,8 +401,18 @@ async function processOrder(order) {
     return "needs_review";
   }
 
-  if (await reconcileRefund(order, status)) {
+  const reconciliation = await reconcileRefund(order, status);
+
+  if (reconciliation === "confirmed") {
     return "reconciled";
+  }
+
+  if (reconciliation === "pending") {
+    return "refund_pending";
+  }
+
+  if (reconciliation === "not_updated") {
+    return "needs_review";
   }
 
   const refundAmount = Number(status.refund_amount || 0);
@@ -403,7 +427,7 @@ async function processOrder(order) {
   ) {
     await markReview(
       order,
-      "Refund ditemukan tetapi refund_key tidak cocok"
+      "Refund ditemukan tetapi refund_key atau nominal tidak cocok"
     );
 
     return "needs_review";
@@ -413,16 +437,14 @@ async function processOrder(order) {
     return "waiting_payment";
   }
 
-  // Pengaman: refund otomatis harus tetap nonaktif.
-  if (process.env.MIDTRANS_AUTO_REFUND !== "true") {
-    return "auto_refund_disabled";
+  // Status requesting/requested tidak pernah dikirim ulang.
+  if (existingRequest) {
+    return "refund_unconfirmed";
   }
 
-  // Jangan mengirim ulang refund yang statusnya belum pasti.
-  if (
-    ["requesting", "requested"].includes(order.refund_status)
-  ) {
-    return "refund_unconfirmed";
+  // Pengaman: refund otomatis tetap nonaktif.
+  if (process.env.MIDTRANS_AUTO_REFUND !== "true") {
+    return "auto_refund_disabled";
   }
 
   if (order.refund_status !== "not_requested") {
@@ -449,7 +471,7 @@ async function processOrder(order) {
     return "already_claimed";
   }
 
-  // Periksa ulang sebelum pengiriman refund.
+  // Periksa ulang sebelum mengirim refund.
   const latestStatus = await midtransStatus(order);
 
   if (
@@ -465,8 +487,19 @@ async function processOrder(order) {
     return "needs_review";
   }
 
-  if (await reconcileRefund(order, latestStatus)) {
+  const latestReconciliation =
+    await reconcileRefund(order, latestStatus);
+
+  if (latestReconciliation === "confirmed") {
     return "reconciled";
+  }
+
+  if (latestReconciliation === "pending") {
+    return "refund_pending";
+  }
+
+  if (latestReconciliation === "not_updated") {
+    return "needs_review";
   }
 
   if (Number(latestStatus.refund_amount || 0) > 0) {
@@ -486,13 +519,17 @@ async function processOrder(order) {
       message: error.message
     });
 
-    // Jika hasil permintaan tidak pasti, periksa status.
-    // Jangan mengirim ulang secara otomatis.
+    // Hasil permintaan tidak pasti: cek status, jangan kirim ulang.
     try {
       const afterError = await midtransStatus(order);
+      const result = await reconcileRefund(order, afterError);
 
-      if (await reconcileRefund(order, afterError)) {
-        return "reconciled_after_error";
+      if (result === "confirmed") {
+        return "reconciled";
+      }
+
+      if (result === "pending") {
+        return "refund_pending";
       }
     } catch (checkError) {
       console.error("REFUND_WORKER_RECHECK_ERROR:", {
@@ -504,13 +541,23 @@ async function processOrder(order) {
     return "refund_unconfirmed";
   }
 
+  // Setelah permintaan diterima, periksa hasilnya.
   const after = await midtransStatus(order);
+  const afterResult = await reconcileRefund(order, after);
 
-  if (await reconcileRefund(order, after)) {
-    return "refund_submitted";
+  if (afterResult === "confirmed") {
+    return "reconciled";
   }
 
-  return "refund_pending";
+  if (afterResult === "pending") {
+    return "refund_pending";
+  }
+
+  if (afterResult === "not_updated") {
+    return "needs_review";
+  }
+
+  return "refund_unconfirmed";
 }
 
 module.exports = async function handler(req, res) {
@@ -541,6 +588,9 @@ module.exports = async function handler(req, res) {
       refund_pending: 0,
       auto_refund_disabled: 0,
       refund_unconfirmed: 0,
+      in_flight: 0,
+      waiting_payment: 0,
+      already_claimed: 0,
       needs_review: 0,
       errors: 0,
       skipped: 0
@@ -550,19 +600,20 @@ module.exports = async function handler(req, res) {
       try {
         const result = await processOrder(order);
 
-        if (
-          result === "reconciled" ||
-          result === "reconciled_after_error"
-        ) {
+        if (result === "reconciled") {
           summary.reconciled++;
-        } else if (result === "refund_submitted") {
-          summary.refund_submitted++;
         } else if (result === "refund_pending") {
           summary.refund_pending++;
         } else if (result === "auto_refund_disabled") {
           summary.auto_refund_disabled++;
         } else if (result === "refund_unconfirmed") {
           summary.refund_unconfirmed++;
+        } else if (result === "in_flight") {
+          summary.in_flight++;
+        } else if (result === "waiting_payment") {
+          summary.waiting_payment++;
+        } else if (result === "already_claimed") {
+          summary.already_claimed++;
         } else if (result === "needs_review") {
           summary.needs_review++;
         } else {
