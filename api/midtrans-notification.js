@@ -4,16 +4,13 @@ const sendDigiflazz = require("../lib/digiflazz");
 function safeEqual(a, b) {
   const x = Buffer.from(String(a ?? "").trim().toLowerCase());
   const y = Buffer.from(String(b ?? "").trim().toLowerCase());
-
   return x.length === y.length && crypto.timingSafeEqual(x, y);
 }
 
 function parsePayload(req) {
   let body = req.body;
 
-  if (Buffer.isBuffer(body)) {
-    body = body.toString("utf8");
-  }
+  if (Buffer.isBuffer(body)) body = body.toString("utf8");
 
   if (typeof body === "string") {
     try {
@@ -33,29 +30,12 @@ function parsePayload(req) {
 function getConfig() {
   const url = process.env.SUPABASE_URL;
   const key = process.env.SUPABASE_SECRET_KEY;
+  const serverKey = String(process.env.MIDTRANS_SERVER_KEY || "").trim();
+  const signatureKey = String(process.env.MIDTRANS_SIGNATURE_KEY || "").trim();
+  const mode = String(process.env.MIDTRANS_MODE || "").trim().toLowerCase();
 
-  const serverKey = String(
-    process.env.MIDTRANS_SERVER_KEY || ""
-  ).trim();
-
-  const signatureKey = String(
-    process.env.MIDTRANS_SIGNATURE_KEY || ""
-  ).trim();
-
-  const mode = String(
-    process.env.MIDTRANS_MODE || ""
-  ).trim().toLowerCase();
-
-  if (!url || !key) {
-    throw new Error("Konfigurasi Supabase belum lengkap");
-  }
-
-  if (!serverKey) {
-    throw new Error("MIDTRANS_SERVER_KEY belum tersedia");
-  }
-
-  if (!signatureKey) {
-    throw new Error("MIDTRANS_SIGNATURE_KEY belum tersedia");
+  if (!url || !key || !serverKey || !signatureKey) {
+    throw new Error("Konfigurasi Supabase atau Midtrans belum lengkap");
   }
 
   const baseUrl =
@@ -65,16 +45,15 @@ function getConfig() {
         ? "https://api.sandbox.midtrans.com"
         : null;
 
-  if (!baseUrl) {
-    throw new Error("MIDTRANS_MODE harus sandbox atau production");
-  }
+  if (!baseUrl) throw new Error("MIDTRANS_MODE tidak valid");
 
   return {
     url: url.replace(/\/+$/, ""),
     key,
     serverKey,
     signatureKey,
-    baseUrl
+    baseUrl,
+    mode
   };
 }
 
@@ -103,9 +82,7 @@ async function readOrder(orderId) {
   const response = await supabaseRequest(`orders?${query}`);
   const body = await response.text();
 
-  if (!response.ok) {
-    throw new Error(`Gagal membaca pesanan: ${body}`);
-  }
+  if (!response.ok) throw new Error(`Gagal membaca pesanan: ${body}`);
 
   const rows = body ? JSON.parse(body) : [];
   return rows[0] || null;
@@ -114,17 +91,13 @@ async function readOrder(orderId) {
 async function updateOrder(path, values) {
   const response = await supabaseRequest(path, {
     method: "PATCH",
-    headers: {
-      Prefer: "return=representation"
-    },
+    headers: { Prefer: "return=representation" },
     body: JSON.stringify(values)
   });
 
   const body = await response.text();
 
-  if (!response.ok) {
-    throw new Error(`Gagal memperbarui pesanan: ${body}`);
-  }
+  if (!response.ok) throw new Error(`Gagal memperbarui pesanan: ${body}`);
 
   return body ? JSON.parse(body) : [];
 }
@@ -209,14 +182,7 @@ async function postRefund(orderId, amount, key) {
     (data.status_code &&
       !["200", "201"].includes(String(data.status_code)))
   ) {
-    const error = new Error(
-      `Permintaan refund Midtrans gagal (${response.status}): ${raw}`
-    );
-
-    error.httpStatus = response.status;
-    error.responseData = data;
-
-    throw error;
+    throw new Error(`Permintaan refund Midtrans gagal (${response.status}): ${raw}`);
   }
 
   return data;
@@ -224,19 +190,13 @@ async function postRefund(orderId, amount, key) {
 
 function validDate(value) {
   if (!value) return null;
-
   const date = new Date(value);
-
-  return Number.isNaN(date.getTime())
-    ? null
-    : date.toISOString();
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
 }
 
 async function reconcileRefund(order, statusData) {
   const key = order.refund_key || refundKey(order.order_id);
-  const expectedAmount = Number(
-    order.refund_amount || order.selling_price
-  );
+  const expectedAmount = Number(order.refund_amount || order.selling_price);
 
   const refunds = Array.isArray(statusData.refunds)
     ? statusData.refunds
@@ -247,13 +207,7 @@ async function reconcileRefund(order, statusData) {
     Number(item.refund_amount) === expectedAmount
   );
 
-  if (!match) {
-    return {
-      found: false,
-      key,
-      amount: expectedAmount
-    };
-  }
+  if (!match) return { found: false, key, amount: expectedAmount };
 
   const confirmedAt = validDate(match.bank_confirmed_at);
 
@@ -269,9 +223,7 @@ async function reconcileRefund(order, statusData) {
           refund_status: "confirmed",
           refund_confirmed_at: confirmedAt
         }
-      : {
-          refund_status: "requested"
-        }
+      : { refund_status: "requested" }
   );
 
   return {
@@ -290,25 +242,16 @@ async function markRefundReview(orderId, key, message) {
   await updateOrder(
     `orders?order_id=eq.${encodeURIComponent(orderId)}` +
       `&refund_status=neq.confirmed${keyFilter}`,
-    {
-      refund_status: "needs_review"
-    }
+    { refund_status: "needs_review" }
   );
 
-  console.error("REFUND_NEEDS_REVIEW:", {
-    orderId,
-    message
-  });
+  console.error("REFUND_NEEDS_REVIEW:", { orderId, message });
 }
 
 async function processRefund(orderId) {
   let order = await readOrder(orderId);
 
-  if (!order) {
-    return {
-      refund_status: "not_found"
-    };
-  }
+  if (!order) return { refund_status: "not_found" };
 
   if (
     order.payment_status !== "paid" ||
@@ -321,15 +264,11 @@ async function processRefund(orderId) {
   }
 
   if (order.refund_status === "confirmed") {
-    return {
-      refund_status: "confirmed"
-    };
+    return { refund_status: "confirmed" };
   }
 
   if (order.refund_status === "needs_review") {
-    return {
-      refund_status: "needs_review"
-    };
+    return { refund_status: "needs_review" };
   }
 
   const amount = Number(order.selling_price);
@@ -340,10 +279,7 @@ async function processRefund(orderId) {
       order.refund_key,
       "Nominal selling_price tidak valid"
     );
-
-    return {
-      refund_status: "needs_review"
-    };
+    return { refund_status: "needs_review" };
   }
 
   const key = order.refund_key || refundKey(orderId);
@@ -355,35 +291,27 @@ async function processRefund(orderId) {
       order.refund_key,
       "Nominal pembayaran Midtrans tidak cocok"
     );
-
-    return {
-      refund_status: "needs_review"
-    };
+    return { refund_status: "needs_review" };
   }
 
   const existing = await reconcileRefund(order, payment);
 
   if (existing.found) {
     return {
-      refund_status: existing.confirmed
-        ? "confirmed"
-        : "requested"
+      refund_status: existing.confirmed ? "confirmed" : "requested"
     };
   }
 
   if (
     Number(payment.refund_amount || 0) > 0 ||
-    payment.transaction_status === "refund"
+    String(payment.transaction_status || "").toLowerCase() === "refund"
   ) {
     await markRefundReview(
       orderId,
       order.refund_key,
-      "Ada refund pada transaksi tetapi refund_key toko tidak ditemukan"
+      "Ada refund tetapi refund_key toko tidak ditemukan"
     );
-
-    return {
-      refund_status: "needs_review"
-    };
+    return { refund_status: "needs_review" };
   }
 
   if (
@@ -393,16 +321,14 @@ async function processRefund(orderId) {
   ) {
     return {
       refund_status: order.refund_status,
-      message: "Pembayaran belum settlement; refund menunggu"
+      message: "Pembayaran belum settlement"
     };
   }
 
-  // PENGAMAN REFUND OTOMATIS
-  // Tidak mengirim refund jika variabel belum disetel persis "true".
   if (process.env.MIDTRANS_AUTO_REFUND !== "true") {
     return {
       refund_status: order.refund_status,
-      message: "Refund otomatis dinonaktifkan; menunggu persetujuan manual"
+      message: "Refund otomatis dinonaktifkan"
     };
   }
 
@@ -429,9 +355,7 @@ async function processRefund(orderId) {
         latest.refund_status === "confirmed" ||
         latest.refund_status === "needs_review"
       ) {
-        return {
-          refund_status: latest?.refund_status || "unknown"
-        };
+        return { refund_status: latest?.refund_status || "unknown" };
       }
 
       order = latest;
@@ -444,18 +368,12 @@ async function processRefund(orderId) {
         refund_requested_at: new Date().toISOString()
       };
     }
-  } else if (
-    !["requesting", "requested"].includes(order.refund_status)
-  ) {
-    return {
-      refund_status: order.refund_status || "unknown"
-    };
+  } else if (!["requesting", "requested"].includes(order.refund_status)) {
+    return { refund_status: order.refund_status || "unknown" };
   }
 
   if (order.refund_requested_at) {
-    const requestedAt = new Date(
-      order.refund_requested_at
-    ).getTime();
+    const requestedAt = new Date(order.refund_requested_at).getTime();
 
     if (
       Number.isFinite(requestedAt) &&
@@ -466,10 +384,7 @@ async function processRefund(orderId) {
         key,
         "Jendela retry refund_key 7 hari telah lewat"
       );
-
-      return {
-        refund_status: "needs_review"
-      };
+      return { refund_status: "needs_review" };
     }
   }
 
@@ -478,9 +393,7 @@ async function processRefund(orderId) {
 
   if (latestFound.found) {
     return {
-      refund_status: latestFound.confirmed
-        ? "confirmed"
-        : "requested"
+      refund_status: latestFound.confirmed ? "confirmed" : "requested"
     };
   }
 
@@ -496,10 +409,7 @@ async function processRefund(orderId) {
       key,
       "Status pembayaran/refund berubah saat rekonsiliasi"
     );
-
-    return {
-      refund_status: "needs_review"
-    };
+    return { refund_status: "needs_review" };
   }
 
   try {
@@ -517,9 +427,7 @@ async function processRefund(orderId) {
 
       if (reconciled.found) {
         return {
-          refund_status: reconciled.confirmed
-            ? "confirmed"
-            : "requested"
+          refund_status: reconciled.confirmed ? "confirmed" : "requested"
         };
       }
     } catch (reconcileError) {
@@ -529,10 +437,7 @@ async function processRefund(orderId) {
       );
     }
 
-    return {
-      refund_status: "requesting",
-      uncertain: true
-    };
+    return { refund_status: "requesting", uncertain: true };
   }
 
   const after = await midtransStatus(orderId);
@@ -540,9 +445,7 @@ async function processRefund(orderId) {
 
   if (reconciled.found) {
     return {
-      refund_status: reconciled.confirmed
-        ? "confirmed"
-        : "requested"
+      refund_status: reconciled.confirmed ? "confirmed" : "requested"
     };
   }
 
@@ -553,13 +456,8 @@ async function processRefund(orderId) {
 }
 
 function isPaymentSuccessful(payload) {
-  const status = String(
-    payload.transaction_status || ""
-  ).toLowerCase();
-
-  const fraud = String(
-    payload.fraud_status || ""
-  ).toLowerCase();
+  const status = String(payload.transaction_status || "").toLowerCase();
+  const fraud = String(payload.fraud_status || "").toLowerCase();
 
   return String(payload.status_code) === "200" &&
     (
@@ -581,6 +479,51 @@ async function setPaymentPaid(orderId, transactionId) {
   return await readOrder(orderId);
 }
 
+// Jalur khusus Sandbox: tidak pernah memanggil Digiflazz.
+async function handleSandboxRefundTest(orderId, transactionId) {
+  let order = await setPaymentPaid(orderId, transactionId);
+
+  if (!order) {
+    return { ignored: true, reason: "Pesanan tidak ditemukan" };
+  }
+
+  if (order.topup_status === "pending") {
+    await updateOrder(
+      `orders?order_id=eq.${encodeURIComponent(orderId)}` +
+        "&payment_status=eq.paid" +
+        "&topup_status=eq.pending",
+      { topup_status: "failed" }
+    );
+
+    order = await readOrder(orderId);
+  }
+
+  if (!order || order.topup_status !== "failed") {
+    return {
+      ignored: true,
+      payment_status: order?.payment_status || "unknown",
+      topup_status: order?.topup_status || "unknown",
+      reason: "Status top-up bukan pending/failed; tidak diubah"
+    };
+  }
+
+  console.warn("MIDTRANS_SANDBOX_REFUND_TEST_READY:", {
+    orderId,
+    payment_status: order.payment_status,
+    topup_status: order.topup_status,
+    digiflazz_called: false
+  });
+
+  return {
+    processed: true,
+    sandbox_refund_test: true,
+    payment_status: "paid",
+    topup_status: "failed",
+    refund_worker_ready: true,
+    digiflazz_called: false
+  };
+}
+
 async function handlePaymentNotification(payload) {
   const orderId = String(payload.order_id || "");
 
@@ -591,10 +534,7 @@ async function handlePaymentNotification(payload) {
   let order = await readOrder(orderId);
 
   if (!order) {
-    return {
-      ignored: true,
-      reason: "Pesanan tidak ditemukan"
-    };
+    return { ignored: true, reason: "Pesanan tidak ditemukan" };
   }
 
   const gross = Number(payload.gross_amount);
@@ -607,50 +547,26 @@ async function handlePaymentNotification(payload) {
       sellingPrice
     });
 
-    return {
-      ignored: true,
-      reason: "Nominal pembayaran tidak cocok"
-    };
+    return { ignored: true, reason: "Nominal pembayaran tidak cocok" };
   }
 
-  const status = String(
-    payload.transaction_status || ""
-  ).toLowerCase();
+  const status = String(payload.transaction_status || "").toLowerCase();
 
   if (isPaymentSuccessful(payload)) {
-    // PENGAMAN SEMENTARA TOKOCV2:
-    // Notifikasi pembayaran sukses dari Midtrans Sandbox diabaikan.
-    // Payment tidak ditandai paid dan Digiflazz tidak akan dipanggil.
-    // Hapus pengaman ini hanya setelah Midtrans Production resmi aktif
-    // dan Production API Key resmi sudah dipasang serta diverifikasi.
-    const currentMidtransMode = String(
-      process.env.MIDTRANS_MODE || ""
-    ).trim().toLowerCase();
+    const { mode } = getConfig();
 
-    if (!["production", "prod"].includes(currentMidtransMode)) {
-      console.warn("MIDTRANS_SANDBOX_SUCCESS_BLOCKED:", {
+    if (mode === "sandbox") {
+      return await handleSandboxRefundTest(
         orderId,
-        mode: currentMidtransMode || "not_set"
-      });
-
-      return {
-        ignored: true,
-        payment_status: order.payment_status,
-        topup_status: order.topup_status,
-        reason: "Pembayaran sukses hanya diproses saat MIDTRANS_MODE=production"
-      };
+        payload.transaction_id
+      );
     }
 
-    order = await setPaymentPaid(
-      orderId,
-      payload.transaction_id
-    );
+    // Jalur Production asli.
+    order = await setPaymentPaid(orderId, payload.transaction_id);
 
     if (!order) {
-      return {
-        ignored: true,
-        reason: "Pesanan tidak ditemukan"
-      };
+      return { ignored: true, reason: "Pesanan tidak ditemukan" };
     }
 
     if (order.topup_status === "failed") {
@@ -669,9 +585,7 @@ async function handlePaymentNotification(payload) {
         `orders?order_id=eq.${encodeURIComponent(orderId)}` +
           "&payment_status=eq.paid" +
           "&topup_status=eq.pending",
-        {
-          topup_status: "processing"
-        }
+        { topup_status: "processing" }
       );
 
       if (claimed.length) {
@@ -688,60 +602,37 @@ async function handlePaymentNotification(payload) {
 
           if (
             returnedRef !== orderId ||
-            String(result.buyer_sku_code || order.sku) !==
-              String(order.sku) ||
-            String(result.customer_no || order.customer_no) !==
-              String(order.customer_no)
+            String(result.buyer_sku_code || order.sku) !== String(order.sku) ||
+            String(result.customer_no || order.customer_no) !== String(order.customer_no)
           ) {
             await updateOrder(
-              `orders?order_id=eq.${encodeURIComponent(orderId)}` +
-                "&topup_status=eq.processing",
-              {
-                topup_status: "needs_review"
-              }
+              `orders?order_id=eq.${encodeURIComponent(orderId)}&topup_status=eq.processing`,
+              { topup_status: "needs_review" }
             );
 
-            return {
-              processed: true,
-              topup_status: "needs_review"
-            };
+            return { processed: true, topup_status: "needs_review" };
           }
 
-          const resultStatus = String(
-            result.status || ""
-          ).trim().toLowerCase();
+          const resultStatus = String(result.status || "").trim().toLowerCase();
 
           if (resultStatus === "sukses") {
             await updateOrder(
-              `orders?order_id=eq.${encodeURIComponent(orderId)}` +
-                "&topup_status=eq.processing",
-              {
-                topup_status: "success"
-              }
+              `orders?order_id=eq.${encodeURIComponent(orderId)}&topup_status=eq.processing`,
+              { topup_status: "success" }
             );
 
-            return {
-              processed: true,
-              topup_status: "success"
-            };
+            return { processed: true, topup_status: "success" };
           }
 
           if (resultStatus === "gagal") {
             await updateOrder(
-              `orders?order_id=eq.${encodeURIComponent(orderId)}` +
-                "&topup_status=eq.processing",
-              {
-                topup_status: "failed"
-              }
+              `orders?order_id=eq.${encodeURIComponent(orderId)}&topup_status=eq.processing`,
+              { topup_status: "failed" }
             );
 
             const refund = await processRefund(orderId);
 
-            return {
-              processed: true,
-              topup_status: "failed",
-              ...refund
-            };
+            return { processed: true, topup_status: "failed", ...refund };
           }
 
           return {
@@ -767,36 +658,33 @@ async function handlePaymentNotification(payload) {
     return {
       processed: true,
       payment_status: "paid",
-      topup_status: order.topup_status,
-      message:
-        "Pembayaran tercatat; top-up sudah diproses atau sedang menunggu hasil Digiflazz"
+      topup_status: order.topup_status
     };
   }
 
   if (["expire", "cancel", "deny"].includes(status)) {
     await updateOrder(
-      `orders?order_id=eq.${encodeURIComponent(orderId)}` +
-        "&payment_status=eq.pending",
-      {
-        payment_status: "failed"
-      }
+      `orders?order_id=eq.${encodeURIComponent(orderId)}&payment_status=eq.pending`,
+      { payment_status: "failed" }
     );
 
-    return {
-      processed: true,
-      payment_status: status
-    };
+    return { processed: true, payment_status: status };
   }
 
   if (status === "refund" || status === "partial_refund") {
+    if (getConfig().mode === "sandbox") {
+      return {
+        processed: true,
+        payment_status: status,
+        message: "Notifikasi refund Sandbox diterima; worker akan merekonsiliasi statusnya"
+      };
+    }
+
     if (
       order.topup_status === "failed" &&
       order.payment_status !== "paid"
     ) {
-      await setPaymentPaid(
-        orderId,
-        payload.transaction_id
-      );
+      await setPaymentPaid(orderId, payload.transaction_id);
     }
 
     const refund = await processRefund(orderId);
@@ -829,9 +717,7 @@ module.exports = async function handler(req, res) {
     const orderId = String(payload.order_id || "").trim();
     const statusCode = String(payload.status_code || "").trim();
     const grossAmount = String(payload.gross_amount ?? "").trim();
-    const receivedSignature = String(
-      payload.signature_key || ""
-    ).trim();
+    const receivedSignature = String(payload.signature_key || "").trim();
 
     if (!orderId || !statusCode || !grossAmount || !receivedSignature) {
       console.error("MIDTRANS_NOTIFICATION_INVALID_FIELDS:", {
@@ -849,10 +735,7 @@ module.exports = async function handler(req, res) {
 
     const expectedSignature = crypto
       .createHash("sha512")
-      .update(
-        orderId + statusCode + grossAmount + signatureKey,
-        "utf8"
-      )
+      .update(orderId + statusCode + grossAmount + signatureKey, "utf8")
       .digest("hex");
 
     if (!safeEqual(expectedSignature, receivedSignature)) {
