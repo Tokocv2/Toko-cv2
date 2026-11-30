@@ -6830,6 +6830,52 @@ nav[aria-label="Navigasi utama"] a.active{
 @media(max-width:380px){#berita #esportsLiveFeed.esports-news-rail{grid-auto-columns:88%!important}}
 </style>
 
+
+<style id="tokocv2-news-full-image-only">
+/* Berita esports: kartu horizontal berisi gambar penuh saja; seluruh teks disembunyikan. */
+#berita #esportsLiveFeed.esports-news-rail{
+ display:grid!important;grid-auto-flow:column!important;grid-auto-columns:48%!important;
+ grid-template-columns:none!important;grid-template-rows:none!important;gap:14px!important;
+ overflow-x:auto!important;overflow-y:hidden!important;padding:3px 2px 14px!important;
+ scroll-snap-type:x mandatory!important;scrollbar-width:thin!important;
+}
+#berita #esportsLiveFeed .esports-story,
+#berita #esportsLiveFeed .story-feature,
+#berita #esportsLiveFeed .story-side,
+#berita #esportsLiveFeed .story-bottom{
+ position:relative!important;display:block!important;grid-column:auto!important;grid-row:auto!important;
+ width:100%!important;min-width:0!important;max-width:none!important;height:260px!important;
+ min-height:260px!important;max-height:260px!important;padding:0!important;
+ overflow:hidden!important;border:1px solid #343434!important;border-radius:18px!important;
+ background:#090909!important;box-shadow:0 5px 16px rgba(0,0,0,.14)!important;
+ scroll-snap-align:start!important;
+}
+#berita #esportsLiveFeed .story-art,
+#berita #esportsLiveFeed .story-feature .story-art,
+#berita #esportsLiveFeed .story-side .story-art,
+#berita #esportsLiveFeed .story-bottom .story-art{
+ position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
+ min-height:0!important;max-height:none!important;flex:none!important;margin:0!important;
+ overflow:hidden!important;background:#080808!important;
+}
+#berita #esportsLiveFeed .story-image{
+ position:absolute!important;inset:0!important;display:block!important;width:100%!important;height:100%!important;
+ object-fit:cover!important;object-position:center!important;
+}
+#berita #esportsLiveFeed .story-body,
+#berita #esportsLiveFeed .story-code,
+#berita #esportsLiveFeed .story-art>small,
+#berita #esportsLiveFeed .story-art:before,
+#berita #esportsLiveFeed .story-art:after{display:none!important;content:none!important}
+@media(max-width:760px){
+ #berita #esportsLiveFeed.esports-news-rail{grid-auto-columns:88%!important;gap:12px!important}
+ #berita #esportsLiveFeed .esports-story,
+ #berita #esportsLiveFeed .story-feature,
+ #berita #esportsLiveFeed .story-side,
+ #berita #esportsLiveFeed .story-bottom{height:250px!important;min-height:250px!important;max-height:250px!important}
+}
+</style>
+
 </body>
 </html>
 <style id="tokocv2-payment-all-methods-two-column">
