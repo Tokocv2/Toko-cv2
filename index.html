@@ -7709,3 +7709,154 @@ nav[aria-label="Navigasi utama"] a.active{
   border-radius:50%!important;
 }
 </style>
+
+
+<!-- TOKOCV2 NEWS: satu kartu horizontal, swipe ke kanan/kiri di semua perangkat -->
+<style id="tokocv2-news-single-horizontal-swipe">
+  #berita.esports-newsroom{
+    width:100%!important;max-width:100%!important;
+    overflow:hidden!important;
+  }
+  #berita #esportsLiveFeed.esports-news-rail{
+    display:flex!important;
+    flex-direction:row!important;
+    flex-wrap:nowrap!important;
+    align-items:stretch!important;
+    gap:12px!important;
+    width:100%!important;
+    max-width:100%!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    padding:3px 2px 12px!important;
+    scroll-snap-type:x mandatory!important;
+    scroll-behavior:smooth!important;
+    overscroll-behavior-inline:contain!important;
+    -webkit-overflow-scrolling:touch!important;
+    scrollbar-width:thin!important;
+    scrollbar-color:#777 transparent!important;
+  }
+  #berita #esportsLiveFeed.esports-news-rail::-webkit-scrollbar{height:5px!important}
+  #berita #esportsLiveFeed.esports-news-rail::-webkit-scrollbar-thumb{
+    background:#777!important;border-radius:99px!important;
+  }
+  #berita #esportsLiveFeed .esports-story,
+  #berita #esportsLiveFeed .story-feature,
+  #berita #esportsLiveFeed .story-side,
+  #berita #esportsLiveFeed .story-bottom{
+    box-sizing:border-box!important;
+    display:grid!important;
+    grid-template-columns:32% minmax(0,1fr)!important;
+    grid-template-rows:1fr!important;
+    flex:0 0 100%!important;
+    width:100%!important;
+    min-width:100%!important;
+    max-width:100%!important;
+    height:clamp(170px,22vw,230px)!important;
+    min-height:clamp(170px,22vw,230px)!important;
+    max-height:clamp(170px,22vw,230px)!important;
+    margin:0!important;
+    overflow:hidden!important;
+    border:1px solid #393943!important;
+    border-radius:15px!important;
+    background:#08090b!important;
+    box-shadow:0 5px 16px rgba(0,0,0,.18)!important;
+    scroll-snap-align:start!important;
+  }
+  #berita #esportsLiveFeed .story-art,
+  #berita #esportsLiveFeed .story-feature .story-art,
+  #berita #esportsLiveFeed .story-side .story-art,
+  #berita #esportsLiveFeed .story-bottom .story-art{
+    position:relative!important;inset:auto!important;
+    display:block!important;width:100%!important;height:100%!important;
+    min-height:0!important;max-height:none!important;aspect-ratio:auto!important;
+    flex:none!important;overflow:hidden!important;background:#15151a!important;
+  }
+  #berita #esportsLiveFeed .story-image{
+    position:absolute!important;inset:0!important;display:block!important;
+    width:100%!important;height:100%!important;object-fit:cover!important;
+    object-position:center!important;
+  }
+  #berita #esportsLiveFeed .story-art:after{display:none!important}
+  #berita #esportsLiveFeed .story-body,
+  #berita #esportsLiveFeed .story-feature .story-body,
+  #berita #esportsLiveFeed .story-side .story-body,
+  #berita #esportsLiveFeed .story-bottom .story-body{
+    position:relative!important;inset:auto!important;
+    display:flex!important;flex-direction:column!important;
+    justify-content:center!important;align-items:flex-start!important;
+    box-sizing:border-box!important;width:100%!important;min-width:0!important;
+    height:100%!important;min-height:0!important;max-height:none!important;
+    overflow:hidden!important;padding:clamp(10px,2.2vw,20px)!important;
+    gap:7px!important;background:#08090b!important;color:#fff!important;
+  }
+  #berita #esportsLiveFeed .story-tag{
+    display:block!important;font-size:clamp(8px,.9vw,10px)!important;
+    line-height:1.2!important;color:#b5d9c4!important;
+    margin:0!important;letter-spacing:.4px!important;
+  }
+  #berita #esportsLiveFeed .story-body h3,
+  #berita #esportsLiveFeed .story-feature .story-body h3{
+    display:-webkit-box!important;-webkit-box-orient:vertical!important;
+    -webkit-line-clamp:3!important;overflow:hidden!important;
+    font-size:clamp(13px,1.55vw,19px)!important;
+    line-height:1.25!important;font-weight:850!important;
+    color:#fff!important;margin:0!important;overflow-wrap:anywhere!important;
+  }
+  #berita #esportsLiveFeed .story-body p{
+    display:-webkit-box!important;-webkit-box-orient:vertical!important;
+    -webkit-line-clamp:2!important;overflow:hidden!important;
+    font-size:clamp(9px,1vw,12px)!important;line-height:1.35!important;
+    color:#c5c5cc!important;margin:0!important;
+  }
+  #berita #esportsLiveFeed .story-body a{
+    display:inline-flex!important;align-items:center!important;gap:7px!important;
+    margin-top:4px!important;padding:0!important;color:#fff!important;
+    font-size:clamp(10px,1.05vw,13px)!important;font-weight:800!important;
+    text-decoration:none!important;
+  }
+  #berita .esports-rail-hint{
+    display:flex!important;justify-content:space-between!important;
+    gap:10px!important;margin:5px 3px 0!important;
+    color:#8b8b94!important;font-size:8px!important;letter-spacing:.6px!important;
+  }
+  @media(max-width:600px){
+    #berita.esports-newsroom{padding:12px 10px!important}
+    #berita #esportsLiveFeed.esports-news-rail{gap:9px!important}
+    #berita #esportsLiveFeed .esports-story,
+    #berita #esportsLiveFeed .story-feature,
+    #berita #esportsLiveFeed .story-side,
+    #berita #esportsLiveFeed .story-bottom{
+      flex-basis:100%!important;min-width:100%!important;
+      height:178px!important;min-height:178px!important;max-height:178px!important;
+      grid-template-columns:32% minmax(0,1fr)!important;
+    }
+    #berita #esportsLiveFeed .story-body,
+    #berita #esportsLiveFeed .story-feature .story-body,
+    #berita #esportsLiveFeed .story-side .story-body,
+    #berita #esportsLiveFeed .story-bottom .story-body{
+      padding:10px!important;gap:5px!important;
+    }
+    #berita #esportsLiveFeed .story-body h3,
+    #berita #esportsLiveFeed .story-feature .story-body h3{
+      font-size:clamp(12px,3.5vw,15px)!important;
+      -webkit-line-clamp:3!important;
+    }
+    #berita #esportsLiveFeed .story-body p{
+      font-size:9px!important;-webkit-line-clamp:1!important;
+    }
+  }
+  @media(max-width:360px){
+    #berita #esportsLiveFeed .esports-story,
+    #berita #esportsLiveFeed .story-feature,
+    #berita #esportsLiveFeed .story-side,
+    #berita #esportsLiveFeed .story-bottom{
+      grid-template-columns:30% minmax(0,1fr)!important;
+      height:166px!important;min-height:166px!important;max-height:166px!important;
+    }
+    #berita #esportsLiveFeed .story-body,
+    #berita #esportsLiveFeed .story-feature .story-body,
+    #berita #esportsLiveFeed .story-side .story-body,
+    #berita #esportsLiveFeed .story-bottom .story-body{padding:8px!important}
+  }
+</style>
+
