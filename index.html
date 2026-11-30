@@ -2600,6 +2600,57 @@ html,body{background:#fff!important;color:var(--ink)!important;font-family:'Rajd
 }
 </style>
 
+
+<style id="tokocv2-news-image-only-final-fix">
+/* FINAL FIX: gambar menjadi seluruh isi kartu berita; teks disembunyikan total. */
+#berita #esportsLiveFeed article.esports-story,
+#berita #esportsLiveFeed .esports-story.story-feature,
+#berita #esportsLiveFeed .esports-story.story-side,
+#berita #esportsLiveFeed .esports-story.story-bottom {
+  position: relative !important;
+  display: block !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+  background: #080808 !important;
+}
+#berita #esportsLiveFeed article.esports-story > .story-art {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  background: #080808 !important;
+}
+#berita #esportsLiveFeed article.esports-story > .story-art > .story-image {
+  position: absolute !important;
+  inset: 0 !important;
+  display: block !important;
+  width: 100% !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  object-fit: cover !important;
+  object-position: center center !important;
+  opacity: 1 !important;
+  z-index: 1 !important;
+}
+#berita #esportsLiveFeed article.esports-story > .story-body,
+#berita #esportsLiveFeed article.esports-story .story-code,
+#berita #esportsLiveFeed article.esports-story .story-art > small {
+  display: none !important;
+  visibility: hidden !important;
+}
+#berita #esportsLiveFeed article.esports-story > .story-art::before,
+#berita #esportsLiveFeed article.esports-story > .story-art::after {
+  display: none !important;
+  content: none !important;
+}
+</style>
+
 </head>
 <body>
 <div aria-label="Memuat TOKOCV2" id="tokocv2Loader" role="status">
