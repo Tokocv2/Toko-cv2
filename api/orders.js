@@ -95,6 +95,8 @@ export default async function handler(req, res) {
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 30000);
+  let quotaReservation = null;
+  let orderInsertStarted = false;
 
   try {
     if (
@@ -308,9 +310,59 @@ export default async function handler(req, res) {
       });
     }
 
-    // MARKUP 13%
-    const hargaJual = Math.round(modal * 1.13);
-    const untung = hargaJual - modal;
+    // FLASH SALE: harga promo hanya berlaku selama jadwal aktif dan kuota tersedia.
+    // Harga modal selalu berasal dari pricelist Digiflazz; promo tidak boleh di bawah modal.
+    let flashSale = null;
+    let quotaReserved = false;
+    const nowIso = new Date().toISOString();
+    const saleQuery = new URLSearchParams({
+      select: "id,sku,product_name,promo_price,starts_at,ends_at,quota,sold_count",
+      sku: `eq.${cleanSku}`,
+      is_active: "eq.true",
+      starts_at: `lte.${nowIso}`,
+      ends_at: `gt.${nowIso}`,
+      order: "created_at.desc",
+      limit: "1"
+    });
+    const saleResponse = await fetch(`${baseUrl}/rest/v1/flash_sales?${saleQuery}`, {
+      headers: supabaseHeaders,
+      signal: controller.signal,
+      cache: "no-store"
+    });
+    if (!saleResponse.ok) {
+      console.error("FLASH_SALE_LOOKUP_ERROR", saleResponse.status, (await saleResponse.text()).slice(0, 500));
+      return res.status(503).json({ success: false, message: "Sistem promo belum siap. Silakan coba kembali." });
+    }
+    const saleRows = await saleResponse.json();
+    if (Array.isArray(saleRows) && saleRows.length) flashSale = saleRows[0];
+
+    let hargaJual = Math.round(modal * 1.13);
+    let untung = hargaJual - modal;
+    if (flashSale) {
+      const promoPrice = Number(flashSale.promo_price);
+      if (!Number.isSafeInteger(promoPrice) || promoPrice < modal) {
+        console.error("FLASH_SALE_PRICE_FLOOR_REJECTED", { sku: cleanSku, modal, promoPrice });
+        return res.status(409).json({ success: false, message: "Harga Flash Sale tidak memenuhi batas aman modal." });
+      }
+      const claimResponse = await fetch(`${baseUrl}/rest/v1/rpc/claim_flash_sale_quota`, {
+        method: "POST",
+        headers: supabaseHeaders,
+        body: JSON.stringify({ p_flash_sale_id: flashSale.id }),
+        signal: controller.signal
+      });
+      if (!claimResponse.ok) {
+        console.error("FLASH_SALE_QUOTA_CLAIM_ERROR", claimResponse.status, (await claimResponse.text()).slice(0, 500));
+        return res.status(503).json({ success: false, message: "Kuota promo belum dapat diverifikasi. Silakan coba kembali." });
+      }
+      const claimed = await claimResponse.json();
+      if (claimed !== true) {
+        return res.status(409).json({ success: false, message: "Maaf, kuota Flash Sale sudah habis atau promonya berakhir." });
+      }
+      quotaReserved = true;
+      quotaReservation = { baseUrl, flashSaleId: flashSale.id };
+      hargaJual = promoPrice;
+      untung = hargaJual - modal;
+    }
 
     if (
       !Number.isSafeInteger(hargaJual) ||
@@ -343,7 +395,9 @@ export default async function handler(req, res) {
           .digest("hex")
       : null;
 
-    // SIMPAN PESANAN KE SUPABASE
+    // SIMPAN PESANAN KE SUPABASE. Jika koneksi putus setelah request dikirim,
+    // hasil insert dianggap tidak pasti; kuota tidak dilepas agar tidak oversell.
+    orderInsertStarted = true;
     const saveResponse = await fetch(
       `${baseUrl}/rest/v1/orders`,
       {
@@ -363,6 +417,9 @@ export default async function handler(req, res) {
           modal: modal,
           selling_price: hargaJual,
           profit: untung,
+          price_type: flashSale ? "flash_sale" : "regular",
+          flash_sale_id: flashSale ? flashSale.id : null,
+          promo_price: flashSale ? hargaJual : null,
 
           // SIMPAN HASH TOKEN SAJA
           guest_access_token_hash: guestAccessTokenHash,
@@ -378,6 +435,13 @@ export default async function handler(req, res) {
     const saveText = await saveResponse.text();
 
     if (!saveResponse.ok) {
+      if (quotaReserved) {
+        await fetch(`${baseUrl}/rest/v1/rpc/release_flash_sale_quota`, {
+          method: "POST", headers: supabaseHeaders,
+          body: JSON.stringify({ p_flash_sale_id: flashSale.id }),
+          signal: controller.signal
+        }).catch(() => {});
+      }
       console.error("SUPABASE_SAVE_ORDER_ERROR:", {
         status: saveResponse.status,
         detail: saveText.slice(0, 1500)
@@ -394,8 +458,7 @@ export default async function handler(req, res) {
     try {
       savedOrders = JSON.parse(saveText);
     } catch {
-      console.error("SUPABASE_SAVE_ORDER_INVALID_RESPONSE");
-
+      console.error("SUPABASE_SAVE_ORDER_INVALID_RESPONSE; quota retained for reconciliation");
       return res.status(500).json({
         success: false,
         message: "Respons penyimpanan pesanan tidak valid"
@@ -413,17 +476,21 @@ export default async function handler(req, res) {
       savedOrder.customer_no !== customerNo ||
       Number(savedOrder.modal) !== modal ||
       Number(savedOrder.selling_price) !== hargaJual ||
+      savedOrder.price_type !== (flashSale ? "flash_sale" : "regular") ||
+      (flashSale && savedOrder.flash_sale_id !== flashSale.id) ||
       savedOrder.payment_status !== "pending" ||
       savedOrder.payment_creation_status !== "idle" ||
       savedOrder.topup_status !== "pending"
     ) {
-      console.error("SUPABASE_SAVE_ORDER_UNVERIFIED:", orderId);
-
+      console.error("SUPABASE_SAVE_ORDER_UNVERIFIED; quota retained for reconciliation:", orderId);
       return res.status(500).json({
         success: false,
         message: "Penyimpanan pesanan belum berhasil diverifikasi"
       });
     }
+
+    // Kuota sudah terpakai oleh pesanan yang berhasil dibuat; jangan dilepas.
+    quotaReservation = null;
 
     // PESANAN BERHASIL DIBUAT
     return res.status(201).json({
@@ -434,6 +501,8 @@ export default async function handler(req, res) {
       sku: cleanSku,
       customer_no: customerNo,
       selling_price: hargaJual,
+      price_type: flashSale ? "flash_sale" : "regular",
+      flash_sale: flashSale ? { product_name: flashSale.product_name, promo_price: hargaJual, ends_at: flashSale.ends_at } : null,
       payment_status: "pending",
       payment_creation_status: "idle",
       topup_status: "pending",
@@ -444,6 +513,19 @@ export default async function handler(req, res) {
     });
 
   } catch (error) {
+    if (quotaReservation && !orderInsertStarted) {
+      await fetch(`${quotaReservation.baseUrl}/rest/v1/rpc/release_flash_sale_quota`, {
+        method: "POST",
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ p_flash_sale_id: quotaReservation.flashSaleId }),
+        signal: AbortSignal.timeout(5000)
+      }).catch(() => {});
+      quotaReservation = null;
+    }
     console.error("ORDERS_ERROR:", {
       message: error.message,
       name: error.name
