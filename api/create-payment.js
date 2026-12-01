@@ -587,7 +587,7 @@ export default async function handler(req, res) {
     // AMBIL PESANAN MILIK PEMBELI
     const params = new URLSearchParams({
       select:
-        "order_id,user_id,guest_access_token_hash,sku,customer_no,product_name,modal,selling_price,payment_status,payment_creation_status,payment_url",
+        "order_id,user_id,guest_access_token_hash,sku,customer_no,product_name,modal,selling_price,price_type,flash_sale_id,promo_price,payment_status,payment_creation_status,payment_url",
       order_id: `eq.${cleanOrderId}`,
       limit: "1"
     });
@@ -739,11 +739,16 @@ export default async function handler(req, res) {
       });
     }
 
-    const expectedSellingPrice = Math.round(modal * 1.13);
+    const isFlashSaleOrder = order.price_type === "flash_sale";
+    const expectedSellingPrice = isFlashSaleOrder
+      ? Number(order.promo_price)
+      : Math.round(modal * 1.13);
 
     if (
       !Number.isSafeInteger(expectedSellingPrice) ||
       expectedSellingPrice <= 0 ||
+      (isFlashSaleOrder && (!order.flash_sale_id || expectedSellingPrice < modal)) ||
+      (!isFlashSaleOrder && order.price_type !== "regular" && order.price_type !== null) ||
       amount !== expectedSellingPrice
     ) {
       console.error("PAYMENT_ORDER_PRICE_MISMATCH:", {
