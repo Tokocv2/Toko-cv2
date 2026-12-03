@@ -12681,65 +12681,159 @@ html body .topup-page .category-products .product-card.selected .product-price {
   opacity:1!important;
 }
 
-
-/* FIX KONTRAS TEKS & ANGKA HARGA SEMUA KARTU PRODUK TOKOCV2 */
-html body #topupPage #productCategories .category-products .product-card .product-name,
-html body #topupPage .category-products .product-card .product-name,
-html body .topup-page .category-products .product-card .product-name {
-  display:block!important;
+/* TOKOCV2 HOTFIX: KARTU PRODUK TETAP PUTIH + KONTRAS TEKS */
+html body #topupPage #productCategories .category-products button.product-card.tokocv2-premium-product,
+html body #topupPage .category-products button.product-card.tokocv2-premium-product,
+html body .topup-page #productCategories .category-products button.product-card.tokocv2-premium-product {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  color:#292238!important;
+  -webkit-text-fill-color:#292238!important;
+  border:1px solid #ded7e8!important;
+  box-shadow:0 1px 4px rgba(35,20,55,.08)!important;
+}
+html body #topupPage #productCategories .category-products button.product-card.tokocv2-premium-product.active,
+html body #topupPage #productCategories .category-products button.product-card.tokocv2-premium-product.selected,
+html body #topupPage .category-products button.product-card.tokocv2-premium-product.active,
+html body #topupPage .category-products button.product-card.tokocv2-premium-product.selected {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  border:2px solid #7135d8!important;
+  box-shadow:0 0 0 2px rgba(113,53,216,.10)!important;
+}
+html body #topupPage #productCategories .category-products button.product-card.tokocv2-premium-product .product-name,
+html body #topupPage .category-products button.product-card.tokocv2-premium-product .product-name {
   color:#241b32!important;
   -webkit-text-fill-color:#241b32!important;
+  opacity:1!important;visibility:visible!important;
+  font-size:12px!important;font-weight:850!important;
+  text-shadow:none!important;
+}
+html body #topupPage #productCategories .category-products button.product-card.tokocv2-premium-product .product-price,
+html body #topupPage .category-products button.product-card.tokocv2-premium-product .product-price {
+  color:#5720ad!important;
+  -webkit-text-fill-color:#5720ad!important;
+  opacity:1!important;visibility:visible!important;
+  font-size:14px!important;font-weight:950!important;
+  text-shadow:none!important;
+}
+html body #topupPage #productCategories .category-products button.product-card.tokocv2-premium-product .product-price-label,
+html body #topupPage .category-products button.product-card.tokocv2-premium-product .product-price-label,
+html body #topupPage #productCategories .category-products button.product-card.tokocv2-premium-product .product-bonus,
+html body #topupPage .category-products button.product-card.tokocv2-premium-product .product-bonus {
+  color:#655b70!important;
+  -webkit-text-fill-color:#655b70!important;
+  opacity:1!important;visibility:visible!important;
+}
+
+
+/* TOKOCV2 FINAL: PILIHAN XL + HARGA EMAS — SEMUA PRODUK */
+html body #topupPage #productCategories .category-products .product-card,
+html body #topupPage .category-products .product-card,
+html body .topup-page #productCategories .category-products .product-card {
+  background:#ffffff!important;
+  background-color:#ffffff!important;
+  background-image:none!important;
+  color:#171321!important;
+  border:1px solid #ded7e8!important;
+  box-shadow:0 2px 7px rgba(35,20,55,.08)!important;
+  min-height:154px!important;
+  padding:19px 6px 9px!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-name,
+html body #topupPage .category-products .product-card .product-name,
+html body .topup-page #productCategories .category-products .product-card .product-name {
+  color:#171321!important;
+  -webkit-text-fill-color:#171321!important;
+  font-size:16px!important;
+  line-height:1.22!important;
+  font-weight:900!important;
   opacity:1!important;
-  visibility:visible!important;
-  font-size:12px!important;
-  line-height:1.25!important;
-  font-weight:850!important;
   text-shadow:none!important;
 }
 html body #topupPage #productCategories .category-products .product-card .product-price,
 html body #topupPage .category-products .product-card .product-price,
-html body .topup-page .category-products .product-card .product-price {
-  display:block!important;
-  color:#5720ad!important;
-  -webkit-text-fill-color:#5720ad!important;
-  opacity:1!important;
-  visibility:visible!important;
-  font-size:14px!important;
-  line-height:1.2!important;
+html body .topup-page #productCategories .category-products .product-card .product-price {
+  color:#c69214!important;
+  -webkit-text-fill-color:#c69214!important;
+  font-size:23px!important;
+  line-height:1.12!important;
   font-weight:950!important;
+  opacity:1!important;
   text-shadow:none!important;
 }
 html body #topupPage #productCategories .category-products .product-card .product-price-label,
 html body #topupPage .category-products .product-card .product-price-label,
-html body .topup-page .category-products .product-card .product-price-label {
-  color:#51465e!important;
-  -webkit-text-fill-color:#51465e!important;
-  opacity:1!important;
-  visibility:visible!important;
-  font-size:9px!important;
-  line-height:1.2!important;
+html body .topup-page #productCategories .category-products .product-card .product-price-label {
+  color:#5e5965!important;
+  -webkit-text-fill-color:#5e5965!important;
+  font-size:11px!important;
   font-weight:800!important;
+  opacity:1!important;
 }
 html body #topupPage #productCategories .category-products .product-card .product-bonus,
 html body #topupPage .category-products .product-card .product-bonus,
-html body .topup-page .category-products .product-card .product-bonus {
-  color:#655b70!important;
-  -webkit-text-fill-color:#655b70!important;
-  opacity:1!important;
-  visibility:visible!important;
-  font-size:10px!important;
+html body .topup-page #productCategories .category-products .product-card .product-bonus {
+  color:#716879!important;
+  -webkit-text-fill-color:#716879!important;
+  font-size:11px!important;
   line-height:1.2!important;
   font-weight:700!important;
+  opacity:1!important;
+}
+html body #topupPage #productCategories .category-products .product-card.active,
+html body #topupPage #productCategories .category-products .product-card.selected,
+html body #topupPage .category-products .product-card.active,
+html body #topupPage .category-products .product-card.selected,
+html body .topup-page #productCategories .category-products .product-card.active,
+html body .topup-page #productCategories .category-products .product-card.selected {
+  background:#ffffff!important;
+  background-color:#ffffff!important;
+  border:2px solid #7135d8!important;
+  box-shadow:0 0 0 2px rgba(113,53,216,.10)!important;
 }
 html body #topupPage #productCategories .category-products .product-card.active .product-name,
-html body #topupPage #productCategories .category-products .product-card.selected .product-name {
-  color:#241b32!important;
-  -webkit-text-fill-color:#241b32!important;
-}
+html body #topupPage #productCategories .category-products .product-card.selected .product-name,
 html body #topupPage #productCategories .category-products .product-card.active .product-price,
 html body #topupPage #productCategories .category-products .product-card.selected .product-price {
-  color:#5720ad!important;
-  -webkit-text-fill-color:#5720ad!important;
+  opacity:1!important;
+  text-shadow:none!important;
 }
+@media(max-width:520px) {
+  html body #topupPage #productCategories .category-products .product-card,
+  html body #topupPage .category-products .product-card,
+  html body .topup-page #productCategories .category-products .product-card {
+    min-height:150px!important;
+    padding:18px 4px 8px!important;
+  }
+  html body #topupPage #productCategories .category-products .product-card .product-name,
+  html body #topupPage .category-products .product-card .product-name,
+  html body .topup-page #productCategories .category-products .product-card .product-name {
+    font-size:14px!important;
+    line-height:1.2!important;
+  }
+  html body #topupPage #productCategories .category-products .product-card .product-price,
+  html body #topupPage .category-products .product-card .product-price,
+  html body .topup-page #productCategories .category-products .product-card .product-price {
+    font-size:21px!important;
+  }
+  html body #topupPage #productCategories .category-products .product-card .product-price-label,
+  html body #topupPage .category-products .product-card .product-price-label {
+    font-size:10px!important;
+  }
+}
+@media(max-width:360px) {
+  html body #topupPage #productCategories .category-products .product-card .product-name,
+  html body #topupPage .category-products .product-card .product-name {
+    font-size:13px!important;
+  }
+  html body #topupPage #productCategories .category-products .product-card .product-price,
+  html body #topupPage .category-products .product-card .product-price {
+    font-size:19px!important;
+  }
+}
+
 </style>
 
