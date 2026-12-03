@@ -3114,58 +3114,6 @@ html body #topupPage .topup-brandbar {
 #tokocv2Loader .loader-track{display:none!important;}
 #tokocv2Loader .loader-inner{gap:18px!important;}
 </style>
-
-<style id="tokocv2-product-cards-white-high-contrast-fix">
-/* FIX KHUSUS: kotak kategori dan produk putih, teks dibuat jelas. */
-html body #topupPage #productCategories .product-category{
-  background:#fff!important; border:1px solid #e5dcef!important;
-}
-html body #topupPage #productCategories .category-toggle{
-  background:#fff!important; color:#292238!important; border:0!important;
-}
-html body #topupPage #productCategories .category-icon{
-  background:#f1eaff!important; color:#7135d8!important;
-}
-html body #topupPage #productCategories .category-name{
-  color:#292238!important; font-weight:850!important; opacity:1!important;
-}
-html body #topupPage #productCategories .category-chevron{
-  color:#7135d8!important; opacity:1!important;
-}
-html body #topupPage #productCategories .category-products,
-html body #topupPage #productCategories .category-products .product-grid{
-  background:#fff!important;
-}
-html body #topupPage #productCategories .category-products .product-card{
-  background:#fff!important; color:#292238!important;
-  border:1px solid #e2d9ee!important; opacity:1!important;
-  box-shadow:0 2px 7px rgba(41,25,65,.07)!important;
-}
-html body #topupPage #productCategories .category-products .product-card .product-name{
-  color:#292238!important; opacity:1!important; font-weight:850!important;
-}
-html body #topupPage #productCategories .category-products .product-card .product-bonus{
-  color:#62596f!important; opacity:1!important; font-weight:650!important;
-}
-html body #topupPage #productCategories .category-products .product-card .product-price-label{
-  color:#756b82!important; opacity:1!important; font-weight:750!important;
-}
-html body #topupPage #productCategories .category-products .product-card .product-price{
-  color:#642bc4!important; opacity:1!important; font-weight:950!important;
-}
-html body #topupPage #productCategories .category-products .product-card.active,
-html body #topupPage #productCategories .category-products .product-card.selected{
-  background:#f4edff!important; border:2px solid #7135d8!important;
-}
-html body #topupPage #productCategories .category-products .product-card.active .product-name,
-html body #topupPage #productCategories .category-products .product-card.selected .product-name{
-  color:#241438!important; opacity:1!important;
-}
-html body #topupPage #productCategories .category-products .product-card.active .product-price,
-html body #topupPage #productCategories .category-products .product-card.selected .product-price{
-  color:#5420ad!important; opacity:1!important;
-}
-</style>
 </head>
 <body>
 <div aria-label="Memuat TOKOCV2" id="tokocv2Loader" role="status">
@@ -12423,6 +12371,58 @@ html body #topupPage .category-products .product-card .product-name{
 }
 </style>
 
+
+<style id="tokocv2-category-accordion-white-readable-fix-20261204">
+/* FIX KHUSUS: header kategori paket (Diamonds, Elite Bundles, dll.) dibuat putih dan teks kontras. */
+html body #topupPage #productCategories .product-category,
+html body #topupPage #productCategories .category-toggle,
+html body #topupPage #productCategories .category-products,
+html body #topupPage #productCategories .category-products .product-grid {
+  background:#fff!important;
+  background-image:none!important;
+  color:#292238!important;
+  border-color:#e4dced!important;
+  opacity:1!important;
+}
+html body #topupPage #productCategories .product-category {
+  border:1px solid #e4dced!important;
+  border-radius:12px!important;
+  box-shadow:0 2px 8px rgba(38,20,58,.05)!important;
+  overflow:hidden!important;
+}
+html body #topupPage #productCategories .category-toggle {
+  min-height:68px!important;
+  padding:12px 14px!important;
+  border:0!important;
+  border-radius:0!important;
+  color:#292238!important;
+  text-align:left!important;
+}
+html body #topupPage #productCategories .category-icon {
+  background:#f1eaff!important;
+  color:#7135d8!important;
+  border:1px solid #e5d8fb!important;
+}
+html body #topupPage #productCategories .category-name,
+html body #topupPage #productCategories .category-name *,
+html body #topupPage #productCategories .category-toggle span:not(.category-icon),
+html body #topupPage #productCategories .category-toggle strong {
+  color:#292238!important;
+  opacity:1!important;
+  -webkit-text-fill-color:#292238!important;
+  text-shadow:none!important;
+  font-weight:800!important;
+}
+html body #topupPage #productCategories .category-chevron {
+  color:#7135d8!important;
+  opacity:1!important;
+  -webkit-text-fill-color:#7135d8!important;
+}
+html body #topupPage #productCategories .category-products {
+  border-top:1px solid #eee8f5!important;
+  padding:9px!important;
+}
+</style>
 </body>
 </html>
 
