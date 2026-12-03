@@ -3102,6 +3102,101 @@ html body #topupPage .topup-brandbar {
 .tokocv2-footer-policy a{color:#e4c4ff;text-decoration:underline;}
 </style>
 
+
+<style id="tokocv2-transaction-products-two-column-final">
+/* Halaman transaksi: kategori langsung terbuka, kartu produk dua kolom ungu tua. */
+html body #topupPage #productCategories,
+html body #topupPage #productCategories .category-list,
+html body #topupPage #productCategories .product-category,
+html body #topupPage #productCategories .category-products,
+html body #topupPage #productCategories .category-products .product-grid {
+  background:#190923!important;
+  color:#fff!important;
+}
+html body #topupPage #productCategories .product-category {
+  background:#21102f!important;
+  border:1px solid #63377c!important;
+  border-radius:12px!important;
+  overflow:hidden!important;
+  margin:0 0 10px!important;
+}
+html body #topupPage #productCategories .category-toggle {
+  background:#21102f!important;
+  color:#fff!important;
+  padding:12px 13px!important;
+}
+html body #topupPage #productCategories .category-name {
+  color:#f7eaff!important;
+  letter-spacing:.3px!important;
+  font-size:12px!important;
+}
+html body #topupPage #productCategories .category-chevron {display:none!important}
+html body #topupPage #productCategories .category-products {
+  display:block!important;
+  padding:8px 10px 11px!important;
+  border-top:1px solid #56336d!important;
+}
+html body #topupPage #productCategories .category-products .product-grid {
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:9px!important;
+  margin:0!important;
+}
+html body #topupPage #productCategories .category-products .product-card {
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  gap:6px!important;
+  min-width:0!important;
+  min-height:88px!important;
+  padding:11px!important;
+  text-align:left!important;
+  background:#2b123b!important;
+  border:1px solid #70438a!important;
+  border-radius:10px!important;
+  box-shadow:none!important;
+  transform:none!important;
+}
+html body #topupPage #productCategories .category-products .product-card.active,
+html body #topupPage #productCategories .category-products .product-card.selected {
+  background:#48265f!important;
+  border:1.5px solid #d5a6f4!important;
+  box-shadow:0 0 0 1px #d5a6f4!important;
+}
+html body #topupPage #productCategories .product-name {
+  color:#fff!important;
+  font-size:12px!important;
+  line-height:1.35!important;
+  font-weight:750!important;
+  overflow-wrap:anywhere!important;
+}
+html body #topupPage #productCategories .product-price {
+  color:#e8c9ff!important;
+  font-size:13px!important;
+  line-height:1.25!important;
+  font-weight:850!important;
+  margin:0!important;
+}
+html body #topupPage #productCategories .product-sku {
+  color:#c5a7d7!important;
+  font-size:9px!important;
+  line-height:1.3!important;
+  overflow-wrap:anywhere!important;
+}
+html body #topupPage #productCategories .product-bonus {
+  color:#dfc9ed!important;
+}
+html body #topupPage #productCategories .products-empty,
+html body #topupPage #productCategories .products-loading {
+  color:#d5c2e2!important;
+}
+@media(max-width:360px) {
+  html body #topupPage #productCategories .category-products .product-grid {gap:7px!important}
+  html body #topupPage #productCategories .category-products .product-card {padding:9px!important;min-height:82px!important}
+  html body #topupPage #productCategories .product-name {font-size:11px!important}
+}
+</style>
 </head>
 <body>
 <div aria-label="Memuat TOKOCV2" id="tokocv2Loader" role="status">
@@ -4351,9 +4446,8 @@ function classifyProduct(product) {
       /first.?time/.test(type)) return 'firsttime';
 
   if (
-    type.includes('membership') ||
-    /weeklypass|twilightpass|membership|starlight/.test(name) ||
-    /membership/.test(category)
+    /membership|weekly|weekley|weeklypass|twilightpass|diamondpass|passmingguan|mingguan|starlight/.test(type + name + category) ||
+    /supplypass|welkin|monthlycard/.test(name)
   ) return 'membership';
 
   if (
@@ -4490,12 +4584,12 @@ function updateProductOptions() {
     if (!products.length && groups.length > 1 && !['mobilelegends','freefire'].includes(normalizeText(game))) return;
 
     const wrapper = document.createElement('div');
-    wrapper.className = 'product-category';
+    wrapper.className = 'product-category open';
     wrapper.dataset.category = group.key;
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'category-toggle';
-    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-expanded', 'true');
     const icon = document.createElement('span');
     icon.className = 'category-icon';
     icon.textContent = group.icon;
@@ -4621,7 +4715,10 @@ function renderProductCards(products, container) {
       harga.append(oldPrice, tag);
     }
 
-    card.append(nama, harga);
+    const sku = document.createElement('div');
+    sku.className = 'product-sku';
+    sku.textContent = p.buyer_sku_code ? 'ID: ' + p.buyer_sku_code : 'ID produk tidak tersedia';
+    card.append(nama, harga, sku);
 
     card.addEventListener('click', () => {
       select.value = String(item.index);
@@ -10933,6 +11030,230 @@ html body #topupPage #productCategories .category-products .product-card.selecte
   background-color:#48265f !important;
   border-color:#d5a6f4 !important;
   box-shadow:0 0 0 1px #d5a6f4 !important;
+}
+</style>
+
+
+<style id="tokocv2-banner-fullwidth-no-frame">
+/* Banner beranda: lepaskan bingkai/kotak, tampilkan gambar lebar seperti referensi Codashop. */
+html body #beranda .tokocv2-purple-home-banner{
+  display:block!important;
+  position:relative!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:18px 0 0!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  overflow:visible!important;
+}
+html body #beranda .tokocv2-purple-home-banner .tokocv2-banner-link{
+  display:block!important;
+  width:100%!important;
+  height:auto!important;
+  aspect-ratio:2.3/1!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  line-height:0!important;
+}
+html body #beranda .tokocv2-purple-home-banner .tokocv2-banner-viewport{
+  display:block!important;
+  position:absolute!important;
+  inset:0!important;
+  width:100%!important;
+  height:100%!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  aspect-ratio:auto!important;
+}
+html body #beranda .tokocv2-purple-home-banner .tokocv2-banner-track{
+  display:flex!important;
+  width:200%!important;
+  height:100%!important;
+  margin:0!important;
+  padding:0!important;
+}
+html body #beranda .tokocv2-purple-home-banner img.tokocv2-banner-image{
+  display:block!important;
+  flex:0 0 50%!important;
+  width:50%!important;
+  height:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  aspect-ratio:auto!important;
+  object-fit:cover!important;
+  object-position:center!important;
+  background:transparent!important;
+}
+html body #beranda .tokocv2-purple-home-banner .tokocv2-purple-banner-dots{
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  gap:13px!important;
+  margin:12px 0 0!important;
+  padding:0!important;
+}
+@media(max-width:700px){
+  html body #beranda .tokocv2-purple-home-banner{
+    width:calc(100% + 28px)!important;
+    max-width:none!important;
+    margin:16px -14px 0!important;
+  }
+  html body #beranda .tokocv2-purple-home-banner .tokocv2-banner-link{
+    border-radius:0!important;
+    aspect-ratio:2.3/1!important;
+  }
+}
+</style>
+
+
+<style id="tokocv2-header-codashop-flat">
+/* Header rata penuh seperti Codashop: lepaskan bingkai rounded pada bar dalam. */
+html body header.site-header{
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  background:#10081f!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+}
+html body header.site-header > .wrap,
+html body header.site-header .wrap{
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  background:transparent!important;
+}
+html body header.site-header .top{
+  width:100%!important;
+  height:68px!important;
+  min-height:68px!important;
+  max-height:68px!important;
+  margin:0!important;
+  padding:0 18px!important;
+  border:0!important;
+  outline:0!important;
+  border-radius:0!important;
+  background:#10081f!important;
+  box-shadow:none!important;
+}
+html body header.site-header .top::before,
+html body header.site-header .top::after{
+  content:none!important;
+  display:none!important;
+}
+@media(max-width:700px){
+  html body header.site-header .top{
+    height:68px!important;
+    min-height:68px!important;
+    max-height:68px!important;
+    padding:0 16px!important;
+    border-radius:0!important;
+  }
+}
+@media(max-width:390px){
+  html body header.site-header .top{
+    height:64px!important;
+    min-height:64px!important;
+    max-height:64px!important;
+    padding:0 12px!important;
+    gap:6px!important;
+    border-radius:0!important;
+  }
+}
+</style>
+
+
+<style id="tokocv2-header-compact-mobile-final">
+/* Rapikan header mobile: satu baris seperti Codashop, tanpa ruang kosong navigasi kedua. */
+@media (max-width:760px){
+  html body header.site-header{
+    height:64px!important;
+    min-height:64px!important;
+    max-height:64px!important;
+    padding:0!important;
+    margin:0!important;
+    overflow:visible!important;
+  }
+  html body header.site-header > .wrap{
+    height:64px!important;
+    min-height:64px!important;
+    max-height:64px!important;
+    padding:0!important;
+    margin:0!important;
+  }
+  html body header.site-header .top{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    height:64px!important;
+    min-height:64px!important;
+    max-height:64px!important;
+    padding:0 14px!important;
+    margin:0!important;
+    gap:8px!important;
+  }
+  html body header.site-header nav{
+    display:none!important;
+    height:0!important;
+    min-height:0!important;
+    max-height:0!important;
+    margin:0!important;
+    padding:0!important;
+    overflow:hidden!important;
+  }
+  html body header.site-header .brand-link{
+    flex:1 1 auto!important;
+    min-width:0!important;
+    margin:0!important;
+  }
+  html body header.site-header .tokocv2-header-logo{
+    display:block!important;
+    max-width:min(172px,34vw)!important;
+    max-height:34px!important;
+    width:auto!important;
+    height:auto!important;
+    object-fit:contain!important;
+  }
+  html body header.site-header #authButtons{
+    flex:0 0 auto!important;
+    gap:6px!important;
+    margin:0!important;
+  }
+  html body header.site-header .btn{
+    padding:8px 11px!important;
+    font-size:11px!important;
+    line-height:1.1!important;
+    white-space:nowrap!important;
+  }
+  html body header.site-header #tokocv2ShareButton{
+    width:42px!important;
+    height:42px!important;
+    min-width:42px!important;
+    padding:8px!important;
+    margin:0!important;
+    flex:0 0 42px!important;
+  }
+}
+@media(max-width:380px){
+  html body header.site-header .top{padding:0 10px!important;gap:6px!important}
+  html body header.site-header .tokocv2-header-logo{max-width:30vw!important}
+  html body header.site-header .btn{padding:7px 8px!important;font-size:10px!important}
+  html body header.site-header #tokocv2ShareButton{width:38px!important;height:38px!important;min-width:38px!important;flex-basis:38px!important}
 }
 </style>
 
