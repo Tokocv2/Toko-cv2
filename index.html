@@ -3102,108 +3102,24 @@ html body #topupPage .topup-brandbar {
 .tokocv2-footer-policy a{color:#e4c4ff;text-decoration:underline;}
 </style>
 
-
-<style id="tokocv2-transaction-products-two-column-final">
-/* Halaman transaksi: kategori langsung terbuka, kartu produk dua kolom ungu tua. */
-html body #topupPage #productCategories,
-html body #topupPage #productCategories .category-list,
-html body #topupPage #productCategories .product-category,
-html body #topupPage #productCategories .category-products,
-html body #topupPage #productCategories .category-products .product-grid {
-  background:#190923!important;
-  color:#fff!important;
-}
-html body #topupPage #productCategories .product-category {
-  background:#21102f!important;
-  border:1px solid #63377c!important;
-  border-radius:12px!important;
-  overflow:hidden!important;
-  margin:0 0 10px!important;
-}
-html body #topupPage #productCategories .category-toggle {
-  background:#21102f!important;
-  color:#fff!important;
-  padding:12px 13px!important;
-}
-html body #topupPage #productCategories .category-name {
-  color:#f7eaff!important;
-  letter-spacing:.3px!important;
-  font-size:12px!important;
-}
-html body #topupPage #productCategories .category-chevron {display:none!important}
-html body #topupPage #productCategories .category-products {
-  display:block!important;
-  padding:8px 10px 11px!important;
-  border-top:1px solid #56336d!important;
-}
-html body #topupPage #productCategories .category-products .product-grid {
-  display:grid!important;
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:9px!important;
-  margin:0!important;
-}
-html body #topupPage #productCategories .category-products .product-card {
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:flex-start!important;
-  justify-content:center!important;
-  gap:6px!important;
-  min-width:0!important;
-  min-height:88px!important;
-  padding:11px!important;
-  text-align:left!important;
-  background:#2b123b!important;
-  border:1px solid #70438a!important;
-  border-radius:10px!important;
-  box-shadow:none!important;
-  transform:none!important;
-}
-html body #topupPage #productCategories .category-products .product-card.active,
-html body #topupPage #productCategories .category-products .product-card.selected {
-  background:#48265f!important;
-  border:1.5px solid #d5a6f4!important;
-  box-shadow:0 0 0 1px #d5a6f4!important;
-}
-html body #topupPage #productCategories .product-name {
-  color:#fff!important;
-  font-size:12px!important;
-  line-height:1.35!important;
-  font-weight:750!important;
-  overflow-wrap:anywhere!important;
-}
-html body #topupPage #productCategories .product-price {
-  color:#e8c9ff!important;
-  font-size:13px!important;
-  line-height:1.25!important;
-  font-weight:850!important;
-  margin:0!important;
-}
-html body #topupPage #productCategories .product-sku {
-  color:#c5a7d7!important;
-  font-size:9px!important;
-  line-height:1.3!important;
-  overflow-wrap:anywhere!important;
-}
-html body #topupPage #productCategories .product-bonus {
-  color:#dfc9ed!important;
-}
-html body #topupPage #productCategories .products-empty,
-html body #topupPage #productCategories .products-loading {
-  color:#d5c2e2!important;
-}
-@media(max-width:360px) {
-  html body #topupPage #productCategories .category-products .product-grid {gap:7px!important}
-  html body #topupPage #productCategories .category-products .product-card {padding:9px!important;min-height:82px!important}
-  html body #topupPage #productCategories .product-name {font-size:11px!important}
-}
+<style id="tokocv2-loader-spinner-only">
+/* Loader utama: hanya bulatan yang bergerak, tanpa teks/logo berputar. */
+#tokocv2Loader .loader-ring{width:64px!important;height:64px!important;animation:tokocv2LoaderSpin 1s linear infinite!important;}
+#tokocv2Loader .loader-ring:before{inset:0!important;}
+#tokocv2Loader .loader-ring:after{inset:7px!important;}
+/* Nama TOKOCV2 tetap terlihat dan diam; hanya cincin loading yang berputar. */
+#tokocv2Loader .loader-logo{display:block!important;position:relative!important;z-index:2!important;animation:none!important;transform:none!important;color:#fff!important;font-family:Arial,Helvetica,sans-serif!important;font-size:clamp(25px,7vw,34px)!important;font-weight:950!important;letter-spacing:-1.8px!important;white-space:nowrap!important;text-shadow:0 0 12px rgba(255,255,255,.2)!important;}
+#tokocv2Loader .loader-logo span{color:#bd35ff!important;text-shadow:0 0 12px rgba(183,32,255,.75)!important;}
+#tokocv2Loader .loader-caption,
+#tokocv2Loader .loader-track{display:none!important;}
+#tokocv2Loader .loader-inner{gap:18px!important;}
 </style>
 </head>
 <body>
 <div aria-label="Memuat TOKOCV2" id="tokocv2Loader" role="status">
   <div class="loader-inner">
-    <div class="loader-ring" aria-hidden="true">
-      <div class="loader-logo">TOKO<span>CV2</span></div>
-    </div>
+    <div class="loader-logo">TOKO<span>CV2</span></div>
+    <div class="loader-ring" aria-hidden="true"></div>
     <div class="loader-caption">Loading...</div>
     <div class="loader-track" aria-hidden="true"></div>
   </div>
@@ -3510,6 +3426,7 @@ html body #topupPage #productCategories .products-loading {
 <div class="section-number">01</div><h2 id="digitalTargetHeading">Nomor Tujuan</h2>
 <p class="section-subtitle" id="digitalTargetHelp">Masukkan nomor tujuan dengan benar.</p>
 <div class="field-box"><label for="digitalTarget">Nomor tujuan</label><input id="digitalTarget" inputmode="numeric" placeholder="Masukkan nomor tujuan"/></div>
+<div class="field-box" id="digitalZoneField" hidden><label for="digitalZone">Zone ID</label><input id="digitalZone" inputmode="numeric" placeholder="Masukkan Zone ID" autocomplete="off"/></div>
 </section>
 <section class="topup-section account-section">
 <div class="section-number">01</div>
@@ -3809,13 +3726,10 @@ function openDigitalCategory(category, brand = '') {
   document.querySelector('.more-description').textContent = 'Telusuri Selengkapnya';
   document.querySelector('.more-description').setAttribute('aria-expanded', 'false');
   document.querySelector('.more-description').setAttribute('aria-controls', 'gameDescriptionExtra');
-  document.getElementById('topupGameIcon').style.display = 'none';
+  setDigitalTransactionImage(category, brand);
   document.getElementById('topupRating').hidden = true;
   document.getElementById('digitalTargetSection').hidden = false;
-  document.getElementById('digitalTargetHeading').textContent = category === 'Token Listrik' ? 'ID Pelanggan PLN' : 'Nomor Tujuan';
-  document.getElementById('digitalTargetHelp').textContent = category === 'Token Listrik' ? 'Masukkan nomor meter atau ID pelanggan PLN.' : 'Masukkan nomor tujuan yang akan menerima produk.';
-  document.getElementById('digitalTarget').placeholder = category === 'Token Listrik' ? 'Nomor meter / ID pelanggan' : 'Contoh: 08xxxxxxxxxx';
-  document.getElementById('digitalTarget').required = true;
+  configureDigitalTargetField(category, brand);
   // Mode produk digital memakai nomor tujuan, bukan User ID game.
   // Lepaskan validasi User ID yang sedang disembunyikan agar submitOrder tetap berjalan.
   document.getElementById('playerId').required = false;
@@ -3892,6 +3806,205 @@ const digitalBrandRules = {
   'MMOG Asia Voucher': ['mmog asia voucher','mmog asia','mmog']
 };
 
+
+function getDigitalTargetConfig(category, brand) {
+  const key = normalizeText(brand);
+
+  // Setiap merek memiliki petunjuk tujuan sendiri. Jangan mengubah semua
+  // voucher/streaming menjadi email atau nomor generik.
+  const productTargetMap = {
+    // Voucher/top-up game: gunakan ID akun game.
+    'mobilelegends': ['User ID', 'Masukkan User ID Mobile Legends', 'Masukkan User ID akun Mobile Legends sesuai akun tujuan.', 'Zone ID', 'Masukkan Zone ID Mobile Legends'],
+    'freefiremax': ['Player ID', 'Masukkan Player ID Free Fire', 'Masukkan Player ID akun Free Fire yang akan menerima produk.'],
+    'freefire': ['Player ID', 'Masukkan Player ID Free Fire', 'Masukkan Player ID akun Free Fire yang akan menerima produk.'],
+    'roblox': ['User ID Roblox', 'Masukkan User ID Roblox', 'Masukkan User ID akun Roblox yang benar.'],
+    'pubgmobile': ['Character ID', 'Masukkan Character ID PUBG Mobile', 'Masukkan Character ID akun PUBG Mobile.'],
+    'magicchessgogo': ['User ID', 'Masukkan User ID Magic Chess', 'Masukkan User ID akun Magic Chess.'],
+    'minecraft': ['Gamertag / ID', 'Masukkan Gamertag atau ID Minecraft', 'Masukkan Gamertag atau ID akun Minecraft sesuai produk.'],
+    'callofdutymobile': ['UID / Player ID', 'Masukkan UID Call of Duty Mobile', 'Masukkan UID atau Player ID akun Call of Duty Mobile.'],
+    'honorofkings': ['Player ID', 'Masukkan Player ID Honor of Kings', 'Masukkan Player ID akun Honor of Kings.'],
+    'valorant': ['Riot ID', 'Masukkan Riot ID (Nama#Tag)', 'Masukkan Riot ID beserta tag akun Valorant.'],
+    'genshinimpact': ['UID', 'Masukkan UID Genshin Impact', 'Masukkan UID akun Genshin Impact dan pastikan server akun benar.'],
+    'garenashells': ['User ID Garena', 'Masukkan User ID Garena', 'Masukkan User ID akun Garena yang akan menerima saldo.'],
+    'razergold': ['Razer ID', 'Masukkan Razer ID', 'Masukkan ID akun Razer Gold sesuai tujuan produk.'],
+    'unipinvoucher': ['User ID / ID Tujuan', 'Masukkan ID tujuan UniPin', 'Masukkan ID tujuan sesuai produk UniPin yang dipilih.'],
+    'playstationnetworkcard': ['PSN Account ID', 'Masukkan ID akun PlayStation', 'Masukkan ID akun PlayStation sesuai region voucher.'],
+    'fcmobile': ['User ID', 'Masukkan User ID FC Mobile', 'Masukkan User ID akun FC Mobile.'],
+    'efootball': ['User ID', 'Masukkan User ID eFootball', 'Masukkan User ID akun eFootball.'],
+    'bloodstrike': ['Player ID', 'Masukkan Player ID Blood Strike', 'Masukkan Player ID akun Blood Strike.'],
+    'deltaforce': ['Player ID', 'Masukkan Player ID Delta Force', 'Masukkan Player ID akun Delta Force.'],
+    'stumbleguys': ['Player ID', 'Masukkan Player ID Stumble Guys', 'Masukkan Player ID akun Stumble Guys.'],
+    'pointblank': ['User ID', 'Masukkan User ID Point Blank', 'Masukkan User ID akun Point Blank.'],
+    'wutheringwaves': ['UID', 'Masukkan UID Wuthering Waves', 'Masukkan UID akun Wuthering Waves.'],
+    'honkaistarrail': ['UID', 'Masukkan UID Honkai: Star Rail', 'Masukkan UID akun Honkai: Star Rail.'],
+    'arenabreakout': ['Player ID', 'Masukkan Player ID Arena Breakout', 'Masukkan Player ID akun Arena Breakout.'],
+    'pokemonunite': ['Player ID', 'Masukkan Player ID Pokémon UNITE', 'Masukkan Player ID akun Pokémon UNITE.'],
+    'leagueoflegends': ['Riot ID', 'Masukkan Riot ID', 'Masukkan Riot ID akun League of Legends.'],
+    'identityv': ['Player ID', 'Masukkan Player ID Identity V', 'Masukkan Player ID akun Identity V.'],
+    'zenlesszonezero': ['UID', 'Masukkan UID Zenless Zone Zero', 'Masukkan UID akun Zenless Zone Zero.'],
+    'playstationplus': ['PSN Account ID', 'Masukkan ID akun PlayStation', 'Masukkan ID akun PlayStation sesuai region paket.'],
+    'playstationstore': ['PSN Account ID', 'Masukkan ID akun PlayStation', 'Masukkan ID akun PlayStation sesuai region voucher.'],
+    'xboxvoucher': ['Xbox Gamertag', 'Masukkan Xbox Gamertag', 'Masukkan Gamertag akun Xbox yang benar.'],
+    'nintendoeshop': ['Nintendo Account ID', 'Masukkan ID akun Nintendo', 'Masukkan ID akun Nintendo sesuai region voucher.'],
+    'battlenetvoucher': ['Battle.net ID', 'Masukkan BattleTag', 'Masukkan BattleTag akun Battle.net.'],
+    'megaxusmicash': ['User ID Megaxus', 'Masukkan User ID Megaxus', 'Masukkan User ID akun Megaxus.'],
+    'ragnarokvoucher': ['Character ID', 'Masukkan Character ID Ragnarok', 'Masukkan Character ID sesuai server dan produk Ragnarok.'],
+    'lytocredits': ['User ID Lyto', 'Masukkan User ID Lyto', 'Masukkan User ID akun Lyto.'],
+    'gemscoolcash': ['User ID Gemscool', 'Masukkan User ID Gemscool', 'Masukkan User ID akun Gemscool.'],
+    'molpoints': ['User ID', 'Masukkan User ID', 'Masukkan User ID akun yang menerima MOL Points.'],
+    'wavegamevoucher': ['User ID Wavegame', 'Masukkan User ID Wavegame', 'Masukkan User ID akun Wavegame.'],
+    'mmogasiavoucher': ['User ID', 'Masukkan User ID MMOG Asia', 'Masukkan User ID tujuan MMOG Asia.'],
+    'lordsmobile': ['Player ID', 'Masukkan Player ID Lords Mobile', 'Masukkan Player ID akun Lords Mobile.'],
+    'lifeafter': ['Character ID', 'Masukkan Character ID LifeAfter', 'Masukkan Character ID akun LifeAfter.'],
+
+    // Layanan streaming: minta nomor HP atau ID akun, bukan email seragam.
+    'spotify': ['Username / ID Spotify', 'Masukkan Username atau ID Spotify', 'Masukkan username atau ID akun Spotify sesuai paket.'],
+    'netflix': ['Nomor HP Akun Netflix', 'Masukkan Nomor HP Netflix', 'Masukkan nomor HP yang terdaftar pada akun Netflix.'],
+    'youtubepremium': ['ID Akun Google', 'Masukkan ID Akun Google', 'Masukkan ID akun Google yang akan menerima paket YouTube Premium.'],
+    'disney': ['Nomor HP Akun Disney+', 'Masukkan Nomor HP Disney+', 'Masukkan nomor HP yang terdaftar pada akun Disney+.'],
+    'primevideo': ['Nomor HP Akun Amazon', 'Masukkan Nomor HP Amazon', 'Masukkan nomor HP yang terdaftar pada akun Amazon/Prime Video.'],
+    'iqiyi': ['Nomor HP Akun iQIYI', 'Masukkan Nomor HP iQIYI', 'Masukkan nomor HP yang terdaftar pada akun iQIYI.'],
+    'wetv': ['Nomor HP Akun WeTV', 'Masukkan Nomor HP WeTV', 'Masukkan nomor HP yang terdaftar pada akun WeTV.'],
+    'viu': ['Nomor HP Akun Viu', 'Masukkan Nomor HP Viu', 'Masukkan nomor HP yang terdaftar pada akun Viu.'],
+    'vidio': ['Nomor HP Akun Vidio', 'Masukkan Nomor HP Vidio', 'Masukkan nomor HP yang terdaftar pada akun Vidio.'],
+    'vision': ['Nomor HP Akun Vision+', 'Masukkan Nomor HP Vision+', 'Masukkan nomor HP yang terdaftar pada akun Vision+.'],
+    'dramabox': ['Nomor HP Akun DramaBox', 'Masukkan Nomor HP DramaBox', 'Masukkan nomor HP yang terdaftar pada akun DramaBox.'],
+    'genflix': ['Nomor HP Akun Genflix', 'Masukkan Nomor HP Genflix', 'Masukkan nomor HP yang terdaftar pada akun Genflix.'],
+    'folaplay': ['Nomor HP Akun FolaPlay', 'Masukkan Nomor HP FolaPlay', 'Masukkan nomor HP yang terdaftar pada akun FolaPlay.'],
+    'mola': ['Nomor HP Akun Mola', 'Masukkan Nomor HP Mola', 'Masukkan nomor HP yang terdaftar pada akun Mola.'],
+
+    // Voucher saldo/platform: identitas akun tujuan tetap disebut jelas.
+    'steamwalletidr': ['Steam Account ID', 'Masukkan Steam Account ID', 'Masukkan ID akun Steam yang menjadi tujuan produk.'],
+    'googleplaycode': ['Google Play Account ID', 'Masukkan ID Akun Google Play', 'Masukkan ID akun Google Play sesuai ketentuan produk.'],
+    'binance': ['Binance Pay ID', 'Masukkan Binance Pay ID', 'Masukkan Binance Pay ID sesuai petunjuk produk.']
+  };
+
+  const matched = productTargetMap[key] ||
+    (key.includes('freefire') ? productTargetMap.freefire :
+    key.includes('playstation') ? productTargetMap.playstationnetworkcard :
+    key.includes('youtube') ? productTargetMap.youtubepremium :
+    key.includes('disney') ? productTargetMap.disney :
+    key.includes('primevideo') ? productTargetMap.primevideo :
+    key.includes('vision') ? productTargetMap.vision :
+    key.includes('dramabox') ? productTargetMap.dramabox :
+    key.includes('netflix') ? productTargetMap.netflix :
+    key.includes('spotify') ? productTargetMap.spotify : null);
+
+  if (matched) {
+    const numeric = /nomor hp|nomor kartu/i.test(matched[0]);
+    return {
+      heading: matched[0],
+      label: matched[0],
+      placeholder: matched[1],
+      help: matched[2],
+      inputMode: numeric ? 'numeric' : 'text',
+      secondaryLabel: matched[3] || '',
+      secondaryPlaceholder: matched[4] || ''
+    };
+  }
+
+  if (category === 'Pulsa' || category === 'Paket Data') {
+    return {
+      heading: 'Nomor HP Tujuan',
+      label: 'Nomor HP',
+      placeholder: 'Masukkan nomor HP tujuan',
+      help: 'Masukkan nomor HP aktif sesuai operator yang dipilih.',
+      inputMode: 'numeric'
+    };
+  }
+  if (category === 'Token Listrik' || key === 'pln') {
+    return {
+      heading: 'ID Pelanggan PLN',
+      label: 'ID Pelanggan / Nomor Meter',
+      placeholder: 'Masukkan ID Pelanggan atau Nomor Meter PLN',
+      help: 'Masukkan ID pelanggan atau nomor meter PLN dengan benar.',
+      inputMode: 'numeric'
+    };
+  }
+  if (category === 'E-Wallet') {
+    const card = ['mandiriemoney','brizzi','tapcash'].includes(key);
+    return {
+      heading: card ? 'Nomor Kartu' : 'Nomor HP / ID Akun',
+      label: card ? 'Nomor Kartu' : 'Nomor HP / ID Akun',
+      placeholder: card ? 'Masukkan nomor kartu' : 'Masukkan nomor HP atau ID akun',
+      help: 'Gunakan nomor atau ID akun yang diminta oleh layanan E-Wallet yang dipilih.',
+      inputMode: 'numeric'
+    };
+  }
+  return {
+    heading: 'ID / Nomor Tujuan',
+    label: 'ID / Nomor Tujuan',
+    placeholder: 'Masukkan ID atau nomor tujuan produk',
+    help: 'Masukkan ID atau nomor yang benar-benar diminta oleh produk yang dipilih.',
+    inputMode: 'text'
+  };
+}
+
+function configureDigitalTargetField(category, brand) {
+  const config = getDigitalTargetConfig(category, brand);
+  const heading = document.getElementById('digitalTargetHeading');
+  const help = document.getElementById('digitalTargetHelp');
+  const input = document.getElementById('digitalTarget');
+  const label = document.querySelector('label[for="digitalTarget"]');
+  const zoneField = document.getElementById('digitalZoneField');
+  const zoneInput = document.getElementById('digitalZone');
+  const zoneLabel = document.querySelector('label[for="digitalZone"]');
+
+  if (heading) heading.textContent = config.heading;
+  if (help) help.textContent = config.help;
+  if (label) label.textContent = config.label;
+  if (input) {
+    input.placeholder = config.placeholder;
+    input.inputMode = config.inputMode;
+    input.type = 'text';
+    input.autocomplete = 'off';
+    input.maxLength = 80;
+    input.required = true;
+    input.setAttribute('aria-label', config.label);
+  }
+  const needsZone = Boolean(config.secondaryLabel);
+  if (zoneField) zoneField.hidden = !needsZone;
+  if (zoneInput) {
+    zoneInput.required = needsZone;
+    zoneInput.value = '';
+    zoneInput.placeholder = config.secondaryPlaceholder || 'Masukkan Zone ID';
+    zoneInput.inputMode = 'numeric';
+  }
+  if (zoneLabel) zoneLabel.textContent = config.secondaryLabel || 'Zone ID';
+}
+
+function setDigitalTransactionImage(category, brand) {
+  const icon = document.getElementById('topupGameIcon');
+  if (!icon) return;
+
+  const terms = (digitalBrandRules[brand] || [brand || category])
+    .map(term => normalizeText(term))
+    .filter(term => term.length > 2);
+
+  const tiles = Array.from(document.querySelectorAll('#beranda .brand-product, .brand-product'));
+  const tile = tiles.find(button => {
+    const brandName = normalizeText(
+      button.querySelector('[data-brand-name]')?.getAttribute('data-brand-name') ||
+      button.querySelector('b')?.textContent ||
+      button.textContent
+    );
+    const action = normalizeText(button.getAttribute('onclick') || '');
+    return terms.some(term => brandName.includes(term) || action.includes(term));
+  });
+  const image = tile?.querySelector('.brand-logo img, img');
+
+  if (image && (image.currentSrc || image.src)) {
+    icon.src = image.currentSrc || image.src;
+    icon.alt = 'Logo ' + (brand || category);
+    icon.style.display = 'block';
+    icon.style.objectFit = 'contain';
+  } else {
+    icon.removeAttribute('src');
+    icon.alt = '';
+    icon.style.display = 'none';
+  }
+}
+
 function digitalProductHaystack(product) {
   return [product.product_name, product.category, product.brand, product.type]
     .filter(Boolean).join(' ').toLowerCase();
@@ -3959,6 +4072,8 @@ function updateDigitalProductOptions() {
   const container = document.getElementById('productCategories');
   const select = document.getElementById('productSelect');
   if (!container || !select || !isDigitalMode) return;
+  configureDigitalTargetField(activeDigitalCategory, activeDigitalBrand);
+  setDigitalTransactionImage(activeDigitalCategory, activeDigitalBrand);
   select.value = '';
   select.innerHTML = '';
   container.innerHTML = '';
@@ -4113,7 +4228,7 @@ function choose(game) {
   scrollToTransactionSection();
 }
 
-function backToGames() {
+function __tokocv2BackToGamesCore() {
   // Simpan asal transaksi sebelum mode direset agar tombol kembali
   // mengarahkan pelanggan ke bagian yang sesuai.
   const returnToDigital = isDigitalMode;
@@ -4135,6 +4250,23 @@ function backToGames() {
     if (returnSection) returnSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
     else window.scrollTo({ top: 0, behavior: 'smooth' });
   });
+}
+
+// Semua jalur kembali (ikon di halaman, tombol Back Android, dan Back desktop)
+// memakai loader utama. Logo TOKOCV2 tetap diam; hanya ring yang berputar.
+var __tokocv2BackLoadingTimer = null;
+function backToGames() {
+  const loader = document.getElementById('tokocv2Loader');
+  if (loader) loader.classList.remove('is-hidden');
+  if (__tokocv2BackLoadingTimer) clearTimeout(__tokocv2BackLoadingTimer);
+  // Beri waktu loader terlihat sebelum halaman transaksi ditutup.
+  window.setTimeout(() => {
+    __tokocv2BackToGamesCore();
+    __tokocv2BackLoadingTimer = window.setTimeout(() => {
+      if (loader) loader.classList.add('is-hidden');
+      __tokocv2BackLoadingTimer = null;
+    }, 650);
+  }, 120);
 }
 
 // Deskripsi produk yang ditampilkan setelah pelanggan menekan "Telusuri Selengkapnya".
@@ -4446,8 +4578,9 @@ function classifyProduct(product) {
       /first.?time/.test(type)) return 'firsttime';
 
   if (
-    /membership|weekly|weekley|weeklypass|twilightpass|diamondpass|passmingguan|mingguan|starlight/.test(type + name + category) ||
-    /supplypass|welkin|monthlycard/.test(name)
+    type.includes('membership') ||
+    /weeklypass|twilightpass|membership|starlight/.test(name) ||
+    /membership/.test(category)
   ) return 'membership';
 
   if (
@@ -4584,12 +4717,12 @@ function updateProductOptions() {
     if (!products.length && groups.length > 1 && !['mobilelegends','freefire'].includes(normalizeText(game))) return;
 
     const wrapper = document.createElement('div');
-    wrapper.className = 'product-category open';
+    wrapper.className = 'product-category';
     wrapper.dataset.category = group.key;
     const toggle = document.createElement('button');
     toggle.type = 'button';
     toggle.className = 'category-toggle';
-    toggle.setAttribute('aria-expanded', 'true');
+    toggle.setAttribute('aria-expanded', 'false');
     const icon = document.createElement('span');
     icon.className = 'category-icon';
     icon.textContent = group.icon;
@@ -4670,17 +4803,19 @@ function formatProductBonusName(productName, gameName) {
 
 function renderProductCards(products, container) {
   const select = document.getElementById('productSelect');
-
-  // Bungkus kartu dalam grid agar selalu tersusun dua kolom seperti referensi.
   const grid = document.createElement('div');
   grid.className = 'product-grid';
   container.appendChild(grid);
 
-  products.forEach(item => {
-    const p = item.product;
+  const categoryIcon = container.closest('.product-category')
+    ?.querySelector('.category-icon')?.textContent?.trim() || '💎';
+  const currentGame = document.getElementById('selectedGame')?.value || '';
 
+  products.forEach((item, productPosition) => {
+    const p = item.product;
     const option = document.createElement('option');
     option.value = String(item.index);
+
     const sale = activeFlashSalesBySku.get(p.buyer_sku_code);
     const modal = Number(p.price);
     const MARKUP_PERCENT = 13;
@@ -4693,18 +4828,54 @@ function renderProductCards(products, container) {
 
     const card = document.createElement('button');
     card.type = 'button';
-    card.className = 'product-card';
+    card.className = 'product-card tokocv2-premium-product';
+    card.setAttribute('aria-label', `${p.product_name}, ${formatCompactPrice(hargaJual)}`);
 
-    const nama = document.createElement('div');
+    if (productPosition === 0) {
+      const pick = document.createElement('span');
+      pick.className = 'product-pick-badge';
+      pick.textContent = '✦ PILIHAN';
+      card.appendChild(pick);
+    }
+
+    const visual = document.createElement('span');
+    visual.className = 'product-visual';
+    visual.setAttribute('aria-hidden', 'true');
+    const digitalLogo = isDigitalMode ? document.getElementById('topupGameIcon') : null;
+    if (digitalLogo && digitalLogo.getAttribute('src')) {
+      visual.classList.add('has-product-image');
+      const productImage = document.createElement('img');
+      productImage.src = digitalLogo.currentSrc || digitalLogo.src;
+      productImage.alt = '';
+      productImage.loading = 'lazy';
+      productImage.decoding = 'async';
+      visual.appendChild(productImage);
+    } else {
+      visual.textContent = categoryIcon;
+    }
+
+    const formattedName = formatProductBonusName(p.product_name, currentGame);
+    const bonusMatch = formattedName.match(/^(.*?)\s*\((\d+\s*\+\s*\d+\s*Bonus)\)\s*$/i);
+    const nama = document.createElement('span');
     nama.className = 'product-name';
-    const currentGame = document.getElementById('selectedGame')?.value || '';
-    nama.textContent = formatProductBonusName(p.product_name, currentGame);
+    nama.textContent = bonusMatch ? bonusMatch[1].trim() : formattedName;
 
-    // Nama produk ditampilkan utuh dalam satu baris/area, termasuk keterangan bonus.
-    // Harga tetap berada pada baris kedua seperti contoh referensi.
-    const harga = document.createElement('div');
+    const bonus = document.createElement('span');
+    bonus.className = 'product-bonus';
+    if (bonusMatch) bonus.textContent = `(${bonusMatch[2]})`;
+
+    const priceArea = document.createElement('span');
+    priceArea.className = 'product-price-area';
+
+    const priceLabel = document.createElement('span');
+    priceLabel.className = 'product-price-label';
+    priceLabel.textContent = 'Harga';
+
+    const harga = document.createElement('span');
     harga.className = 'product-price';
     harga.textContent = formatCompactPrice(hargaJual);
+    priceArea.append(priceLabel, harga);
+
     if (isFlashSale) {
       const oldPrice = document.createElement('span');
       oldPrice.className = 'flash-sale-old';
@@ -4712,13 +4883,12 @@ function renderProductCards(products, container) {
       const tag = document.createElement('span');
       tag.className = 'flash-sale-label';
       tag.textContent = 'FLASH SALE';
-      harga.append(oldPrice, tag);
+      priceArea.append(oldPrice, tag);
     }
 
-    const sku = document.createElement('div');
-    sku.className = 'product-sku';
-    sku.textContent = p.buyer_sku_code ? 'ID: ' + p.buyer_sku_code : 'ID produk tidak tersedia';
-    card.append(nama, harga, sku);
+    card.append(visual, nama);
+    if (bonus.textContent) card.appendChild(bonus);
+    card.appendChild(priceArea);
 
     card.addEventListener('click', () => {
       select.value = String(item.index);
@@ -4726,8 +4896,6 @@ function renderProductCards(products, container) {
         el.classList.remove('active')
       );
       card.classList.add('active');
-
-      // Setelah produk dipilih, langsung arahkan ke metode pembayaran.
       scrollToPaymentSection();
     });
 
@@ -4826,8 +4994,11 @@ async function submitOrder(event) {
     ? (document.getElementById('digitalTarget')?.value || '').trim()
     : (document.getElementById('playerId')?.value || '').trim();
 
+  const digitalZone = digitalMode
+    ? (document.getElementById('digitalZone')?.value || '').trim()
+    : '';
   const playerServer = digitalMode
-    ? ''
+    ? digitalZone
     : (document.getElementById('playerServer')?.value || '').trim();
 
   if (!playerId) {
@@ -4836,6 +5007,11 @@ async function submitOrder(event) {
         ? 'Masukkan nomor atau tujuan produk terlebih dahulu.'
         : 'Masukkan ID pemain terlebih dahulu.'
     );
+    return;
+  }
+  if (digitalMode && document.getElementById('digitalZone')?.required && !digitalZone) {
+    alert('Masukkan Zone ID Mobile Legends terlebih dahulu.');
+    document.getElementById('digitalZone')?.focus();
     return;
   }
 
@@ -5524,40 +5700,42 @@ nav a.active,nav a:hover{background:#eaf7ef!important;color:#159b60!important}
 </script>
 <script id="tokocv2-page-transition-loader">
 (function(){
+  'use strict';
   var loader=document.getElementById('tokocv2Loader');
   if(!loader)return;
-
   var busy=false;
-  function runWithLoader(action){
-    if(busy)return;
+  var transitionTimer=null;
+  function runWithLoader(action, force){
+    if(busy && !force)return;
     busy=true;
+    window.clearTimeout(transitionTimer);
     loader.classList.remove('is-hidden');
-
-    // Biarkan logo tampil sebentar sebelum halaman diganti.
-    window.setTimeout(function(){
+    // Nama/logo TOKOCV2 tetap diam; hanya ring loading yang berputar.
+    transitionTimer=window.setTimeout(function(){
       try { action(); }
       finally {
-        window.setTimeout(function(){
+        transitionTimer=window.setTimeout(function(){
           loader.classList.add('is-hidden');
           window.setTimeout(function(){busy=false;},450);
-        },2900);
+        },900);
       }
-    },100);
+    },120);
   }
 
-  // Loader saat ikon game ditekan dan halaman transaksi dibuka.
+  // Masuk ke transaksi dari kartu game maupun kartu produk digital.
   if(typeof window.choose==='function'){
     var originalChoose=window.choose;
     window.choose=function(game){
-      runWithLoader(function(){ originalChoose.call(this,game); });
+      runWithLoader(function(){ originalChoose.call(this,game); }, false);
     };
   }
 
-  // Loader yang sama saat kembali dari transaksi ke daftar game/beranda.
+  // Semua jenis transaksi (game, pulsa, paket data, voucher, streaming,
+  // e-wallet, dan produk digital lainnya) kembali lewat fungsi yang sama.
   if(typeof window.backToGames==='function'){
     var originalBack=window.backToGames;
     window.backToGames=function(){
-      runWithLoader(function(){ originalBack.call(this); });
+      runWithLoader(function(){ originalBack.call(this); }, true);
     };
   }
 })();
@@ -6071,6 +6249,16 @@ document.addEventListener("click",function(event){
     window.clearTimeout(pendingEntryTimer);
     pendingEntryTimer = window.setTimeout(recordTransactionEntry, 260);
   }, true);
+
+  // Pantau pembukaan panel transaksi dari semua kategori, termasuk pulsa,
+  // paket data, voucher, streaming, e-wallet, dan katalog digital lainnya.
+  var observedTopup = false;
+  var transactionObserver = new MutationObserver(function () {
+    var open = isTransactionOpen();
+    if (open && !observedTopup) recordTransactionEntry();
+    observedTopup = open;
+  });
+  transactionObserver.observe(topupPage, { attributes: true, attributeFilter: ['hidden', 'style', 'class'] });
 
   // Back Android, gestur swipe-back, dan tombol Back browser desktop.
   window.addEventListener('popstate', function () {
@@ -11034,228 +11222,1351 @@ html body #topupPage #productCategories .category-products .product-card.selecte
 </style>
 
 
-<style id="tokocv2-banner-fullwidth-no-frame">
-/* Banner beranda: lepaskan bingkai/kotak, tampilkan gambar lebar seperti referensi Codashop. */
-html body #beranda .tokocv2-purple-home-banner{
-  display:block!important;
-  position:relative!important;
-  width:100%!important;
-  max-width:none!important;
-  margin:18px 0 0!important;
-  padding:0!important;
-  background:transparent!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  overflow:visible!important;
-}
-html body #beranda .tokocv2-purple-home-banner .tokocv2-banner-link{
-  display:block!important;
-  width:100%!important;
-  height:auto!important;
-  aspect-ratio:2.3/1!important;
-  margin:0!important;
-  padding:0!important;
-  overflow:hidden!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  background:transparent!important;
-  line-height:0!important;
-}
-html body #beranda .tokocv2-purple-home-banner .tokocv2-banner-viewport{
-  display:block!important;
-  position:absolute!important;
-  inset:0!important;
-  width:100%!important;
-  height:100%!important;
-  margin:0!important;
-  padding:0!important;
-  overflow:hidden!important;
-  aspect-ratio:auto!important;
-}
-html body #beranda .tokocv2-purple-home-banner .tokocv2-banner-track{
-  display:flex!important;
-  width:200%!important;
-  height:100%!important;
-  margin:0!important;
-  padding:0!important;
-}
-html body #beranda .tokocv2-purple-home-banner img.tokocv2-banner-image{
-  display:block!important;
-  flex:0 0 50%!important;
-  width:50%!important;
-  height:100%!important;
-  max-width:none!important;
-  margin:0!important;
-  padding:0!important;
-  border:0!important;
-  border-radius:0!important;
-  box-shadow:none!important;
-  aspect-ratio:auto!important;
-  object-fit:cover!important;
-  object-position:center!important;
-  background:transparent!important;
-}
-html body #beranda .tokocv2-purple-home-banner .tokocv2-purple-banner-dots{
-  display:flex!important;
-  justify-content:center!important;
-  align-items:center!important;
-  gap:13px!important;
-  margin:12px 0 0!important;
-  padding:0!important;
-}
-@media(max-width:700px){
-  html body #beranda .tokocv2-purple-home-banner{
-    width:calc(100% + 28px)!important;
-    max-width:none!important;
-    margin:16px -14px 0!important;
-  }
-  html body #beranda .tokocv2-purple-home-banner .tokocv2-banner-link{
-    border-radius:0!important;
-    aspect-ratio:2.3/1!important;
-  }
-}
-</style>
 
-
-<style id="tokocv2-header-codashop-flat">
-/* Header rata penuh seperti Codashop: lepaskan bingkai rounded pada bar dalam. */
-html body header.site-header{
-  width:100%!important;
-  margin:0!important;
-  padding:0!important;
-  background:#10081f!important;
-  border:0!important;
-  border-radius:0!important;
+<style id="tokocv2-final-all-catalog-tiles-no-purple-border-v4">
+/* FINAL FIX V4 — selector persis yang membuat bingkai ungu pada seluruh katalog.
+   Ukuran kartu, aspect-ratio, padding, grid, gap, gambar, dan teks tidak diubah.
+   Border dibuat transparan agar ketebalan layout tetap sama; glow/bayangan dihapus. */
+html body #beranda #gameGrid .game-carousel-page > .game,
+html body #beranda #gameGrid .game-carousel-page > .game:hover,
+html body #beranda #gameGrid .game-carousel-page > .game:focus,
+html body #beranda #gameGrid .game-carousel-page > .game:focus-visible {
+  border:1.5px solid transparent!important;
+  border-color:transparent!important;
+  outline:0!important;
   box-shadow:none!important;
+  filter:none!important;
 }
-html body header.site-header > .wrap,
-html body header.site-header .wrap{
-  width:100%!important;
-  max-width:none!important;
-  margin:0!important;
-  padding:0!important;
-  background:transparent!important;
+html body #beranda #digital .digital-brand-grid > .brand-product,
+html body #beranda #digital .data-brand-grid > .brand-product,
+html body #beranda #digital .emoney-brand-grid > .brand-product,
+html body #beranda #digital .produk-digital-lainnya-section .digital-brand-grid > .brand-product,
+html body #beranda #digital #pcVoucherGrid .voucher-carousel-page > .brand-product,
+html body #beranda #digital .digital-brand-grid > .brand-product:hover,
+html body #beranda #digital .data-brand-grid > .brand-product:hover,
+html body #beranda #digital .emoney-brand-grid > .brand-product:hover,
+html body #beranda #digital .produk-digital-lainnya-section .digital-brand-grid > .brand-product:hover,
+html body #beranda #digital #pcVoucherGrid .voucher-carousel-page > .brand-product:hover {
+  border:1.5px solid transparent!important;
+  border-color:transparent!important;
+  outline:0!important;
+  box-shadow:none!important;
+  filter:none!important;
 }
-html body header.site-header .top{
-  width:100%!important;
-  height:68px!important;
-  min-height:68px!important;
-  max-height:68px!important;
-  margin:0!important;
-  padding:0 18px!important;
+/* Kartu kategori/produk lain yang dipakai di bagian beranda dan katalog. */
+html body #beranda .game,
+html body #beranda .digital-card,
+html body #beranda .voucher-card,
+html body #beranda .product-item,
+html body #beranda .brand-product,
+html body #beranda .pc-voucher-grid .brand-product,
+html body #digital .game,
+html body #digital .digital-card,
+html body #digital .voucher-card,
+html body #digital .product-item,
+html body #digital .brand-product {
+  border-color:transparent!important;
+  outline:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+html body #beranda .digital-card,
+html body #beranda .voucher-card,
+html body #beranda .product-item,
+html body #digital .digital-card,
+html body #digital .voucher-card,
+html body #digital .product-item {
+  border-width:1px!important;
+}
+/* Semua nominal/SKU di halaman transaksi, untuk seluruh kategori produk. */
+html body #topupPage #productCategories .category-products .product-card,
+html body #topupPage #productCategories .category-products .product-card:hover,
+html body #topupPage #productCategories .category-products .product-card:focus,
+html body #topupPage #productCategories .category-products .product-card:focus-visible,
+html body #topupPage .product-grid .product-card,
+html body #topupPage .product-grid .product-card:hover,
+html body #topupPage .product-grid .product-card:focus,
+html body #topupPage .product-grid .product-card:focus-visible {
+  border-color:transparent!important;
+  outline:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+/* Bersihkan pseudo-element yang mungkin menggambar outline/glow terpisah. */
+html body #beranda #gameGrid .game-carousel-page > .game::before,
+html body #beranda #gameGrid .game-carousel-page > .game::after,
+html body #beranda #digital .digital-brand-grid > .brand-product::before,
+html body #beranda #digital .digital-brand-grid > .brand-product::after,
+html body #beranda #digital #pcVoucherGrid .voucher-carousel-page > .brand-product::before,
+html body #beranda #digital #pcVoucherGrid .voucher-carousel-page > .brand-product::after,
+html body #beranda .digital-card::before,
+html body #beranda .digital-card::after,
+html body #beranda .voucher-card::before,
+html body #beranda .voucher-card::after,
+html body #topupPage .product-card::before,
+html body #topupPage .product-card::after {
   border:0!important;
   outline:0!important;
-  border-radius:0!important;
-  background:#10081f!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+/* Gambar/logo tetap dengan ukuran dan crop asli, tanpa garis tambahan. */
+html body #beranda #gameGrid .game-carousel-page > .game img,
+html body #beranda #digital .brand-product .brand-logo,
+html body #beranda #digital .brand-product .brand-logo img,
+html body #beranda .digital-card img,
+html body #beranda .voucher-card img,
+html body #topupPage .product-card img {
+  outline:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
+/* Status pilihan tetap terlihat lewat warna latar, bukan border ungu. */
+html body #topupPage #productCategories .category-products .product-card.active,
+html body #topupPage #productCategories .category-products .product-card.selected {
+  border-color:transparent!important;
+  outline:0!important;
   box-shadow:none!important;
 }
-html body header.site-header .top::before,
-html body header.site-header .top::after{
-  content:none!important;
+</style>
+
+
+<style id="tokocv2-combined-product-banner-header-final">
+/* KOMBINASI FINAL: pertahankan seluruh perbaikan kartu produk V4, sekaligus bersihkan banner dan header. */
+/* Banner utama: hapus bingkai pada wrapper/link/viewport/track/gambar, bukan gambar atau slider-nya. */
+html body #beranda .tokocv2-purple-home-banner,
+html body #beranda .tokocv2-banner-link,
+html body #beranda .tokocv2-banner-viewport,
+html body #beranda .tokocv2-banner-track,
+html body #beranda .tokocv2-banner-image,
+html body #beranda .tokocv2-purple-home-banner img {
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+  border-radius:0!important;
+}
+html body #beranda .tokocv2-banner-link {
+  background:transparent!important;
+  overflow:hidden!important;
+  text-decoration:none!important;
+}
+html body #beranda .tokocv2-banner-viewport,
+html body #beranda .tokocv2-banner-track { background:transparent!important; }
+html body #beranda .tokocv2-banner-image {
+  display:block!important;
+  object-fit:cover!important;
+  background:transparent!important;
+}
+html body #beranda .tokocv2-purple-banner-dots {
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+/* Header: hanya bingkai luar bar logo/menu yang dilepas; tombol anak tetap punya desain sendiri. */
+html body header.site-header .top {
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+</style>
+
+
+<style id="tokocv2-premium-white-purple-transaction">
+/* TOKOCV2 Premium White Purple — scoped strictly to the transaction page */
+html body #topupPage{
+  background:#f7f4fc!important;
+  color:#292238!important;
+  padding:0 12px 38px!important;
+  overscroll-behavior:contain;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",Arial,sans-serif!important;
+}
+html body #topupPage .topup-wrap{
+  width:min(100%,820px)!important;
+  margin:0 auto!important;
+  padding:0 0 28px!important;
+}
+html body #topupPage .topup-brandbar{
+  margin:0 -12px 14px!important;
+  padding:13px 16px!important;
+  min-height:62px!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:space-between!important;
+  gap:12px!important;
+  background:linear-gradient(115deg,#5422a8 0%,#7135d8 55%,#8c5be8 100%)!important;
+  border:0!important;
+  border-bottom:1px solid #ffffff24!important;
+  border-radius:0 0 16px 16px!important;
+  box-shadow:0 5px 18px #5422a820!important;
+}
+html body #topupPage .topup-brand,
+html body #topupPage .topup-tagline,
+html body #topupPage .topup-brand-icons,
+html body #topupPage .topup-brandbar button,
+html body #topupPage .topup-brandbar button span{color:#fff!important}
+html body #topupPage .topup-brand{font-size:25px!important;font-weight:950!important;letter-spacing:-1px!important}
+html body #topupPage .topup-tagline{font-size:10px!important;opacity:.9!important}
+html body #topupPage .topup-brand-logo{max-height:36px!important;width:auto!important;object-fit:contain!important}
+html body #topupPage .topup-back{
+  display:inline-flex!important;
+  align-items:center!important;
+  gap:7px!important;
+  margin:0 0 12px!important;
+  padding:9px 13px!important;
+  border:1px solid #d9c8f4!important;
+  border-radius:10px!important;
+  background:#fff!important;
+  color:#6330b7!important;
+  font-size:12px!important;
+  font-weight:800!important;
+  box-shadow:0 2px 8px #31135c0a!important;
+}
+html body #topupPage .topup-banner{display:none!important}
+html body #topupPage .game-info-card{
+  display:flex!important;
+  align-items:flex-start!important;
+  gap:14px!important;
+  margin:0 0 13px!important;
+  padding:15px!important;
+  background:#fff!important;
+  color:#292238!important;
+  border:1px solid #e9e1f3!important;
+  border-radius:15px!important;
+  box-shadow:0 3px 12px #35165c0a!important;
+}
+html body #topupPage .game-info-icon{
+  display:block!important;
+  flex:0 0 76px!important;
+  width:76px!important;
+  height:76px!important;
+  margin:0!important;
+  border-radius:12px!important;
+  object-fit:cover!important;
+  background:#f1eafd!important;
+}
+html body #topupPage .game-info-content{min-width:0!important;flex:1!important}
+html body #topupPage .game-info-content h1{
+  margin:0 0 7px!important;
+  color:#292238!important;
+  font-size:clamp(17px,4.2vw,21px)!important;
+  font-weight:850!important;
+  line-height:1.2!important;
+}
+html body #topupPage .game-meta,
+html body #topupPage .game-rating,
+html body #topupPage .game-description,
+html body #topupPage .game-description-extra{
+  color:#777083!important;
+  font-size:11px!important;
+  line-height:1.55!important;
+}
+html body #topupPage .game-meta-row{display:flex!important;flex-wrap:wrap!important;gap:7px 14px!important}
+html body #topupPage .more-description{
+  color:#7135d8!important;
+  font-size:11px!important;
+  font-weight:800!important;
+}
+html body #topupPage #orderForm{display:flex!important;flex-direction:column!important;gap:12px!important;min-width:0!important}
+html body #topupPage .topup-section{
+  position:relative!important;
+  margin:0!important;
+  padding:16px!important;
+  background:#fff!important;
+  color:#292238!important;
+  border:1px solid #e9e1f3!important;
+  border-radius:15px!important;
+  box-shadow:0 3px 12px #35165c0a!important;
+}
+html body #topupPage .topup-section h2{
+  margin:0 0 9px!important;
+  color:#292238!important;
+  font-size:16px!important;
+  font-style:normal!important;
+  font-weight:850!important;
+  line-height:1.3!important;
+}
+html body #topupPage .section-number{
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:29px!important;
+  height:29px!important;
+  margin:0 0 8px!important;
+  border-radius:9px!important;
+  background:#7135d8!important;
+  color:#fff!important;
+  font-size:12px!important;
+  font-weight:900!important;
+  letter-spacing:0!important;
+  box-shadow:0 3px 8px #7135d82b!important;
+}
+html body #topupPage .section-subtitle,
+html body #topupPage .field-help{color:#81788e!important;font-size:11px!important;line-height:1.5!important}
+html body #topupPage .account-section .field-box{
+  display:block!important;
+  width:100%!important;
+  margin:9px 0!important;
+  padding:8px 11px!important;
+  background:#fff!important;
+  border:1px solid #ded2ef!important;
+  border-radius:11px!important;
+  box-shadow:none!important;
+}
+html body #topupPage .account-section .field-box:focus-within{
+  border-color:#8b5be1!important;
+  box-shadow:0 0 0 3px #8b5be119!important;
+}
+html body #topupPage .account-section .field-box label{
+  display:block!important;
+  margin:0 0 4px!important;
+  color:#766a88!important;
+  font-size:10px!important;
+  font-weight:750!important;
+}
+html body #topupPage .account-section .field-box input{
+  display:block!important;
+  width:100%!important;
+  min-height:30px!important;
+  margin:0!important;
+  padding:4px 0!important;
+  border:0!important;
+  outline:0!important;
+  background:transparent!important;
+  color:#292238!important;
+  font:14px Inter,system-ui,Arial,sans-serif!important;
+  box-shadow:none!important;
+}
+html body #topupPage input::placeholder,
+html body #topupPage textarea::placeholder{color:#aaa2b4!important}
+html body #topupPage .field-help{margin:7px 0 0!important}
+html body #topupPage .category-list{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:9px!important;
+  padding:0!important;
+  border:0!important;
+  background:transparent!important;
+}
+html body #topupPage .product-category{
+  overflow:hidden!important;
+  border:1px solid #e8e0f1!important;
+  border-radius:12px!important;
+  background:#fff!important;
+  box-shadow:none!important;
+}
+html body #topupPage .category-toggle{
+  display:flex!important;
+  align-items:center!important;
+  gap:10px!important;
+  width:100%!important;
+  min-height:48px!important;
+  padding:9px 11px!important;
+  background:#faf8fe!important;
+  color:#342a43!important;
+  border:0!important;
+  border-radius:0!important;
+  text-align:left!important;
+  box-shadow:none!important;
+}
+html body #topupPage .category-icon{
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 30px!important;
+  width:30px!important;
+  height:30px!important;
+  border-radius:9px!important;
+  background:#f0e8fc!important;
+  color:#7135d8!important;
+  font-size:17px!important;
+}
+html body #topupPage .category-name{
+  flex:1!important;
+  color:#392e4a!important;
+  font-size:12px!important;
+  font-weight:850!important;
+  letter-spacing:0!important;
+}
+html body #topupPage .category-chevron{color:#806a9c!important}
+html body #topupPage .category-products{
+  padding:10px!important;
+  background:#fff!important;
+  border-top:1px solid #f0eaf7!important;
+}
+html body #topupPage .category-products .product-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  gap:9px!important;
+  margin:0!important;
+}
+html body #topupPage .category-products .product-card{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  gap:5px!important;
+  min-width:0!important;
+  min-height:145px!important;
+  padding:23px 7px 9px!important;
+  overflow:hidden!important;
+  background:linear-gradient(180deg,#fff 0%,#fff 68%,#faf7ff 100%)!important;
+  color:#30263e!important;
+  border:1px solid #e6deef!important;
+  border-radius:11px!important;
+  outline:0!important;
+  box-shadow:0 2px 7px #2b17430b!important;
+  text-align:center!important;
+  transform:none!important;
+  filter:none!important;
+}
+html body #topupPage .category-products .product-card:hover{
+  border-color:#b99ae7!important;
+  background:#fcfaff!important;
+}
+html body #topupPage .product-pick-badge{
+  position:absolute!important;
+  top:0!important;
+  left:0!important;
+  right:0!important;
+  display:block!important;
+  padding:4px 2px!important;
+  background:#7135d8!important;
+  color:#fff!important;
+  font-size:8px!important;
+  line-height:1!important;
+  font-weight:900!important;
+  letter-spacing:.4px!important;
+}
+html body #topupPage .product-visual{
+  display:grid!important;
+  place-items:center!important;
+  width:100%!important;
+  min-height:34px!important;
+  margin:1px 0!important;
+  color:#7135d8!important;
+  font-size:25px!important;
+  line-height:1!important;
+}
+html body #topupPage .category-products .product-card .product-name{
+  display:block!important;
+  width:100%!important;
+  color:#342b42!important;
+  font-size:11px!important;
+  line-height:1.25!important;
+  font-weight:850!important;
+  overflow-wrap:anywhere!important;
+}
+html body #topupPage .category-products .product-card .product-bonus{
+  display:block!important;
+  min-height:10px!important;
+  color:#8c8298!important;
+  font-size:9px!important;
+  line-height:1.15!important;
+}
+html body #topupPage .product-price-area{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  gap:2px!important;
+  width:100%!important;
+  margin-top:auto!important;
+}
+html body #topupPage .product-price-label{color:#a59bad!important;font-size:8px!important}
+html body #topupPage .category-products .product-card .product-price{
+  display:block!important;
+  color:#7135d8!important;
+  font-size:12px!important;
+  line-height:1.2!important;
+  font-weight:900!important;
+  overflow-wrap:anywhere!important;
+}
+html body #topupPage .category-products .product-card.active,
+html body #topupPage .category-products .product-card.selected{
+  background:#f3ecff!important;
+  border:2px solid #7135d8!important;
+  outline:0!important;
+  box-shadow:0 0 0 3px #7135d817!important;
+}
+html body #topupPage .category-products .product-card.active .product-price{color:#5c27b7!important}
+html body #topupPage .flash-sale-old{color:#9b91a5!important;font-size:9px!important}
+html body #topupPage .flash-sale-label{
+  display:inline-block!important;
+  margin-top:2px!important;
+  padding:2px 5px!important;
+  border-radius:5px!important;
+  background:#fff0f5!important;
+  color:#d83c79!important;
+  font-size:8px!important;
+  font-weight:850!important;
+}
+html body #topupPage .products-empty,
+html body #topupPage .products-loading{color:#81788e!important;font-size:12px!important}
+html body #topupPage .plain-field,
+html body #topupPage .field-box:not(.account-section .field-box){
+  background:#fff!important;
+  color:#292238!important;
+  border:1px solid #ded2ef!important;
+  border-radius:10px!important;
+}
+html body #topupPage .payment-method-groups{display:grid!important;gap:10px!important}
+html body #topupPage .payment-method-group{gap:8px!important}
+html body #topupPage .payment-method-group h3{color:#49365e!important}
+html body #topupPage .payment-method-option{
+  min-height:62px!important;
+  background:#fff!important;
+  border:1px solid #e6deef!important;
+  border-radius:11px!important;
+  color:#342b42!important;
+  box-shadow:none!important;
+}
+html body #topupPage .payment-method-option:has(input:checked){
+  border:1.5px solid #7135d8!important;
+  background:#faf7ff!important;
+  box-shadow:0 0 0 3px #7135d812!important;
+}
+html body #topupPage .payment-method-logo{
+  border-radius:8px!important;
+}
+html body #topupPage .payment-notice{
+  background:#f7f1ff!important;
+  border:1px solid #e4d5f8!important;
+  color:#66527e!important;
+  border-radius:10px!important;
+}
+html body #topupPage .important-notice{
+  background:#fbf8ff!important;
+  border:1px solid #e9def6!important;
+}
+html body #topupPage .notice-copy h2{color:#49365e!important}
+html body #topupPage .notice-copy li{color:#70657d!important;font-size:11px!important}
+html body #topupPage .confirm-order{
+  width:100%!important;
+  min-height:48px!important;
+  margin:12px 0 0!important;
+  border:0!important;
+  border-radius:12px!important;
+  background:linear-gradient(100deg,#642bc4,#8952e7)!important;
+  color:#fff!important;
+  font-size:13px!important;
+  font-weight:900!important;
+  letter-spacing:.2px!important;
+  box-shadow:0 5px 14px #7135d82b!important;
+}
+html body #topupPage .confirm-order:disabled{opacity:.65!important}
+html body #topupPage .terms-note{color:#91879d!important;font-size:10px!important}
+html body #topupPage .discount-section input,
+html body #topupPage .plain-field{
+  width:100%!important;
+  min-height:42px!important;
+  padding:10px 12px!important;
+}
+@media(min-width:760px){
+  html body #topupPage .category-products .product-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+}
+@media(max-width:520px){
+  html body #topupPage{padding-left:9px!important;padding-right:9px!important}
+  html body #topupPage .topup-brandbar{margin-left:-9px!important;margin-right:-9px!important}
+  html body #topupPage .game-info-card{padding:12px!important;gap:11px!important}
+  html body #topupPage .game-info-icon{flex-basis:66px!important;width:66px!important;height:66px!important}
+  html body #topupPage .topup-section{padding:13px!important;border-radius:13px!important}
+  html body #topupPage .category-products{padding:8px!important}
+  html body #topupPage .category-products .product-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important}
+  html body #topupPage .category-products .product-card{min-height:139px!important;padding-left:5px!important;padding-right:5px!important}
+  html body #topupPage .category-products .product-card .product-name{font-size:10px!important}
+  html body #topupPage .category-products .product-card .product-price{font-size:11px!important}
+}
+@media(max-width:360px){
+  html body #topupPage .category-products .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+</style>
+
+
+<style id="tokocv2-white-purple-final-cleanup">
+/* FIX FINAL: samakan semua elemen transaksi ke White & Lavender.
+   Tidak menyentuh homepage, data produk, harga, atau alur pembayaran. */
+html body #topupPage{
+  background:#fbf9ff!important;
+  color:#292238!important;
+  padding:12px 10px 30px!important;
+}
+html body #topupPage .topup-wrap{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:12px!important;
+  width:min(100%,820px)!important;
+  max-width:820px!important;
+  margin:0 auto!important;
+  padding:0 0 24px!important;
+}
+/* Hilangkan ruang kosong brandbar di atas tombol kembali. */
+html body #topupPage .topup-brandbar{
   display:none!important;
+  min-height:0!important;
+  height:0!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
 }
-@media(max-width:700px){
-  html body header.site-header .top{
-    height:68px!important;
-    min-height:68px!important;
-    max-height:68px!important;
-    padding:0 16px!important;
-    border-radius:0!important;
-  }
+html body #topupPage .topup-back{
+  display:inline-flex!important;
+  align-items:center!important;
+  align-self:flex-start!important;
+  width:auto!important;
+  min-height:40px!important;
+  margin:0 0 2px!important;
+  padding:9px 13px!important;
+  border:1px solid #dfd1f2!important;
+  border-radius:9px!important;
+  background:#fff!important;
+  color:#7135d8!important;
+  box-shadow:0 1px 4px #32134c0b!important;
 }
-@media(max-width:390px){
-  html body header.site-header .top{
-    height:64px!important;
-    min-height:64px!important;
-    max-height:64px!important;
-    padding:0 12px!important;
-    gap:6px!important;
-    border-radius:0!important;
+html body #topupPage .game-info-card,
+html body #topupPage .topup-section{
+  background:#fff!important;
+  color:#292238!important;
+  border:1px solid #e7def1!important;
+  border-radius:14px!important;
+  box-shadow:0 2px 8px #28143b0a!important;
+}
+html body #topupPage .game-info-card{
+  display:flex!important;
+  gap:13px!important;
+  align-items:flex-start!important;
+  margin:0!important;
+  padding:14px!important;
+}
+html body #topupPage .game-info-content h1,
+html body #topupPage .topup-section h2{
+  color:#292238!important;
+}
+html body #topupPage .game-meta,
+html body #topupPage .game-description,
+html body #topupPage .game-description-extra,
+html body #topupPage .section-subtitle,
+html body #topupPage .field-help{
+  color:#71677e!important;
+}
+html body #topupPage .more-description{color:#7135d8!important}
+html body #topupPage #orderForm{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:12px!important;
+  min-width:0!important;
+}
+html body #topupPage .topup-section{
+  width:100%!important;
+  margin:0!important;
+  padding:14px!important;
+}
+html body #topupPage .section-number{
+  width:30px!important;
+  height:30px!important;
+  min-width:30px!important;
+  min-height:30px!important;
+  display:inline-flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  margin:0 0 9px!important;
+  border:0!important;
+  border-radius:10px!important;
+  background:#7135d8!important;
+  color:#fff!important;
+  box-shadow:none!important;
+  transform:none!important;
+  font-size:12px!important;
+}
+html body #topupPage .topup-section h2{
+  margin:0 0 9px!important;
+  font-size:17px!important;
+  line-height:1.3!important;
+  font-weight:850!important;
+  font-style:normal!important;
+}
+html body #topupPage .section-subtitle{
+  margin:0 0 10px!important;
+  font-size:12px!important;
+  line-height:1.45!important;
+}
+/* Area produk dan pesan katalog kosong */
+html body #topupPage .package-section,
+html body #topupPage .package-section #productCategories,
+html body #topupPage #productCategories,
+html body #topupPage #productCategories .product-category,
+html body #topupPage #productCategories .category-products,
+html body #topupPage #productCategories .category-products .product-grid{
+  background:#fff!important;
+  color:#292238!important;
+  border-color:#e7def1!important;
+  box-shadow:none!important;
+}
+html body #topupPage .products-empty,
+html body #topupPage .products-loading{
+  display:block!important;
+  margin:7px 0!important;
+  padding:12px!important;
+  background:#f7f2ff!important;
+  color:#625474!important;
+  border:1px solid #e6d9f6!important;
+  border-radius:9px!important;
+  font-size:12px!important;
+  line-height:1.5!important;
+  font-weight:600!important;
+}
+html body #topupPage .category-toggle{
+  background:#faf8ff!important;
+  color:#30263e!important;
+  border:1px solid #e5d9f2!important;
+  border-radius:9px!important;
+  box-shadow:none!important;
+}
+html body #topupPage .category-name{color:#30263e!important}
+html body #topupPage .category-chevron{color:#7135d8!important}
+html body #topupPage .category-products .product-card{
+  background:#fff!important;
+  border:1px solid #e5d9f2!important;
+  color:#292238!important;
+}
+html body #topupPage .category-products .product-card .product-name{color:#292238!important}
+html body #topupPage .category-products .product-card .product-price{color:#7135d8!important}
+html body #topupPage .category-products .product-card.active,
+html body #topupPage .category-products .product-card.selected{
+  background:#f3ecff!important;
+  border:2px solid #7135d8!important;
+}
+/* Semua input, termasuk diskon, nomor tujuan dan WhatsApp. */
+html body #topupPage .plain-field,
+html body #topupPage input:not([type="checkbox"]):not([type="radio"]),
+html body #topupPage select,
+html body #topupPage textarea,
+html body #topupPage .field-box,
+html body #topupPage .field-box:not(.account-section .field-box){
+  background:#fff!important;
+  color:#292238!important;
+  border-color:#dfd4eb!important;
+  box-shadow:none!important;
+}
+html body #topupPage input:not([type="checkbox"]):not([type="radio"]),
+html body #topupPage .plain-field,
+html body #topupPage select,
+html body #topupPage textarea{
+  border:1px solid #dfd4eb!important;
+  border-radius:9px!important;
+}
+html body #topupPage input::placeholder,
+html body #topupPage textarea::placeholder{
+  color:#9a91a4!important;
+  opacity:1!important;
+}
+html body #topupPage .account-section .field-box{
+  background:#fff!important;
+  border:1px solid #dfd4eb!important;
+}
+html body #topupPage .account-section .field-box input{
+  background:transparent!important;
+  border:0!important;
+  color:#292238!important;
+}
+html body #topupPage .field-box label{
+  color:#71677e!important;
+}
+/* Kartu kategori pembayaran: putih, bukan ungu gelap. */
+html body #topupPage .payment-notice{
+  background:#f7f2ff!important;
+  color:#625474!important;
+  border:1px solid #e5d8f4!important;
+  border-radius:10px!important;
+}
+html body #topupPage .payment-method-groups{
+  display:flex!important;
+  flex-direction:column!important;
+  gap:8px!important;
+  background:transparent!important;
+}
+html body #topupPage .payment-method-group,
+html body #topupPage .payment-accordion-group,
+html body #topupPage .payment-accordion details{
+  display:block!important;
+  background:#fff!important;
+  color:#292238!important;
+  border:1px solid #e3d8ef!important;
+  border-radius:10px!important;
+  box-shadow:none!important;
+  overflow:hidden!important;
+}
+html body #topupPage .payment-accordion-trigger,
+html body #topupPage .payment-accordion summary,
+html body #topupPage .payment-method-group > button{
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  width:100%!important;
+  min-height:48px!important;
+  padding:11px 12px!important;
+  background:#fff!important;
+  color:#292238!important;
+  border:0!important;
+  border-radius:9px!important;
+  box-shadow:none!important;
+  text-align:left!important;
+}
+html body #topupPage .payment-accordion-title,
+html body #topupPage .payment-method-group button span,
+html body #topupPage .payment-accordion-trigger span{
+  color:inherit!important;
+}
+html body #topupPage .payment-accordion-summary{
+  color:#766b83!important;
+}
+html body #topupPage .payment-accordion-chevron{
+  color:#7135d8!important;
+  margin-left:auto!important;
+}
+html body #topupPage .payment-accordion-panel,
+html body #topupPage .payment-method-grid{
+  background:#fff!important;
+  border-top:1px solid #eee7f5!important;
+  padding:9px!important;
+}
+html body #topupPage .payment-method-option{
+  background:#fff!important;
+  color:#292238!important;
+  border:1px solid #e5dcef!important;
+  border-radius:9px!important;
+}
+html body #topupPage .payment-method-option:has(input:checked){
+  background:#f3ecff!important;
+  border-color:#7135d8!important;
+}
+html body #topupPage .payment-options,
+html body #topupPage .payment-method-copy,
+html body #topupPage .email-check{
+  color:#625a6d!important;
+}
+html body #topupPage .contact-section .field-box{
+  background:#fff!important;
+  border:1px solid #dfd4eb!important;
+  border-radius:9px!important;
+}
+html body #topupPage .contact-section .field-box input{
+  background:#fff!important;
+  color:#292238!important;
+}
+html body #topupPage .email-check input{
+  accent-color:#7135d8!important;
+}
+html body #topupPage .confirm-order{
+  background:linear-gradient(90deg,#7135d8,#8952e8)!important;
+  color:#fff!important;
+  border:0!important;
+  border-radius:999px!important;
+  box-shadow:none!important;
+}
+html body #topupPage .terms-note{color:#81778d!important}
+html body #topupPage .tokocv2-reference-footer{
+  background:#fff!important;
+  color:#292238!important;
+}
+@media(max-width:520px){
+  html body #topupPage{padding:9px 8px 26px!important}
+  html body #topupPage .topup-wrap{gap:10px!important}
+  html body #topupPage .topup-section{padding:13px!important}
+  html body #topupPage .game-info-card{padding:12px!important}
+}
+</style>
+
+
+<style id="tokocv2-remove-back-button-box-only">
+/* Hapus kotak tombol kembali saja; fungsi dan posisi tombol tetap. */
+html body #topupPage .topup-back{
+  display:inline-flex!important;
+  align-items:center!important;
+  align-self:flex-start!important;
+  width:auto!important;
+  min-height:36px!important;
+  margin:0 0 2px!important;
+  padding:7px 2px!important;
+  background:transparent!important;
+  color:#7135d8!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+  outline:0!important;
+}
+html body #topupPage .topup-back:focus-visible{
+  outline:2px solid #7135d8!important;
+  outline-offset:3px!important;
+}
+</style>
+
+
+<style id="tokocv2-boost-text-contrast-game-and-faq">
+/* Perjelas deskripsi game dan FAQ bawah halaman transaksi. */
+html body #topupPage .game-info-card .game-description,
+html body #topupPage .game-info-card .game-description-extra,
+html body #topupPage .game-info-card #topupDescription,
+html body #topupPage .game-info-card #gameDescriptionExtra,
+html body #topupPage #topupDescription,
+html body #topupPage #gameDescriptionExtra{
+  color:#40364d!important;
+  opacity:1!important;
+  -webkit-text-fill-color:#40364d!important;
+  text-shadow:none!important;
+  font-size:13px!important;
+  font-weight:600!important;
+  line-height:1.6!important;
+}
+html body #topupPage .game-info-card .game-meta,
+html body #topupPage .game-info-card .game-rating{
+  color:#5d5369!important;
+  opacity:1!important;
+  -webkit-text-fill-color:#5d5369!important;
+}
+html body #topupPage .game-info-card .more-description,
+html body #topupPage .game-info-card a.more-description,
+html body #topupPage .game-info-card button.more-description{
+  color:#6427c5!important;
+  opacity:1!important;
+  -webkit-text-fill-color:#6427c5!important;
+  font-weight:850!important;
+  text-decoration:none!important;
+}
+/* FAQ: panel terang dan tulisan gelap agar terbaca di layar HP. */
+html body section.tokocv2-reference-footer .tokocv2-faq-wrap{
+  background:#fff!important;
+  border:1px solid #e4d9f1!important;
+  border-radius:14px!important;
+  box-shadow:0 2px 8px #27143b0d!important;
+}
+html body section.tokocv2-reference-footer .tokocv2-faq-wrap details,
+html body section.tokocv2-reference-footer .tokocv2-faq-wrap details[open]{
+  background:#faf7ff!important;
+  border:0!important;
+  border-bottom:1px solid #e6dcef!important;
+}
+html body section.tokocv2-reference-footer .tokocv2-faq-wrap details:last-child{
+  border-bottom:0!important;
+}
+html body section.tokocv2-reference-footer .tokocv2-faq-wrap summary,
+html body section.tokocv2-reference-footer .tokocv2-faq-wrap details summary{
+  color:#30213f!important;
+  -webkit-text-fill-color:#30213f!important;
+  opacity:1!important;
+  font-size:15px!important;
+  font-weight:850!important;
+  line-height:1.45!important;
+  text-shadow:none!important;
+}
+html body section.tokocv2-reference-footer .tokocv2-faq-wrap summary:after{
+  color:#7135d8!important;
+  opacity:1!important;
+}
+html body section.tokocv2-reference-footer .tokocv2-faq-wrap details p{
+  color:#51465e!important;
+  -webkit-text-fill-color:#51465e!important;
+  opacity:1!important;
+  font-size:13px!important;
+  font-weight:500!important;
+  line-height:1.65!important;
+  text-shadow:none!important;
+}
+@media(max-width:600px){
+  html body section.tokocv2-reference-footer .tokocv2-faq-wrap summary,
+  html body section.tokocv2-reference-footer .tokocv2-faq-wrap details summary{
+    font-size:14px!important;
+    text-align:left!important;
   }
 }
 </style>
 
 
-<style id="tokocv2-header-compact-mobile-final">
-/* Rapikan header mobile: satu baris seperti Codashop, tanpa ruang kosong navigasi kedua. */
-@media (max-width:760px){
-  html body header.site-header{
-    height:64px!important;
-    min-height:64px!important;
-    max-height:64px!important;
-    padding:0!important;
-    margin:0!important;
-    overflow:visible!important;
-  }
-  html body header.site-header > .wrap{
-    height:64px!important;
-    min-height:64px!important;
-    max-height:64px!important;
-    padding:0!important;
-    margin:0!important;
-  }
-  html body header.site-header .top{
-    display:flex!important;
-    align-items:center!important;
-    justify-content:space-between!important;
-    height:64px!important;
-    min-height:64px!important;
-    max-height:64px!important;
-    padding:0 14px!important;
-    margin:0!important;
-    gap:8px!important;
-  }
-  html body header.site-header nav{
-    display:none!important;
-    height:0!important;
-    min-height:0!important;
-    max-height:0!important;
-    margin:0!important;
-    padding:0!important;
-    overflow:hidden!important;
-  }
-  html body header.site-header .brand-link{
-    flex:1 1 auto!important;
-    min-width:0!important;
-    margin:0!important;
-  }
-  html body header.site-header .tokocv2-header-logo{
-    display:block!important;
-    max-width:min(172px,34vw)!important;
-    max-height:34px!important;
-    width:auto!important;
-    height:auto!important;
-    object-fit:contain!important;
-  }
-  html body header.site-header #authButtons{
-    flex:0 0 auto!important;
-    gap:6px!important;
-    margin:0!important;
-  }
-  html body header.site-header .btn{
-    padding:8px 11px!important;
-    font-size:11px!important;
-    line-height:1.1!important;
-    white-space:nowrap!important;
-  }
-  html body header.site-header #tokocv2ShareButton{
-    width:42px!important;
-    height:42px!important;
-    min-width:42px!important;
-    padding:8px!important;
-    margin:0!important;
-    flex:0 0 42px!important;
-  }
+<style id="tokocv2-remove-back-control-and-tighten-top">
+/* Hapus tombol kembali seluruhnya dan rapikan jarak awal halaman transaksi. */
+html body #topupPage .topup-back{
+  display:none!important;
 }
-@media(max-width:380px){
-  html body header.site-header .top{padding:0 10px!important;gap:6px!important}
-  html body header.site-header .tokocv2-header-logo{max-width:30vw!important}
-  html body header.site-header .btn{padding:7px 8px!important;font-size:10px!important}
-  html body header.site-header #tokocv2ShareButton{width:38px!important;height:38px!important;min-width:38px!important;flex-basis:38px!important}
+html body #topupPage{
+  padding-top:0!important;
+}
+html body #topupPage .topup-wrap{
+  margin-top:0!important;
+  padding-top:0!important;
+  gap:10px!important;
+}
+html body #topupPage .game-info-card{
+  margin-top:0!important;
+}
+</style>
+
+
+<style id="tokocv2-footer-policy-readable-white-purple">
+/* Perjelas panel Informasi & Kebijakan TOKOCV2 yang ditandai. */
+html body .tokocv2-reference-footer .tokocv2-footer-policy,
+html body .tokocv2-footer-policy{
+  box-sizing:border-box!important;
+  width:min(100% - 24px,900px)!important;
+  margin:18px auto 14px!important;
+  padding:16px 16px 12px!important;
+  background:#fff!important;
+  color:#292238!important;
+  border:1px solid #e3d8f0!important;
+  border-radius:14px!important;
+  box-shadow:0 2px 9px #160b2414!important;
+}
+html body .tokocv2-reference-footer .tokocv2-footer-policy h3,
+html body .tokocv2-footer-policy h3{
+  margin:0 0 10px!important;
+  padding:0 0 12px!important;
+  color:#292238!important;
+  -webkit-text-fill-color:#292238!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:17px!important;
+  font-style:normal!important;
+  font-weight:850!important;
+  line-height:1.35!important;
+  border-bottom:1px solid #e7def1!important;
+  text-shadow:none!important;
+}
+html body .tokocv2-reference-footer .tokocv2-footer-policy details,
+html body .tokocv2-footer-policy details{
+  margin:0!important;
+  padding:0!important;
+  background:#fff!important;
+  border:0!important;
+  border-bottom:1px solid #e7def1!important;
+}
+html body .tokocv2-reference-footer .tokocv2-footer-policy details:last-child,
+html body .tokocv2-footer-policy details:last-child{
+  border-bottom:0!important;
+}
+html body .tokocv2-reference-footer .tokocv2-footer-policy summary,
+html body .tokocv2-footer-policy summary{
+  display:block!important;
+  position:relative!important;
+  padding:14px 28px 14px 2px!important;
+  color:#352548!important;
+  -webkit-text-fill-color:#352548!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:14px!important;
+  font-style:normal!important;
+  font-weight:800!important;
+  line-height:1.45!important;
+  text-align:left!important;
+  text-shadow:none!important;
+  opacity:1!important;
+  cursor:pointer!important;
+}
+html body .tokocv2-reference-footer .tokocv2-footer-policy summary:after,
+html body .tokocv2-footer-policy summary:after{
+  color:#7135d8!important;
+  -webkit-text-fill-color:#7135d8!important;
+  opacity:1!important;
+}
+html body .tokocv2-reference-footer .tokocv2-footer-policy details p,
+html body .tokocv2-footer-policy details p{
+  margin:0!important;
+  padding:0 3px 14px!important;
+  color:#51465e!important;
+  -webkit-text-fill-color:#51465e!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:13px!important;
+  font-style:normal!important;
+  font-weight:500!important;
+  line-height:1.65!important;
+  text-align:left!important;
+  text-shadow:none!important;
+  opacity:1!important;
+}
+html body .tokocv2-footer-policy a{
+  color:#642bc4!important;
+  -webkit-text-fill-color:#642bc4!important;
+  text-decoration:underline!important;
+  font-weight:700!important;
+}
+@media(max-width:600px){
+  html body .tokocv2-reference-footer .tokocv2-footer-policy,
+  html body .tokocv2-footer-policy{
+    width:calc(100% - 20px)!important;
+    margin:14px auto 12px!important;
+    padding:14px 13px 10px!important;
+    border-radius:12px!important;
+  }
+  html body .tokocv2-reference-footer .tokocv2-footer-policy h3,
+  html body .tokocv2-footer-policy h3{font-size:16px!important}
+  html body .tokocv2-reference-footer .tokocv2-footer-policy summary,
+  html body .tokocv2-footer-policy summary{font-size:13px!important;padding:13px 25px 13px 2px!important}
+  html body .tokocv2-reference-footer .tokocv2-footer-policy details p,
+  html body .tokocv2-footer-policy details p{font-size:12px!important;line-height:1.65!important}
+}
+</style>
+
+
+<style id="tokocv2-digital-product-inputs-and-images">
+/* Tampilan khusus transaksi pulsa, data, voucher, streaming dan produk digital. */
+html body #topupPage #digitalTargetSection .field-box{
+  background:#fff!important;
+  border:1px solid #dfd4eb!important;
+  border-radius:10px!important;
+}
+html body #topupPage #digitalTargetSection .field-box label{
+  display:block!important;
+  color:#5c506b!important;
+  font-size:12px!important;
+  font-weight:800!important;
+}
+html body #topupPage #digitalTargetSection #digitalTarget{
+  width:100%!important;
+  min-height:43px!important;
+  padding:9px 10px!important;
+  background:#fff!important;
+  color:#292238!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  font-size:15px!important;
+}
+html body #topupPage #digitalTargetSection #digitalTarget::placeholder{
+  color:#9a91a4!important;
+  opacity:1!important;
+}
+html body #topupPage .category-products .product-visual.has-product-image{
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-height:43px!important;
+  height:43px!important;
+  margin:1px 0 3px!important;
+  overflow:hidden!important;
+  font-size:0!important;
+}
+html body #topupPage .category-products .product-visual.has-product-image img{
+  display:block!important;
+  width:100%!important;
+  max-width:72px!important;
+  height:43px!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  border-radius:6px!important;
+  background:transparent!important;
+}
+html body #topupPage .game-info-card .game-info-icon{
+  object-fit:contain!important;
+  background:#fff!important;
+}
+html body #topupPage .category-products .product-card .product-name{
+  overflow-wrap:anywhere!important;
+}
+@media(max-width:520px){
+  html body #topupPage .category-products .product-visual.has-product-image,
+  html body #topupPage .category-products .product-visual.has-product-image img{
+    min-height:38px!important;
+    height:38px!important;
+  }
 }
 </style>
 
 </body>
 </html>
+
+
+<style id="tokocv2-banner-only-clean-final-20261204">
+/* FIX KHUSUS BANNER BERANDA: hapus kotak/panel pembungkus dan bingkai ungu banner.
+   Tidak mengubah kartu game/produk, header, ukuran grid, atau fungsi slider. */
+html body #beranda .tokocv2-purple-home-banner,
+html body #beranda .tokocv2-purple-home-banner:before,
+html body #beranda .tokocv2-purple-home-banner:after {
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  height:auto!important;
+  min-height:0!important;
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+  border-radius:0!important;
+  overflow:visible!important;
+}
+html body #beranda .tokocv2-purple-home-banner .tokocv2-banner-link,
+html body #beranda .tokocv2-purple-home-banner .tokocv2-banner-viewport,
+html body #beranda .tokocv2-purple-home-banner .tokocv2-banner-track,
+html body #beranda .tokocv2-purple-home-banner .tokocv2-banner-image,
+html body #beranda .tokocv2-purple-home-banner img.tokocv2-banner-image {
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  filter:none!important;
+  background:transparent!important;
+  border-radius:0!important;
+}
+html body #beranda .tokocv2-purple-home-banner .tokocv2-banner-link {
+  display:block!important;
+  width:100%!important;
+  max-width:none!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  line-height:0!important;
+  aspect-ratio:2/1!important;
+}
+html body #beranda .tokocv2-purple-home-banner .tokocv2-banner-viewport {
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  aspect-ratio:unset!important;
+  overflow:hidden!important;
+}
+html body #beranda .tokocv2-purple-home-banner .tokocv2-banner-track {
+  display:flex!important;
+  width:200%!important;
+  height:100%!important;
+}
+html body #beranda .tokocv2-purple-home-banner img.tokocv2-banner-image {
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  max-width:100%!important;
+  object-fit:cover!important;
+  object-position:center!important;
+}
+/* Titik navigasi tetap tampil, tanpa panel/background pembungkus. */
+html body #beranda .tokocv2-purple-home-banner .tokocv2-purple-banner-dots {
+  display:flex!important;
+  justify-content:center!important;
+  align-items:center!important;
+  width:100%!important;
+  height:16px!important;
+  margin:12px 0 0!important;
+  padding:0!important;
+  background:transparent!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  border-radius:0!important;
+}
+@media(max-width:600px) {
+  html body #beranda .tokocv2-purple-home-banner { width:100%!important; margin:0!important; }
+  html body #beranda .tokocv2-purple-home-banner .tokocv2-banner-link { border-radius:0!important; }
+}
+</style>
+
+<style id="tokocv2-product-card-tight-readable-20261204">
+/* Rapikan khusus kartu produk: lebih rapat, kontras tulisan lebih kuat. */
+html body #topupPage .category-products{
+  padding:7px!important;
+}
+html body #topupPage .category-products .product-grid{
+  gap:6px!important;
+}
+html body #topupPage .category-products .product-card{
+  min-height:128px!important;
+  padding:20px 6px 7px!important;
+  gap:3px!important;
+  border-radius:9px!important;
+  background:#fff!important;
+  border:1px solid #e2d9ee!important;
+  box-shadow:0 1px 4px #27143b0a!important;
+}
+html body #topupPage .product-pick-badge{
+  padding:4px 2px!important;
+  background:#7135d8!important;
+  color:#fff!important;
+  font-size:8px!important;
+  font-weight:900!important;
+}
+html body #topupPage .category-products .product-card .product-visual{
+  min-height:29px!important;
+  margin:0!important;
+  font-size:23px!important;
+  color:#7135d8!important;
+}
+html body #topupPage .category-products .product-card .product-name{
+  color:#292238!important;
+  font-size:11px!important;
+  line-height:1.22!important;
+  font-weight:850!important;
+}
+html body #topupPage .category-products .product-card .product-bonus{
+  min-height:10px!important;
+  color:#62596f!important;
+  font-size:9px!important;
+  line-height:1.15!important;
+  font-weight:600!important;
+}
+html body #topupPage .product-price-area{
+  gap:1px!important;
+}
+html body #topupPage .product-price-label{
+  color:#756b82!important;
+  font-size:8px!important;
+  font-weight:650!important;
+}
+html body #topupPage .category-products .product-card .product-price{
+  color:#642bc4!important;
+  font-size:12px!important;
+  line-height:1.15!important;
+  font-weight:950!important;
+}
+html body #topupPage .category-products .product-card.active,
+html body #topupPage .category-products .product-card.selected{
+  background:#f3ecff!important;
+  border:2px solid #7135d8!important;
+  box-shadow:0 0 0 2px #7135d814!important;
+}
+html body #topupPage .category-products .product-card.active .product-name,
+html body #topupPage .category-products .product-card.selected .product-name{
+  color:#241438!important;
+}
+html body #topupPage .category-products .product-card.active .product-price,
+html body #topupPage .category-products .product-card.selected .product-price{
+  color:#5420ad!important;
+}
+html body #topupPage .flash-sale-old{
+  color:#71687a!important;
+  font-size:8px!important;
+}
+html body #topupPage .flash-sale-label{
+  background:#ffedf4!important;
+  color:#b51f60!important;
+  font-size:8px!important;
+}
+@media(min-width:760px){
+  html body #topupPage .category-products .product-grid{gap:7px!important}
+  html body #topupPage .category-products .product-card{min-height:136px!important}
+}
+@media(max-width:520px){
+  html body #topupPage .category-products{padding:6px!important}
+  html body #topupPage .category-products .product-grid{
+    grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    gap:5px!important;
+  }
+  html body #topupPage .category-products .product-card{
+    min-height:124px!important;
+    padding:19px 4px 6px!important;
+  }
+  html body #topupPage .category-products .product-card .product-name{
+    font-size:10px!important;
+    line-height:1.2!important;
+  }
+  html body #topupPage .category-products .product-card .product-price{
+    font-size:11px!important;
+  }
+}
+@media(max-width:360px){
+  html body #topupPage .category-products .product-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:6px!important;
+  }
+  html body #topupPage .category-products .product-card{min-height:126px!important}
+}
+</style>
+
