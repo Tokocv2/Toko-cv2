@@ -4157,7 +4157,7 @@ function updateDigitalProductOptions() {
   const area = document.createElement('div');
   area.className = 'category-products';
   area.style.display = 'block';
-  renderProductCards(sortProducts(brandMatched, activeDigitalCategory), area);
+  renderProductCards(sortProducts(brandMatched, activeDigitalCategory), area, { game: activeDigitalBrand, categoryKey: activeDigitalCategory, digital: true });
   wrapper.append(heading, area);
   container.appendChild(wrapper);
 }
@@ -4766,7 +4766,7 @@ function updateProductOptions() {
     const productArea = document.createElement('div');
     productArea.className = 'category-products';
     if (products.length) {
-      renderProductCards(products, productArea);
+      renderProductCards(products, productArea, { game, categoryKey: group.key, digital: false });
     } else {
       const empty = document.createElement('p');
       empty.className = 'products-empty';
@@ -4830,22 +4830,30 @@ function formatProductBonusName(productName, gameName) {
   return original;
 }
 
-function renderProductCards(products, container) {
+function renderProductCards(products, container, renderContext = {}) {
   const select = document.getElementById('productSelect');
   const grid = document.createElement('div');
   grid.className = 'product-grid';
   container.appendChild(grid);
 
+  // renderProductCards() dipanggil saat productArea masih detached (belum
+  // dimasukkan ke wrapper kategori). Karena itu closest('.product-category')
+  // selalu null pada saat render. Gunakan konteks eksplisit dari pemanggil.
   const categoryElement = container.closest('.product-category');
   const categoryIcon = categoryElement
     ?.querySelector('.category-icon')?.textContent?.trim() || '💎';
-  const currentGame = document.getElementById('selectedGame')?.value || '';
-  const isFreeFireDiamondCategory = tokocv2IsFreeFireName(
+  const currentGame = String(renderContext.game || document.getElementById('selectedGame')?.value || '');
+  const categoryKey = normalizeText(renderContext.categoryKey || categoryElement?.dataset.category || '');
+  const isFreeFireBrand = tokocv2IsFreeFireName(
     currentGame,
-    isDigitalMode ? activeDigitalBrand : ''
-  ) && (
-    isDigitalMode ||
-    normalizeText(categoryElement?.dataset.category || '') === 'diamonds'
+    renderContext.digital ? activeDigitalBrand : ''
+  );
+  // Diamond khusus hanya untuk kategori Diamonds di halaman game,
+  // serta Token Game/Voucher Game bila brand yang dipilih Free Fire atau Free Fire MAX.
+  const isFreeFireDiamondCategory = isFreeFireBrand && (
+    renderContext.digital === true
+      ? ['tokengame', 'vouchergame'].includes(categoryKey)
+      : categoryKey === 'diamonds'
   );
 
   products.forEach((item, productPosition) => {
@@ -4880,7 +4888,7 @@ function renderProductCards(products, container) {
     visual.setAttribute('aria-hidden', 'true');
     const digitalLogo = isDigitalMode ? document.getElementById('topupGameIcon') : null;
     if (isFreeFireDiamondCategory) {
-      visual.classList.add('has-product-image');
+      visual.classList.add('has-product-image', 'tokocv2-ff-diamond-product-visual');
       tokocv2SetFreeFireDiamondImage(visual, 'tokocv2-ff-diamond-product-image');
     } else if (digitalLogo && digitalLogo.getAttribute('src')) {
       visual.classList.add('has-product-image');
@@ -12728,15 +12736,308 @@ html body #topupPage .category-products .product-visual.tokocv2-ff-diamond-produ
 html body #topupPage .category-products .product-visual.has-product-image:has(.tokocv2-ff-diamond-product-image) {
   background:#fff!important;
 }
+html body #topupPage .category-products .product-visual.tokocv2-ff-diamond-product-visual .tokocv2-ff-diamond-product-image,
 html body #topupPage .category-products .product-visual .tokocv2-ff-diamond-product-image {
   display:block!important;
-  width:43px!important;
-  height:43px!important;
-  max-width:72px!important;
+  width:58px!important;
+  height:58px!important;
+  min-width:58px!important;
+  max-width:58px!important;
+  min-height:58px!important;
+  max-height:58px!important;
   object-fit:contain!important;
   object-position:center!important;
   border-radius:5px!important;
   background:#fff!important;
+}
+html body #topupPage .category-products .product-visual.tokocv2-ff-diamond-product-visual {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-height:60px!important;
+  height:60px!important;
+  margin:1px 0 3px!important;
+  overflow:visible!important;
+  font-size:0!important;
+  color:transparent!important;
+}
+
+
+
+/* TOKOCV2 PRODUCT CARDS — desain horizontal premium mengikuti referensi pengguna.
+   Aturan ini menjadi override final untuk menetralkan CSS kartu lama yang bertumpuk.
+   Hanya area katalog produk transaksi yang disentuh; alur, SKU, harga, dan pembayaran tetap. */
+html body #topupPage #productCategories .category-products .product-grid,
+html body #topupPage .category-products .product-grid,
+html body .topup-page #productCategories .category-products .product-grid {
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;
+  align-items:stretch!important;
+}
+html body #topupPage #productCategories .category-products .product-card,
+html body #topupPage .category-products .product-card,
+html body .topup-page #productCategories .category-products .product-card {
+  position:relative!important;
+  display:grid!important;
+  grid-template-columns:minmax(0,40%) minmax(0,1fr)!important;
+  grid-template-rows:minmax(0,1fr) auto auto!important;
+  grid-template-areas:
+    "visual name"
+    "visual bonus"
+    "visual price"!important;
+  align-items:center!important;
+  column-gap:8px!important;
+  row-gap:2px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:112px!important;
+  height:auto!important;
+  aspect-ratio:2.35/1!important;
+  padding:9px 10px!important;
+  margin:0!important;
+  overflow:hidden!important;
+  text-align:left!important;
+  border:1px solid #d9c9ed!important;
+  border-radius:15px!important;
+  background:#fff!important;
+  background-image:none!important;
+  color:#21152f!important;
+  box-shadow:0 3px 10px rgba(55,25,88,.07)!important;
+  transform:none!important;
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease!important;
+}
+html body #topupPage #productCategories .category-products .product-card:hover,
+html body #topupPage .category-products .product-card:hover {
+  border-color:#a879e5!important;
+  box-shadow:0 6px 16px rgba(92,38,157,.12)!important;
+  transform:translateY(-1px)!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-visual,
+html body #topupPage .category-products .product-card .product-visual {
+  grid-area:visual!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:100%!important;
+  max-height:none!important;
+  margin:0!important;
+  overflow:hidden!important;
+  color:#7135d8!important;
+  font-size:clamp(32px,5vw,58px)!important;
+  line-height:1!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-visual img,
+html body #topupPage .category-products .product-card .product-visual img {
+  display:block!important;
+  width:100%!important;
+  max-width:100%!important;
+  min-width:0!important;
+  height:100%!important;
+  max-height:100%!important;
+  min-height:0!important;
+  object-fit:contain!important;
+  object-position:center!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-name,
+html body #topupPage .category-products .product-card .product-name {
+  grid-area:name!important;
+  display:block!important;
+  align-self:end!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  color:#171225!important;
+  -webkit-text-fill-color:#171225!important;
+  font-size:clamp(12px,1.45vw,19px)!important;
+  line-height:1.15!important;
+  font-weight:900!important;
+  text-align:left!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-bonus,
+html body #topupPage .category-products .product-card .product-bonus {
+  grid-area:bonus!important;
+  display:block!important;
+  align-self:start!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  margin:0!important;
+  color:#81778e!important;
+  font-size:clamp(9px,1vw,12px)!important;
+  line-height:1.1!important;
+  font-weight:650!important;
+  text-align:left!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-price-area,
+html body #topupPage .category-products .product-card .product-price-area {
+  grid-area:price!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:flex-end!important;
+  gap:0!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  padding:0!important;
+  text-align:left!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-price-label,
+html body #topupPage .category-products .product-card .product-price-label {
+  display:block!important;
+  margin:0 0 1px!important;
+  color:#81778e!important;
+  -webkit-text-fill-color:#81778e!important;
+  font-size:clamp(10px,1vw,13px)!important;
+  line-height:1.05!important;
+  font-weight:750!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-price,
+html body #topupPage .category-products .product-card .product-price {
+  display:block!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:0!important;
+  color:#6415cf!important;
+  -webkit-text-fill-color:#6415cf!important;
+  font-size:clamp(17px,2.35vw,31px)!important;
+  line-height:1!important;
+  font-weight:950!important;
+  letter-spacing:-.45px!important;
+  text-align:left!important;
+  overflow-wrap:anywhere!important;
+  word-break:break-word!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-pick-badge,
+html body #topupPage .category-products .product-card .product-pick-badge {
+  position:absolute!important;
+  z-index:2!important;
+  top:0!important;
+  left:0!important;
+  right:0!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-height:19px!important;
+  margin:0!important;
+  padding:2px 6px!important;
+  border:0!important;
+  border-radius:13px 13px 0 0!important;
+  background:linear-gradient(90deg,#7622d9,#a000ef)!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  font-size:10px!important;
+  line-height:1!important;
+  font-weight:950!important;
+  letter-spacing:.8px!important;
+}
+html body #topupPage #productCategories .category-products .product-card:has(.product-pick-badge),
+html body #topupPage .category-products .product-card:has(.product-pick-badge) {
+  padding-top:24px!important;
+}
+html body #topupPage #productCategories .category-products .product-card.active,
+html body #topupPage #productCategories .category-products .product-card.selected,
+html body #topupPage .category-products .product-card.active,
+html body #topupPage .category-products .product-card.selected {
+  border:2px solid #7622d9!important;
+  background:#fff!important;
+  box-shadow:0 0 0 2px rgba(118,34,217,.10),0 5px 15px rgba(70,30,110,.08)!important;
+}
+html body #topupPage #productCategories .category-products .product-card.active .product-name,
+html body #topupPage #productCategories .category-products .product-card.selected .product-name,
+html body #topupPage .category-products .product-card.active .product-name,
+html body #topupPage .category-products .product-card.selected .product-name {
+  color:#171225!important;
+  -webkit-text-fill-color:#171225!important;
+}
+html body #topupPage #productCategories .category-products .product-card.active .product-price,
+html body #topupPage #productCategories .category-products .product-card.selected .product-price,
+html body #topupPage .category-products .product-card.active .product-price,
+html body #topupPage .category-products .product-card.selected .product-price {
+  color:#6415cf!important;
+  -webkit-text-fill-color:#6415cf!important;
+}
+html body #topupPage #productCategories .category-products .product-card .flash-sale-old,
+html body #topupPage .category-products .product-card .flash-sale-old {
+  color:#8a8293!important;
+  font-size:10px!important;
+}
+html body #topupPage #productCategories .category-products .product-card .flash-sale-label,
+html body #topupPage .category-products .product-card .flash-sale-label {
+  color:#c12d65!important;
+  font-size:9px!important;
+}
+@media(max-width:600px) {
+  html body #topupPage #productCategories .category-products .product-grid,
+  html body #topupPage .category-products .product-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:8px!important;
+  }
+  html body #topupPage #productCategories .category-products .product-card,
+  html body #topupPage .category-products .product-card {
+    grid-template-columns:minmax(0,38%) minmax(0,1fr)!important;
+    column-gap:6px!important;
+    min-height:106px!important;
+    aspect-ratio:1.72/1!important;
+    padding:8px 7px!important;
+    border-radius:12px!important;
+  }
+  html body #topupPage #productCategories .category-products .product-card:has(.product-pick-badge),
+  html body #topupPage .category-products .product-card:has(.product-pick-badge) {
+    padding-top:24px!important;
+  }
+  html body #topupPage #productCategories .category-products .product-card .product-name,
+  html body #topupPage .category-products .product-card .product-name {
+    font-size:clamp(10px,2.7vw,14px)!important;
+    line-height:1.12!important;
+  }
+  html body #topupPage #productCategories .category-products .product-card .product-price-label,
+  html body #topupPage .category-products .product-card .product-price-label {
+    font-size:10px!important;
+  }
+  html body #topupPage #productCategories .category-products .product-card .product-price,
+  html body #topupPage .category-products .product-card .product-price {
+    font-size:clamp(15px,4.1vw,21px)!important;
+    letter-spacing:-.25px!important;
+  }
+  html body #topupPage #productCategories .category-products .product-card .product-visual,
+  html body #topupPage .category-products .product-card .product-visual {
+    font-size:clamp(30px,10vw,52px)!important;
+  }
+  html body #topupPage #productCategories .category-products .product-card .product-visual img,
+  html body #topupPage .category-products .product-card .product-visual img {
+    width:100%!important;
+    height:100%!important;
+    max-width:100%!important;
+    max-height:100%!important;
+  }
+}
+@media(max-width:360px) {
+  html body #topupPage #productCategories .category-products .product-card,
+  html body #topupPage .category-products .product-card {
+    min-height:100px!important;
+    padding-left:5px!important;
+    padding-right:5px!important;
+    column-gap:4px!important;
+  }
+  html body #topupPage #productCategories .category-products .product-card .product-name,
+  html body #topupPage .category-products .product-card .product-name {
+    font-size:10px!important;
+  }
+  html body #topupPage #productCategories .category-products .product-card .product-price {
+    font-size:14px!important;
+  }
 }
 
 </style>
