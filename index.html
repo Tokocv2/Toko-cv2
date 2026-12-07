@@ -13581,5 +13581,38 @@ html body #topupPage #productCategories .category-products > .product-grid > .pr
     0 0 0 2px rgba(125,34,220,.08),
     0 6px 16px rgba(66,40,110,.16)!important;
 }
+
+
+/* TOKOCV2 — KILAP OTOMATIS KARTU PAKET (khusus halaman transaksi) */
+html body #topupPage #productCategories .category-products > .product-grid > .product-card::after {
+  content:""!important;
+  position:absolute!important;
+  top:-35%!important;
+  bottom:-35%!important;
+  left:0!important;
+  width:42%!important;
+  z-index:2!important;
+  pointer-events:none!important;
+  transform:translateX(-160%) skewX(-18deg)!important;
+  background:linear-gradient(105deg,
+    rgba(255,255,255,0) 0%,
+    rgba(255,255,255,.10) 28%,
+    rgba(255,255,255,.72) 49%,
+    rgba(255,255,255,.18) 68%,
+    rgba(255,255,255,0) 100%)!important;
+  filter:blur(1px)!important;
+  opacity:.78!important;
+  animation:tokocv2-card-auto-shine 3.6s ease-in-out infinite!important;
+}
+@keyframes tokocv2-card-auto-shine {
+  0%, 12% { transform:translateX(-160%) skewX(-18deg)!important; }
+  58%, 100% { transform:translateX(340%) skewX(-18deg)!important; }
+}
+@media(prefers-reduced-motion:reduce){
+  html body #topupPage #productCategories .category-products > .product-grid > .product-card::after {
+    animation:none!important;
+    opacity:0!important;
+  }
+}
 </style>
 
