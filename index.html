@@ -13583,36 +13583,39 @@ html body #topupPage #productCategories .category-products > .product-grid > .pr
 }
 
 
-/* TOKOCV2 — KILAP OTOMATIS KARTU PAKET (khusus halaman transaksi) */
+/* TOKOCV2 — KILAP OTOMATIS KARTU PAKET (khusus halaman transaksi)
+   Perbaikan: transform tidak memakai !important agar keyframes dapat menggerakkannya.
+   Kilap tetap aktif meskipun perangkat mengaktifkan reduced-motion. */
+html body #topupPage #productCategories .category-products > .product-grid > .product-card {
+  position:relative!important;
+  isolation:isolate!important;
+  overflow:hidden!important;
+}
 html body #topupPage #productCategories .category-products > .product-grid > .product-card::after {
   content:""!important;
   position:absolute!important;
   top:-35%!important;
   bottom:-35%!important;
-  left:0!important;
+  left:-48%!important;
   width:42%!important;
-  z-index:2!important;
+  z-index:5!important;
+  display:block!important;
   pointer-events:none!important;
-  transform:translateX(-160%) skewX(-18deg)!important;
+  transform:translateX(0) skewX(-18deg);
   background:linear-gradient(105deg,
     rgba(255,255,255,0) 0%,
-    rgba(255,255,255,.10) 28%,
-    rgba(255,255,255,.72) 49%,
-    rgba(255,255,255,.18) 68%,
+    rgba(255,255,255,.16) 28%,
+    rgba(255,255,255,.98) 49%,
+    rgba(255,255,255,.28) 68%,
     rgba(255,255,255,0) 100%)!important;
-  filter:blur(1px)!important;
-  opacity:.78!important;
-  animation:tokocv2-card-auto-shine 3.6s ease-in-out infinite!important;
+  filter:blur(.5px)!important;
+  opacity:1!important;
+  animation:tokocv2-card-auto-shine 2.8s linear infinite!important;
+  will-change:transform!important;
 }
 @keyframes tokocv2-card-auto-shine {
-  0%, 12% { transform:translateX(-160%) skewX(-18deg)!important; }
-  58%, 100% { transform:translateX(340%) skewX(-18deg)!important; }
-}
-@media(prefers-reduced-motion:reduce){
-  html body #topupPage #productCategories .category-products > .product-grid > .product-card::after {
-    animation:none!important;
-    opacity:0!important;
-  }
+  0% { transform:translateX(0) skewX(-18deg); }
+  100% { transform:translateX(360%) skewX(-18deg); }
 }
 </style>
 
