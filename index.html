@@ -4885,12 +4885,13 @@ function renderProductCards(products, container, renderContext = {}) {
     currentGame,
     renderContext.digital ? activeDigitalBrand : ''
   );
-  // Diamond khusus hanya untuk kategori Diamonds di halaman game,
-  // serta Token Game/Voucher Game bila brand yang dipilih Free Fire atau Free Fire MAX.
+  // Diamond khusus untuk seluruh kartu produk Free Fire/Free Fire MAX di halaman transaksi game
+  // (katalog transaksi saat ini tidak memakai kotak kategori), serta Token Game/Voucher Game
+  // pada halaman transaksi digital. Tidak menyentuh beranda atau game lain.
   const isFreeFireDiamondCategory = isFreeFireBrand && (
     renderContext.digital === true
       ? ['tokengame', 'vouchergame'].includes(categoryKey)
-      : categoryKey === 'diamonds'
+      : true
   );
 
   products.forEach((item, productPosition) => {
