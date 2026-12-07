@@ -4984,12 +4984,6 @@ function renderProductCards(products, container, renderContext = {}) {
     if (bonus.textContent) card.appendChild(bonus);
     card.appendChild(priceArea);
 
-    /* Lapisan kilau kaca dibuat sebagai elemen nyata agar selalu tampil di atas permukaan kartu. */
-    const glassSheen = document.createElement('span');
-    glassSheen.className = 'tokocv2-glass-sheen';
-    glassSheen.setAttribute('aria-hidden', 'true');
-    card.appendChild(glassSheen);
-
     card.addEventListener('click', () => {
       select.value = String(item.index);
       document.querySelectorAll('.category-products .product-card').forEach(el =>
@@ -13544,30 +13538,44 @@ html body #topupPage #productCategories .category-products > .product-grid > .pr
   html body #topupPage #productCategories .category-products > .product-grid {gap:14px!important}
 }
 </style>
-<script id="tokocv2-glass-sheen-runtime-20261207">
-(function(){
-  'use strict';
-  if(document.getElementById('tokocv2-glass-sheen-runtime-style')) return;
-  var style=document.createElement('style');
-  style.id='tokocv2-glass-sheen-runtime-style';
-  style.textContent=`
-    #topupPage .category-products .product-card.tokocv2-premium-product { position:relative!important; overflow:hidden!important; isolation:isolate!important; }
-    #topupPage .category-products .product-card.tokocv2-premium-product > .tokocv2-glass-sheen {
-      position:absolute!important; inset:-35% auto -35% -75%!important; display:block!important;
-      width:48%!important; height:170%!important; margin:0!important; padding:0!important;
-      border:0!important; border-radius:inherit!important; pointer-events:none!important;
-      z-index:20!important; opacity:0!important;
-      background:linear-gradient(108deg,transparent 0%,rgba(255,255,255,.08) 25%,rgba(255,255,255,.78) 48%,rgba(255,255,255,.24) 58%,transparent 82%)!important;
-      transform:skewX(-19deg) translateX(0)!important;
-      animation:tokocv2GlassSweepRuntime 3.8s ease-in-out infinite!important; will-change:transform,opacity!important;
-    }
-    @keyframes tokocv2GlassSweepRuntime {
-      0%,10% { transform:skewX(-19deg) translateX(0); opacity:0; }
-      18% { opacity:.95; }
-      68% { transform:skewX(-19deg) translateX(390%); opacity:.82; }
-      78%,100% { transform:skewX(-19deg) translateX(390%); opacity:0; }
-    }
-  `;
-  (document.head || document.documentElement).appendChild(style);
-})();
-</script>
+
+
+<style id="tokocv2-glass-sheen-final-20261207">
+/* Efek kaca glossy: hanya lapisan cahaya, tidak mengubah layout atau warna isi kartu. */
+html body #topupPage #productCategories .category-products .product-grid > button.product-card.tokocv2-premium-product {
+  position: relative !important;
+  overflow: hidden !important;
+  isolation: isolate !important;
+}
+html body #topupPage #productCategories .category-products .product-grid > button.product-card.tokocv2-premium-product::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  top: -45% !important;
+  bottom: -45% !important;
+  left: -80% !important;
+  width: 58% !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+  border-radius: inherit !important;
+  pointer-events: none !important;
+  z-index: 999 !important;
+  opacity: 0 !important;
+  background: linear-gradient(108deg,
+    rgba(255,255,255,0) 0%,
+    rgba(255,255,255,.12) 25%,
+    rgba(255,255,255,.88) 48%,
+    rgba(255,255,255,.32) 58%,
+    rgba(255,255,255,0) 82%) !important;
+  transform: skewX(-20deg) translateX(0) !important;
+  animation: tokocv2GlassGlossFinal 4.2s ease-in-out infinite !important;
+  will-change: transform, opacity !important;
+}
+@keyframes tokocv2GlassGlossFinal {
+  0%, 8% { transform: skewX(-20deg) translateX(0); opacity: 0; }
+  16% { opacity: .92; }
+  68% { transform: skewX(-20deg) translateX(390%); opacity: .82; }
+  78%, 100% { transform: skewX(-20deg) translateX(390%); opacity: 0; }
+}
+</style>
