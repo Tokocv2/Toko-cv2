@@ -10717,7 +10717,9 @@ html body #topupPage .topup-section h2{
   opacity:1 !important;
 }
 html body #topupPage .category-products .product-card{
-  backgroun
+  background:#21102f !important;
+}
+</style>
 <style id="tokocv2-header-wordmark-final">
 /* Header: gunakan satu wordmark resmi dari gambar pengguna, tanpa teks duplikat. */
 .site-header .brand.brand-link{display:flex!important;align-items:center!important;gap:0!important;max-width:170px!important;min-width:0!important;}
@@ -13534,4 +13536,43 @@ html body #topupPage #productCategories .category-products > .product-grid > .pr
   html body #topupPage #productCategories .category-products > .product-grid {gap:14px!important}
 }
 </style>
+<!-- TOKOCV2 GLASS GLOSS ONLY: appended after all legacy card overrides -->
 
+<style id="tokocv2-transaction-glass-gloss-only-20261207">
+/* Kilau kaca saja — tidak mengubah dimensi, warna dasar, isi, atau layout kartu. */
+html body #topupPage #productCategories .category-products > .product-grid > .product-card {
+  isolation:isolate!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card::before {
+  content:""!important;
+  position:absolute!important;
+  inset:0!important;
+  z-index:1!important;
+  border-radius:inherit!important;
+  pointer-events:none!important;
+  background:linear-gradient(145deg,rgba(255,255,255,.42) 0%,rgba(255,255,255,.12) 19%,transparent 43%,transparent 72%,rgba(255,255,255,.16) 100%)!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card::after {
+  content:""!important;
+  position:absolute!important;
+  top:-35%!important;
+  left:-85%!important;
+  z-index:2!important;
+  width:58%!important;
+  height:175%!important;
+  border-radius:inherit!important;
+  pointer-events:none!important;
+  background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.04) 25%,rgba(255,255,255,.56) 48%,rgba(255,255,255,.16) 58%,transparent 78%)!important;
+  transform:skewX(-18deg)!important;
+  animation:tokocv2GlassSweep 4.8s ease-in-out infinite!important;
+}
+@keyframes tokocv2GlassSweep {
+  0%, 12% { left:-85%; opacity:0; }
+  22% { opacity:.9; }
+  58% { left:135%; opacity:.72; }
+  70%, 100% { left:135%; opacity:0; }
+}
+@media(prefers-reduced-motion:reduce) {
+  html body #topupPage #productCategories .category-products > .product-grid > .product-card::after { animation:none!important; opacity:.18!important; left:20%!important; }
+}
+</style>
