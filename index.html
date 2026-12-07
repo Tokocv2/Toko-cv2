@@ -12217,7 +12217,8 @@ html body #beranda #digital #pcVoucherGrid.voucher-brand-grid:not(.tokocv2-vouch
   }
   window.addEventListener('load',initTokocv2VoucherToggle,{once:true});
 })();
-</script>
+</script></body>
+</html>
 <style id="tokocv2-banner-only-clean-final-20261204">
 /* FIX KHUSUS BANNER BERANDA: hapus kotak/panel pembungkus dan bingkai ungu banner.
    Tidak mengubah kartu game/produk, header, ukuran grid, atau fungsi slider. */
@@ -13296,114 +13297,126 @@ html body #beranda .voucher-carousel-dots {
 })();
 </script>
 
-
-<!-- TOKOCV2 TRANSACTION PRODUCT CARDS: PORTRAIT WHITE 140x260 -->
-<style id="tokocv2-transaction-product-cards-portrait-140x260-final">
-/* FINAL OVERRIDE — hanya kartu pilihan paket pada halaman transaksi.
-   Mengalahkan aturan CSS lama yang sebelumnya mengatur warna, arah, dan tinggi kartu. */
+<style id="tokocv2-transaction-product-card-reference-final-20261207">
+/* FINAL OVERRIDE — hanya kartu paket di halaman transaksi (#topupPage).
+   Menang atas aturan CSS lama yang berulang/bertentangan tanpa mengubah alur transaksi. */
 html body #topupPage #productCategories .category-products,
-html body #topupPage #productCategories .category-products .product-grid {
-  background:#fff!important;
-  background-color:#fff!important;
+html body #topupPage #productCategories .category-products > .product-grid {
+  box-sizing:border-box!important;
 }
-html body #topupPage #productCategories .category-products .product-grid {
+html body #topupPage #productCategories .category-products > .product-grid {
   display:grid!important;
-  grid-template-columns:repeat(2,minmax(0,140px))!important;
-  justify-content:center!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  grid-auto-flow:row!important;
+  grid-auto-columns:auto!important;
   align-items:stretch!important;
   gap:12px!important;
   width:100%!important;
   max-width:100%!important;
-  margin:0 auto!important;
-  padding:4px 0 10px!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  margin:0!important;
+  padding:0!important;
   overflow:visible!important;
 }
-html body #topupPage #productCategories .category-products .product-card {
+html body #topupPage #productCategories .category-products > .product-grid > .product-card {
   position:relative!important;
+  box-sizing:border-box!important;
   display:flex!important;
   flex-direction:column!important;
   align-items:center!important;
   justify-content:flex-start!important;
-  box-sizing:border-box!important;
+  gap:5px!important;
   width:100%!important;
   min-width:0!important;
-  max-width:140px!important;
-  height:260px!important;
-  min-height:260px!important;
-  max-height:260px!important;
-  aspect-ratio:7 / 13!important;
-  gap:7px!important;
+  max-width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  aspect-ratio:0.81 / 1!important;
   margin:0!important;
-  padding:24px 10px 12px!important;
+  padding:12px 9px 12px!important;
   overflow:hidden!important;
-  border:1px solid #e5e7eb!important;
-  border-radius:16px!important;
+  border:1px solid #e9e9ed!important;
+  border-radius:18px!important;
   outline:0!important;
   background:#fff!important;
   background-color:#fff!important;
   background-image:none!important;
   color:#111!important;
-  -webkit-text-fill-color:#111!important;
-  box-shadow:0 2px 8px rgba(15,23,42,.08)!important;
+  box-shadow:0 4px 11px rgba(0,0,0,.13)!important;
   text-align:center!important;
   transform:none!important;
+  transition:box-shadow .16s ease,border-color .16s ease!important;
+  cursor:pointer!important;
+  -webkit-tap-highlight-color:transparent!important;
 }
-html body #topupPage #productCategories .category-products .product-card:hover {
+html body #topupPage #productCategories .category-products > .product-grid > .product-card:hover {
+  border-color:#dedee4!important;
   background:#fff!important;
-  border-color:#d1d5db!important;
-  box-shadow:0 3px 10px rgba(15,23,42,.10)!important;
+  box-shadow:0 5px 13px rgba(0,0,0,.15)!important;
   transform:none!important;
 }
-html body #topupPage #productCategories .category-products .product-card.active,
-html body #topupPage #productCategories .category-products .product-card.selected {
-  border:2px solid #222!important;
-  background:#fff!important;
-  box-shadow:0 2px 9px rgba(15,23,42,.10)!important;
-}
-html body #topupPage #productCategories .category-products .product-card .product-pick-badge {
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-pick-badge {
   position:absolute!important;
-  z-index:2!important;
+  z-index:3!important;
   top:0!important;
   left:0!important;
-  right:0!important;
+  right:auto!important;
   display:flex!important;
   align-items:center!important;
   justify-content:center!important;
-  width:100%!important;
-  min-height:20px!important;
+  width:auto!important;
+  min-width:42%!important;
+  min-height:27px!important;
   margin:0!important;
-  padding:3px 5px!important;
+  padding:4px 12px 5px!important;
   border:0!important;
-  border-radius:14px 14px 0 0!important;
-  background:#242424!important;
+  border-radius:17px 0 17px 0!important;
+  background:linear-gradient(105deg,#7415e8 0%,#a000ed 100%)!important;
   color:#fff!important;
   -webkit-text-fill-color:#fff!important;
-  font:800 9px/1.1 Arial,Helvetica,sans-serif!important;
-  letter-spacing:.3px!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:clamp(10px,2.8vw,15px)!important;
+  line-height:1!important;
+  font-weight:900!important;
+  letter-spacing:.2px!important;
+  white-space:nowrap!important;
 }
-html body #topupPage #productCategories .category-products .product-card .product-visual {
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-visual {
   display:flex!important;
-  flex:0 0 105px!important;
+  flex:0 0 39%!important;
   align-items:center!important;
   justify-content:center!important;
   width:100%!important;
-  height:105px!important;
-  min-height:105px!important;
-  max-height:105px!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:39%!important;
+  max-height:39%!important;
   margin:0!important;
-  padding:0!important;
+  padding:5px 0 0!important;
   overflow:hidden!important;
-  background:transparent!important;
-  color:#111!important;
-  font-size:52px!important;
+  color:#171717!important;
+  font-size:clamp(30px,8vw,58px)!important;
   line-height:1!important;
 }
-html body #topupPage #productCategories .category-products .product-card .product-visual img {
-  display:block!important;
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-visual.has-product-image {
+  display:flex!important;
+  flex:0 0 39%!important;
   width:100%!important;
-  max-width:108px!important;
+  height:39%!important;
+  min-height:0!important;
+  max-height:39%!important;
+  margin:0!important;
+  padding:5px 0 0!important;
+  overflow:hidden!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-visual img {
+  display:block!important;
+  width:88%!important;
+  max-width:180px!important;
   height:100%!important;
-  max-height:105px!important;
+  max-height:100%!important;
   margin:0 auto!important;
   padding:0!important;
   object-fit:contain!important;
@@ -13412,85 +13425,113 @@ html body #topupPage #productCategories .category-products .product-card .produc
   border-radius:0!important;
   background:transparent!important;
   box-shadow:none!important;
+  filter:none!important;
 }
-html body #topupPage #productCategories .category-products .product-card .product-name {
-  display:block!important;
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-name {
+  display:flex!important;
   flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
   width:100%!important;
-  max-height:48px!important;
+  min-width:0!important;
+  max-width:100%!important;
   margin:0!important;
-  padding:0!important;
-  overflow:hidden!important;
+  padding:0 2px!important;
   color:#111!important;
   -webkit-text-fill-color:#111!important;
-  font:800 14px/1.22 Arial,Helvetica,sans-serif!important;
-  letter-spacing:0!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:clamp(13px,3.8vw,19px)!important;
+  font-weight:900!important;
+  line-height:1.16!important;
+  letter-spacing:-.25px!important;
   text-align:center!important;
   overflow-wrap:anywhere!important;
   word-break:normal!important;
 }
-html body #topupPage #productCategories .category-products .product-card .product-bonus {
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-bonus {
   display:block!important;
-  flex:0 0 auto!important;
-  min-height:0!important;
   width:100%!important;
   margin:0!important;
   padding:0!important;
-  color:#333!important;
-  -webkit-text-fill-color:#333!important;
-  font:600 10px/1.2 Arial,Helvetica,sans-serif!important;
+  color:#292929!important;
+  -webkit-text-fill-color:#292929!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:clamp(10px,2.8vw,13px)!important;
+  font-weight:700!important;
+  line-height:1.15!important;
   text-align:center!important;
 }
-html body #topupPage #productCategories .category-products .product-card .product-price-area {
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-price-area {
   display:flex!important;
   flex:0 0 auto!important;
   flex-direction:column!important;
   align-items:center!important;
-  justify-content:center!important;
-  gap:3px!important;
+  justify-content:flex-end!important;
+  gap:2px!important;
   width:100%!important;
   min-width:0!important;
   margin:auto 0 0!important;
   padding:0!important;
   text-align:center!important;
 }
-html body #topupPage #productCategories .category-products .product-card .product-price-label {
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-price-label {
   display:block!important;
   margin:0!important;
   padding:0!important;
-  color:#555!important;
-  -webkit-text-fill-color:#555!important;
-  font:600 12px/1.15 Arial,Helvetica,sans-serif!important;
+  color:#333!important;
+  -webkit-text-fill-color:#333!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:clamp(11px,3vw,15px)!important;
+  font-weight:500!important;
+  line-height:1.15!important;
 }
-html body #topupPage #productCategories .category-products .product-card .product-price {
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-price {
   display:block!important;
   width:100%!important;
   margin:0!important;
   padding:0!important;
-  color:#111!important;
-  -webkit-text-fill-color:#111!important;
-  font:900 17px/1.15 Arial,Helvetica,sans-serif!important;
-  letter-spacing:0!important;
+  color:#080808!important;
+  -webkit-text-fill-color:#080808!important;
+  font-family:Arial,Helvetica,sans-serif!important;
+  font-size:clamp(17px,5vw,26px)!important;
+  font-weight:950!important;
+  line-height:1.12!important;
+  letter-spacing:-.35px!important;
   text-align:center!important;
   overflow-wrap:anywhere!important;
 }
-html body #topupPage #productCategories .category-products .product-card .flash-sale-old {
-  color:#666!important;
-  -webkit-text-fill-color:#666!important;
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .flash-sale-old {
+  color:#777!important;
+  -webkit-text-fill-color:#777!important;
   font-size:10px!important;
 }
-html body #topupPage #productCategories .category-products .product-card .flash-sale-label {
-  color:#111!important;
-  -webkit-text-fill-color:#111!important;
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .flash-sale-label {
+  color:#a000ed!important;
+  -webkit-text-fill-color:#a000ed!important;
   font-size:9px!important;
-  font-weight:800!important;
+  font-weight:900!important;
 }
-@media(max-width:360px){
-  html body #topupPage #productCategories .category-products .product-grid{gap:10px!important}
-  html body #topupPage #productCategories .category-products .product-card{height:260px!important;min-height:260px!important;max-height:260px!important;padding-left:7px!important;padding-right:7px!important}
-  html body #topupPage #productCategories .category-products .product-card .product-name{font-size:13px!important}
-  html body #topupPage #productCategories .category-products .product-card .product-price{font-size:16px!important}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.active,
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.selected {
+  border:2px solid #7d22dc!important;
+  background:#fff!important;
+  background-color:#fff!important;
+  color:#111!important;
+  box-shadow:0 0 0 2px rgba(125,34,220,.10),0 5px 14px rgba(0,0,0,.13)!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card:focus-visible {
+  outline:2px solid #7d22dc!important;
+  outline-offset:2px!important;
+}
+@media(max-width:420px){
+  html body #topupPage #productCategories .category-products > .product-grid {gap:10px!important}
+  html body #topupPage #productCategories .category-products > .product-grid > .product-card {border-radius:15px!important;padding:10px 7px 10px!important}
+  html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-visual,
+  html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-visual.has-product-image {flex-basis:38%!important;height:38%!important;max-height:38%!important}
+  html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-pick-badge {min-height:24px!important;padding:4px 9px!important;border-radius:14px 0 14px 0!important}
+}
+@media(min-width:760px){
+  html body #topupPage #productCategories .category-products > .product-grid {gap:14px!important}
 }
 </style>
-</body>
-</html>
+
