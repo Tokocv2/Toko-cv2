@@ -5142,14 +5142,6 @@ function renderProductCards(products, container, renderContext = {}) {
       scrollToPaymentSection();
     });
 
-    // Kilatan terang dipasang langsung pada setiap kartu nominal produk (Free Fire, ML, dll).
-    if (!card.querySelector('.tcv2-product-lightning')) {
-      const flash = document.createElement('span');
-      flash.className = 'tcv2-product-lightning';
-      flash.setAttribute('aria-hidden', 'true');
-      card.appendChild(flash);
-    }
-
     grid.appendChild(card);
   });
 }
@@ -12616,51 +12608,99 @@ html body .category-products .product-visual .tokocv2-valorant-points-product-im
 </style>
 
 
-
-
-<style id="tokocv2-product-lightning-strong-final">
-/* EFEK KILATAN KHUSUS KARTU NOMINAL DI HALAMAN TOP UP GAME */
-html body #topupPage #productCategories .category-products > .product-grid > .product-card {
+<style id="tokocv2-universal-shine-and-scroll-performance">
+/* One shared animation layer is added to real card elements by the script below.
+   This avoids taking over existing ::before/::after decorations. */
+.tcv2-shine-host {
   position:relative!important;
-  isolation:isolate!important;
   overflow:hidden!important;
+  isolation:isolate!important;
 }
-html body #topupPage #productCategories .category-products > .product-grid > .product-card > .tcv2-product-lightning {
+.tcv2-shine-overlay {
   position:absolute!important;
-  inset:-45% auto -45% -75%!important;
-  width:58%!important;
-  height:190%!important;
+  top:-35%!important;
+  bottom:-35%!important;
+  left:-48%!important;
+  width:42%!important;
+  z-index:20!important;
   display:block!important;
-  z-index:999!important;
-  pointer-events:none!important;
+  margin:0!important;
+  padding:0!important;
   border:0!important;
   border-radius:inherit!important;
+  pointer-events:none!important;
   background:linear-gradient(105deg,
     rgba(255,255,255,0) 0%,
-    rgba(255,255,255,.18) 25%,
-    rgba(255,255,255,.98) 44%,
-    rgba(190,235,255,.98) 50%,
-    rgba(255,255,255,.92) 56%,
-    rgba(255,255,255,.20) 74%,
+    rgba(255,255,255,.12) 28%,
+    rgba(255,255,255,.72) 49%,
+    rgba(255,255,255,.22) 68%,
     rgba(255,255,255,0) 100%)!important;
-  opacity:0!important;
-  transform:translate3d(-130%,0,0) skewX(-22deg)!important;
-  mix-blend-mode:screen!important;
-  animation:tcv2-product-lightning-sweep 7s cubic-bezier(.18,.68,.22,1) infinite!important;
-  will-change:transform,opacity!important;
+  opacity:0;
+  transform:translate3d(-140%,0,0) skewX(-18deg);
+  animation:tokocv2-universal-shine 6s linear infinite!important;
+  animation-delay:var(--tcv2-shine-delay,0s)!important;
+  will-change:transform,opacity;
 }
-@keyframes tcv2-product-lightning-sweep {
-  0%,8% { opacity:0; transform:translate3d(-130%,0,0) skewX(-22deg); }
-  10% { opacity:1; }
-  24% { opacity:.98; transform:translate3d(390%,0,0) skewX(-22deg); }
-  31%,100% { opacity:0; transform:translate3d(390%,0,0) skewX(-22deg); }
+@keyframes tokocv2-universal-shine {
+  0% { opacity:0; transform:translate3d(-140%,0,0) skewX(-18deg); }
+  2% { opacity:.92; }
+  12% { opacity:.72; transform:translate3d(360%,0,0) skewX(-18deg); }
+  14%,100% { opacity:0; transform:translate3d(360%,0,0) skewX(-18deg); }
 }
-@media (prefers-reduced-motion:reduce) {
-  html body #topupPage #productCategories .category-products > .product-grid > .product-card > .tcv2-product-lightning {
-    animation-duration:7s!important;
-  }
-}
+
+/* TOKOCV2 FIX: jangan matikan backdrop-filter pada kartu produk.
+   Efek kaca aktif pada aturan khusus kartu transaksi di bagian akhir CSS. */
+
+/* Keep native touch scrolling responsive; do not force smooth behavior on
+   every scroll container or add scroll snapping to the page. */
+html { scroll-behavior:auto!important; }
+html body { -webkit-overflow-scrolling:touch; }
 </style>
+<script id="tokocv2-universal-shine-init">
+(function(){
+  'use strict';
+  /* Shine hanya untuk kartu paket produk pada halaman top up
+     (contoh: Free Fire 5 Diamond, 10 Diamond, dan seterusnya). */
+  var selectors = '#topupPage #productCategories .category-products > .product-grid > .product-card';
+  var period = 6000;
+  function addShine(root) {
+    if (!root || root.nodeType !== 1) return;
+    var cards = [];
+    try {
+      if (root.matches && root.matches(selectors)) cards.push(root);
+      if (root.querySelectorAll) cards = cards.concat(Array.prototype.slice.call(root.querySelectorAll(selectors)));
+    } catch(e) { return; }
+    var phase = (window.performance && performance.now) ? (performance.now() % period) : 0;
+    var delay = '-' + (phase / 1000).toFixed(3) + 's';
+    cards.forEach(function(card){
+      if (card.classList.contains('tcv2-shine-host')) return;
+      card.classList.add('tcv2-shine-host');
+      var overlay = document.createElement('span');
+      overlay.className = 'tcv2-shine-overlay';
+      overlay.setAttribute('aria-hidden','true');
+      overlay.style.setProperty('--tcv2-shine-delay', delay);
+      card.appendChild(overlay);
+    });
+  }
+  function start() {
+    addShine(document.documentElement);
+    if (!window.MutationObserver || !document.body) return;
+    var observer = new MutationObserver(function(records){
+      records.forEach(function(record){
+        record.addedNodes.forEach(function(node){
+          if (node.nodeType === 1) addShine(node);
+        });
+      });
+    });
+    observer.observe(document.body,{childList:true,subtree:true});
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded',start,{once:true});
+  } else {
+    start();
+  }
+})();
+</script>
 
 </body>
 </html>
