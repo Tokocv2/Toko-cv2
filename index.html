@@ -12632,7 +12632,7 @@ html body .category-products .product-visual .tokocv2-valorant-points-product-im
   background:linear-gradient(105deg,
     rgba(255,255,255,0) 0%,
     rgba(255,255,255,.12) 28%,
-    rgba(255,255,255,.86) 49%,
+    rgba(255,255,255,.72) 49%,
     rgba(255,255,255,.22) 68%,
     rgba(255,255,255,0) 100%)!important;
   opacity:0;
@@ -12665,14 +12665,9 @@ html body { -webkit-overflow-scrolling:touch; }
 <script id="tokocv2-universal-shine-init">
 (function(){
   'use strict';
-  var selectors = [
-    '#beranda #gameGrid .game',
-    '#beranda #gamePopularGrid .game-popular-card',
-    '#beranda .brand-product',
-    '#beranda .voucher-game-placeholder',
-    '#beranda .pc-voucher-logo',
-    '#topupPage #productCategories .category-products > .product-grid > .product-card'
-  ].join(',');
+  /* Shine hanya untuk kartu paket produk pada halaman top up
+     (contoh: Free Fire 5 Diamond, 10 Diamond, dan seterusnya). */
+  var selectors = '#topupPage #productCategories .category-products > .product-grid > .product-card';
   var period = 6000;
   function addShine(root) {
     if (!root || root.nodeType !== 1) return;
