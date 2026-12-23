@@ -3286,6 +3286,12 @@ html body .panel .product-card.active {
 #topupPage #tokocv2MidtransEmbed .tokocv2-midtrans-preview strong{font-size:15px;font-weight:800}
 #topupPage #tokocv2MidtransEmbed .tokocv2-midtrans-preview span{font-size:12px;line-height:1.5;color:#777184}
 </style>
+<style id="tokocv2-continue-payment-style">
+#tokocv2ContinuePayment{width:100%;min-height:54px;margin:18px 0 12px;padding:14px 18px;border:0;border-radius:12px;background:linear-gradient(135deg,#6d28d9,#4c1d95);color:#fff;font:800 16px/1.2 inherit;cursor:pointer;box-shadow:0 5px 16px rgba(76,29,149,.22);display:flex;align-items:center;justify-content:center;gap:10px}
+#tokocv2ContinuePayment:disabled{opacity:.72;cursor:wait}
+#tokocv2ContinuePayment .tokocv2-pay-spinner{width:17px;height:17px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:tokocv2PaySpin .7s linear infinite}
+@keyframes tokocv2PaySpin{to{transform:rotate(360deg)}}
+</style>
 </head>
 <body>
 <div aria-label="Memuat TOKOCV2" id="tokocv2Loader" role="status">
@@ -3631,6 +3637,9 @@ html body .panel .product-card.active {
 <div class="payment-notice" id="tokocv2PaymentIntro">Pilih metode pembayaran. Metode yang belum aktif tetap ditampilkan tetapi tidak dapat dipilih.</div>
 <div id="tokocv2PaymentMethodsPreview" class="tokocv2-payment-methods-grid" aria-live="polite"></div>
 <div class="tokocv2-selected-payment-note" id="tokocv2SelectedPaymentNote">Pilih kotak yang aktif. Kotak redup belum tersedia.</div>
+<button type="button" id="tokocv2ContinuePayment" class="tokocv2-continue-payment">
+  <span class="tokocv2-pay-button-label">Lanjutkan ke Pembayaran</span>
+</button>
 <div id="tokocv2MidtransEmbed" class="tokocv2-midtrans-embed" hidden></div>
 <div id="tokocv2MidtransStatus" class="payment-notice" hidden></div>
 </section></form>
@@ -6585,42 +6594,14 @@ document.addEventListener("click",function(event){
       if(!page || page.hidden || !select || select.value==='')return;
       showSelectedProduct(card);
 
-      // Nominal dipilih = langsung buat pesanan dan muat Snap Embed Midtrans.
-      // Tidak ada tombol "Lanjut bayar" perantara.
-      if(window.__tokocv2CheckoutBusy)return;
-      const digitalMode=Boolean(window.isDigitalMode);
-      const target=(digitalMode
-        ? document.getElementById('digitalTarget')?.value
-        : document.getElementById('playerId')?.value)?.trim() || '';
-      const zoneRequired=digitalMode
-        ? Boolean(document.getElementById('digitalZone')?.required)
-        : false;
-      const zone=(digitalMode
-        ? document.getElementById('digitalZone')?.value
-        : document.getElementById('playerServer')?.value)?.trim() || '';
-
-      if(!target){
-        const targetInput=digitalMode?document.getElementById('digitalTarget'):document.getElementById('playerId');
-        tokocv2ShowFieldError(
-          digitalMode ? 'digitalTarget' : 'playerId',
-          digitalMode ? 'Masukkan nomor atau tujuan produk terlebih dahulu.' : 'Masukkan ID pemain terlebih dahulu.'
-        );
-        return;
-      }
-      if(zoneRequired && !zone){
-        alert('Masukkan Zone ID Mobile Legends terlebih dahulu.');
-        document.getElementById('digitalZone')?.focus();
-        return;
-      }
+      // Setelah nominal dipilih, tampilkan kolom tombol pembayaran.
+      // Checkout baru dimulai setelah pelanggan menekan tombol.
       const payment=document.getElementById('paymentSection');
       if(payment){
         payment.hidden=false;
         requestAnimationFrame(function(){
           payment.scrollIntoView({behavior:'smooth',block:'start'});
         });
-      }
-      if(typeof window.submitOrder==='function'){
-        window.submitOrder({preventDefault:function(){}});
       }
     },80);
   }, true);
@@ -6636,6 +6617,52 @@ document.addEventListener("click",function(event){
   });
   document.addEventListener('change',function(event){
     if(event.target && event.target.id==='productSelect' && event.target.value==='')hideBar();
+  });
+})();
+</script>
+<script id="tokocv2-continue-payment-script">
+(function(){
+  const button=document.getElementById('tokocv2ContinuePayment');
+  if(!button)return;
+  button.addEventListener('click',function(){
+    if(button.disabled || window.__tokocv2CheckoutBusy)return;
+    const select=document.getElementById('productSelect');
+    if(!select || !select.value){alert('Pilih nominal produk terlebih dahulu.');return;}
+    const digital=Boolean(window.isDigitalMode);
+    const target=document.getElementById(digital?'digitalTarget':'playerId');
+    if(!target || !target.value.trim()){
+      tokocv2ShowFieldError(digital?'digitalTarget':'playerId',
+        digital?'Masukkan nomor atau tujuan produk terlebih dahulu.':'Masukkan ID pemain terlebih dahulu.');
+      target?.focus();return;
+    }
+    const zone=document.getElementById(digital?'digitalZone':'playerServer');
+    if(zone?.required && !zone.value.trim()){
+      alert('Masukkan Zone ID terlebih dahulu.');zone.focus();return;
+    }
+    const label=button.querySelector('.tokocv2-pay-button-label');
+    button.disabled=true;
+    label.innerHTML='<span class="tokocv2-pay-spinner" aria-hidden="true"></span> Memproses pembayaran…';
+    if(typeof window.submitOrder==='function'){
+      window.submitOrder({preventDefault:function(){}});
+      const watcher=window.setInterval(function(){
+        if(!window.__tokocv2CheckoutBusy){
+          button.disabled=false;
+          label.textContent='Lanjutkan ke Pembayaran';
+          window.clearInterval(watcher);
+        }
+      },400);
+      window.setTimeout(function(){
+        if(button.disabled){
+          button.disabled=false;
+          label.textContent='Lanjutkan ke Pembayaran';
+          window.clearInterval(watcher);
+        }
+      },45000);
+    }else{
+      button.disabled=false;
+      label.textContent='Lanjutkan ke Pembayaran';
+      alert('Fitur checkout belum siap. Silakan muat ulang halaman.');
+    }
   });
 })();
 </script>
