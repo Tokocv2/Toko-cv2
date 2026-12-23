@@ -3237,6 +3237,10 @@ html body .panel .product-card.active {
 #tokocv2Loader.checkout-processing{display:none!important}
 #topupPage #tokocv2MidtransEmbed .tokocv2-midtrans-loading{min-height:120px;padding:18px}
 </style>
+<link rel="preconnect" href="https://app.midtrans.com" crossorigin>
+<link rel="dns-prefetch" href="//app.midtrans.com">
+<link rel="preload" as="script" href="https://app.midtrans.com/snap/snap.js" crossorigin>
+<link rel="preconnect" href="https://api.midtrans.com" crossorigin>
 </head>
 <body>
 <div aria-label="Memuat TOKOCV2" id="tokocv2Loader" role="status">
@@ -3576,7 +3580,7 @@ html body .panel .product-card.active {
 <div class="section-number">04</div>
 <h2>Pembayaran Aman</h2>
 <p class="section-subtitle">Pilih metode pembayaran langsung dari Midtrans.</p>
-<div class="payment-notice" id="tokocv2PaymentIntro">Pilihan pembayaran resmi Midtrans akan dimuat setelah data akun dan nominal valid serta tagihan berhasil dibuat.</div>
+<div class="payment-notice" id="tokocv2PaymentIntro">Pilih nominal terlebih dahulu. Pilihan pembayaran resmi Midtrans akan langsung disiapkan untuk pesananmu.</div>
 <div id="tokocv2MidtransEmbed" class="tokocv2-midtrans-embed" hidden></div>
 <div id="tokocv2MidtransStatus" class="payment-notice" hidden></div>
 </section></form>
@@ -3768,6 +3772,7 @@ function scrollToPaymentSection() {
 }
 
 function openDigitalCategory(category, brand = '') {
+  tokocv2WarmupMidtrans();
   isDigitalMode = true;
   activeDigitalCategory = category;
   activeDigitalBrand = brand;
@@ -4251,6 +4256,37 @@ function updateDigitalProductOptions() {
 const TOKOCV2_GAME_DISPLAY_NAMES = {"Mobile Legends":"Mobile Legends: Bang Bang","Free Fire":"Free Fire: Storm Arena","PUBG Mobile":"PUBG MOBILE","COD Mobile":"Call of Duty®: Mobile - Garena","Genshin Impact":"Genshin Impact","Honkai Star Rail":"Honkai: Star Rail","Delta Force":"Garena® Delta Force","Honor of Kings":"Honor of Kings","Roblox":"Roblox","Valorant":"VALORANT","League of Legends":"League of Legends","Point Blank":"Point Blank","Arena Breakout":"Arena Breakout: FPS Realistis","Blood Strike":"Blood Strike","Stumble Guys":"Stumble Guys","Clash of Clans":"Clash of Clans","Clash Royale":"Clash Royale","Pokemon Unite":"Pokémon UNITE","Apex Legends":"Apex Legends","Dota 2":"Dota 2","Minecraft":"Minecraft","Identity V":"Identity V","Wuthering Waves":"Wuthering Waves","Zenless Zone Zero":"Zenless Zone Zero","Ragnarok X":"Ragnarok X: Next Generation","Lords Mobile":"Lords Mobile: Kingdom Wars","LifeAfter":"LifeAfter","Super Sus":"Super Sus","eFootball":"eFootball™","FC Mobile":"EA SPORTS FC™ Football Mobile"};
 const TOKOCV2_DIGITAL_DISPLAY_NAMES = {"Mobile Legends":"Mobile Legends: Bang Bang","Free Fire":"Free Fire: Storm Arena","PUBG Mobile":"PUBG MOBILE","Call of Duty Mobile":"Call of Duty®: Mobile - Garena","Genshin Impact":"Genshin Impact","Honkai: Star Rail":"Honkai: Star Rail","Delta Force":"Garena® Delta Force","Honor of Kings":"Honor of Kings","Roblox":"Roblox","Roblox Robux":"Roblox — Robux","Valorant":"VALORANT","League of Legends":"League of Legends","Point Blank":"Point Blank","Arena Breakout":"Arena Breakout: FPS Realistis","Blood Strike":"Blood Strike","Stumble Guys":"Stumble Guys","Clash of Clans":"Clash of Clans","Clash Royale":"Clash Royale","Pokemon Unite":"Pokémon UNITE","Pokémon Unite":"Pokémon UNITE","Apex Legends":"Apex Legends","Dota 2":"Dota 2","Minecraft":"Minecraft","Identity V":"Identity V","Wuthering Waves":"Wuthering Waves","Zenless Zone Zero":"Zenless Zone Zero","Ragnarok X":"Ragnarok X: Next Generation","Lords Mobile":"Lords Mobile: Kingdom Wars","LifeAfter":"LifeAfter","Super Sus":"Super Sus","eFootball":"eFootball™","FC Mobile":"EA SPORTS FC™ Football Mobile","Vidio":"Vidio: Sports, Movies, Series","Vision+":"Vision+: Nonton TV & Streaming","Viu":"Viu - Drama Korea & Asia","Netflix":"Netflix","Spotify":"Spotify: Musik dan Podcast","Disney+":"Disney+","YouTube Premium":"YouTube Premium","WeTV":"WeTV - Dramas, Movies & Shows","iQIYI":"iQIYI - Drama, Anime, Show","Prime Video":"Prime Video","DramaBox":"DramaBox - Drama Pendek","FolaPlay":"FolaPlay","Genflix":"Genflix","Mola":"Mola"};
 
+// Percepat checkout: panaskan koneksi dan unduh SDK Snap lebih awal.
+ // Tidak membuat transaksi dan tidak menyimpan Snap Token.
+window.__tokocv2SnapSdkWarmup = window.__tokocv2SnapSdkWarmup || false;
+function tokocv2WarmupMidtrans() {
+  if (window.__tokocv2SnapSdkWarmup) return;
+  window.__tokocv2SnapSdkWarmup = true;
+  try {
+    const urls = [
+      'https://app.midtrans.com',
+      'https://api.midtrans.com'
+    ];
+    urls.forEach(function(url) {
+      const link = document.createElement('link');
+      link.rel = 'preconnect';
+      link.href = url;
+      link.crossOrigin = 'anonymous';
+      document.head.appendChild(link);
+    });
+    // Preload hanya mengunduh file SDK. Snap tetap diinisialisasi dengan
+    // Client Key resmi setelah API membuat tagihan untuk nominal terpilih.
+    const preload = document.createElement('link');
+    preload.rel = 'preload';
+    preload.as = 'script';
+    preload.href = 'https://app.midtrans.com/snap/snap.js';
+    preload.crossOrigin = 'anonymous';
+    document.head.appendChild(preload);
+  } catch (error) {
+    console.warn('TOKOCV2 Midtrans warmup dilewati:', error);
+  }
+}
+
 function choose(game) {
   isDigitalMode = false;
   activeDigitalCategory = '';
@@ -4327,6 +4363,8 @@ function choose(game) {
   document.querySelector('.tokocv2-reference-footer').style.display = 'none';
   document.getElementById('topupPage').hidden = false;
 
+  // Siapkan koneksi dan SDK Midtrans saat halaman transaksi dibuka.
+  tokocv2WarmupMidtrans();
   updateProductOptions();
   scrollToTransactionSection();
 }
