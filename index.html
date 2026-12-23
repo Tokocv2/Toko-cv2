@@ -3233,6 +3233,10 @@ html body .panel .product-card.active {
 #topupPage .tokocv2-midtrans-fallback strong{font-weight:800}
 #topupPage .tokocv2-midtrans-fallback span{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
 </style>
+<style id="tokocv2-no-fullscreen-checkout-loader">
+#tokocv2Loader.checkout-processing{display:none!important}
+#topupPage #tokocv2MidtransEmbed .tokocv2-midtrans-loading{min-height:120px;padding:18px}
+</style>
 </head>
 <body>
 <div aria-label="Memuat TOKOCV2" id="tokocv2Loader" role="status">
@@ -5331,7 +5335,18 @@ async function submitOrder(event) {
     button.textContent = 'Membuat pesanan...';
   }
 
-  window.tokocv2ShowLoader('MENYIAPKAN PESANAN');
+  // Jangan tutup halaman transaksi dengan loader layar penuh.
+  // Tetap tampilkan halaman dan arahkan pelanggan ke area pembayaran.
+  const paymentSection = document.getElementById('paymentSection');
+  const paymentMount = document.getElementById('tokocv2MidtransEmbed');
+  if (paymentSection) {
+    paymentSection.hidden = false;
+    requestAnimationFrame(() => paymentSection.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }
+  if (paymentMount) {
+    paymentMount.hidden = false;
+    paymentMount.innerHTML = '<div class="tokocv2-midtrans-loading"><strong>Menyiapkan pilihan pembayaran…</strong><span>Halaman tetap terbuka. Metode pembayaran Midtrans akan muncul sebentar lagi.</span></div>';
+  }
 
   try {
     // LOGIN OPSIONAL: akun login dan pelanggan tamu didukung.
@@ -5397,8 +5412,7 @@ async function submitOrder(event) {
     if (button) {
       button.textContent = 'Membuat tagihan Midtrans...';
     }
-    window.tokocv2ShowLoader('MENGHUBUNGKAN KE MIDTRANS');
-
+    // Loader layar penuh sengaja tidak dipakai; proses tetap berjalan di area pembayaran.
     // TAHAP 2: BUAT TAGIHAN SNAP MIDTRANS.
     const paymentResponse = await fetch('/api/create-payment', {
       method: 'POST',
@@ -5457,7 +5471,7 @@ async function submitOrder(event) {
 
   } finally {
     window.__tokocv2CheckoutBusy = false;
-    if (!checkoutRedirectStarted) window.tokocv2HideLoader();
+    // Tidak ada loader layar penuh yang perlu ditutup.
     if (button) {
       button.disabled = false;
       button.textContent = oldText || 'Bayar Sekarang';
@@ -6378,7 +6392,12 @@ document.addEventListener("click",function(event){
         return;
       }
       const payment=document.getElementById('paymentSection');
-      if(payment)payment.hidden=false;
+      if(payment){
+        payment.hidden=false;
+        requestAnimationFrame(function(){
+          payment.scrollIntoView({behavior:'smooth',block:'start'});
+        });
+      }
       if(typeof window.submitOrder==='function'){
         window.submitOrder({preventDefault:function(){}});
       }
