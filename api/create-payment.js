@@ -53,42 +53,6 @@ async function readJsonLimited(response, label) {
   }
 }
 
-// VALIDASI URL SNAP V2, V3, DAN V4
-function validateSnapRedirectUrl(value, mode) {
-  if (typeof value !== "string" || !value.trim()) {
-    return null;
-  }
-
-  try {
-    const parsedUrl = new URL(value);
-
-    const allowedHost =
-      mode === "production"
-        ? "app.midtrans.com"
-        : "app.sandbox.midtrans.com";
-
-    const allowedPath =
-      /^\/snap\/(?:v2\/vtweb|v3\/redirection|v4\/redirection)\/[A-Za-z0-9-]+\/?$/;
-
-    if (
-      parsedUrl.protocol !== "https:" ||
-      parsedUrl.hostname !== allowedHost ||
-      parsedUrl.port ||
-      parsedUrl.username ||
-      parsedUrl.password ||
-      parsedUrl.search ||
-      parsedUrl.hash ||
-      !allowedPath.test(parsedUrl.pathname)
-    ) {
-      return null;
-    }
-
-    return parsedUrl.toString();
-  } catch {
-    return null;
-  }
-}
-
 // CEK SALDO DIGIFLAZZ MELALUI PROXY NODE4
 // Hanya digunakan oleh create-payment.js.
 // Tidak mengubah api/cek-saldo.js atau lib/digiflazz.js.
@@ -250,64 +214,32 @@ export default async function handler(req, res) {
     SUPABASE_URL,
     SUPABASE_SECRET_KEY,
     MIDTRANS_MODE = "sandbox",
-    MIDTRANS_SERVER_KEY,
-    MIDTRANS_CLIENT_KEY
+    MIDTRANS_SERVER_KEY
   } = process.env;
 
   const mode = String(MIDTRANS_MODE).trim().toLowerCase();
   const serverKey = String(MIDTRANS_SERVER_KEY || "").trim();
-  const clientKey = String(MIDTRANS_CLIENT_KEY || "").trim();
 
-  // GET hanya membaca status kanal pembayaran dari Merchant Preferences.
-  // Tidak membuat order, tidak memanggil Digiflazz, dan tidak mengubah alur POST.
+  // Daftar metode yang mempunyai alur Core API (bukan Snap Preferences).
   if (req.method === "GET") {
     res.setHeader("Cache-Control", "no-store");
-    if (!["sandbox", "production"].includes(mode)) {
-      return res.status(500).json({ success: false, message: "MIDTRANS_MODE tidak valid" });
-    }
-    const preferenceKeyValid = mode === "sandbox"
-      ? serverKey.startsWith("SB-Mid-server-")
-      : serverKey.startsWith("Mid-server-");
-    if (!serverKey || !preferenceKeyValid) {
-      return res.status(500).json({ success: false, message: "Konfigurasi Server Key Midtrans tidak valid" });
-    }
-    try {
-      const preferenceUrl = mode === "production"
-        ? "https://app.midtrans.com/snap/v3/merchant-preferences"
-        : "https://app.sandbox.midtrans.com/snap/v3/merchant-preferences";
-      const preferenceResponse = await fetch(preferenceUrl, {
-        method: "GET",
-        headers: {
-          Authorization: "Basic " + Buffer.from(serverKey + ":").toString("base64"),
-          Accept: "application/json"
-        },
-        signal: AbortSignal.timeout(10000)
-      });
-      if (!preferenceResponse.ok) {
-        return res.status(502).json({ success: false, message: "Status metode pembayaran Midtrans tidak dapat dibaca" });
-      }
-      const preferenceData = await preferenceResponse.json();
-      const channels = Array.isArray(preferenceData?.payment_channels)
-        ? preferenceData.payment_channels
-        : [];
-      return res.status(200).json({
-        success: true,
-        payment_channels: channels
-          .filter(channel => channel && typeof channel.name === "string")
-          .map(channel => ({ name: channel.name, enabled: channel.enabled === true }))
-      });
-    } catch (error) {
-      console.error("MIDTRANS_PREFERENCES_READ_ERROR:", error?.message || error);
-      return res.status(502).json({ success: false, message: "Gagal mengambil status metode pembayaran Midtrans" });
-    }
+    return res.status(200).json({
+      success: true,
+      payment_channels: [
+        {name:"qris",enabled:true},{name:"gopay",enabled:true},
+        {name:"shopeepay",enabled:true},{name:"bca_va",enabled:true},
+        {name:"bni_va",enabled:true},{name:"bri_va",enabled:true},
+        {name:"permata_va",enabled:true},{name:"cimb_va",enabled:true},
+        {name:"danamon_va",enabled:true},{name:"bsi_va",enabled:true},
+        {name:"echannel",enabled:true},{name:"indomaret",enabled:true},
+        {name:"alfamart",enabled:true}
+      ]
+    });
   }
 
   if (req.method !== "POST") {
     res.setHeader("Allow", "GET, POST");
-    return res.status(405).json({
-      success: false,
-      message: "Method not allowed"
-    });
+    return res.status(405).json({ success: false, message: "Method not allowed" });
   }
 
   if (!["sandbox", "production"].includes(mode)) {
@@ -317,7 +249,7 @@ export default async function handler(req, res) {
     });
   }
 
-  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY || !serverKey || !clientKey) {
+  if (!SUPABASE_URL || !SUPABASE_SECRET_KEY || !serverKey) {
     return res.status(500).json({
       success: false,
       message: "Environment Variables belum lengkap"
@@ -351,7 +283,8 @@ export default async function handler(req, res) {
     order_id,
     sku,
     customer_no,
-    guest_access_token
+    guest_access_token,
+    payment_method
   } = req.body;
 
   if (
@@ -371,6 +304,15 @@ export default async function handler(req, res) {
   const cleanOrderId = order_id.trim();
   const cleanSku = sku.trim();
   const cleanCustomerNo = customer_no.trim();
+  const cleanPaymentMethod = typeof payment_method === "string" ? payment_method.trim().toLowerCase() : "";
+  const allowedPaymentMethodIds = new Set(["qris","other_qris","gopay","shopeepay","bca_va","bni_va","bri_va","permata_va","cimb_va","danamon_va","bsi_va","echannel","indomaret","alfamart"]);
+  if (!allowedPaymentMethodIds.has(cleanPaymentMethod)) {
+    return res.status(400).json({ success: false, message: "Pilih metode pembayaran yang tersedia" });
+  }
+
+  // Core API tidak memakai Snap Merchant Preferences. Ketersediaan aktual
+  // diverifikasi oleh endpoint /v2/charge; Midtrans akan menolak channel yang
+  // belum diaktifkan pada akun merchant.
 
   if (
     cleanOrderId.length > 50 ||
@@ -463,7 +405,8 @@ export default async function handler(req, res) {
   // Retry penyimpanan URL checkout maksimal 3 kali.
   // Setelah setiap PATCH, baca ulang Supabase untuk memastikan apakah update
   // berhasil walaupun respons PATCH hilang atau terputus.
-  async function saveCheckoutUrl(redirectUrl, snapToken) {
+  async function saveCheckoutUrl(paymentRecord) {
+    const serializedPayment = JSON.stringify(paymentRecord);
     const maxAttempts = 3;
 
     for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
@@ -478,8 +421,7 @@ export default async function handler(req, res) {
             },
             body: JSON.stringify({
               payment_creation_status: "created",
-              payment_url: redirectUrl,
-              snap_token: snapToken
+              payment_url: serializedPayment
             }),
             signal: controller.signal
           }
@@ -513,7 +455,7 @@ export default async function handler(req, res) {
 
       try {
         const verifyResponse = await fetch(
-          `${supabaseUrl}/rest/v1/orders?order_id=eq.${encodeURIComponent(cleanOrderId)}&select=payment_creation_status,payment_status,payment_url,snap_token&limit=1`,
+          `${supabaseUrl}/rest/v1/orders?order_id=eq.${encodeURIComponent(cleanOrderId)}&select=payment_creation_status,payment_status,payment_url&limit=1`,
           {
             method: "GET",
             headers,
@@ -531,8 +473,7 @@ export default async function handler(req, res) {
           if (
             current?.payment_creation_status === "created" &&
             current?.payment_status === "pending" &&
-            current?.payment_url === redirectUrl &&
-            current?.snap_token === snapToken
+            current?.payment_url === serializedPayment
           ) {
             return true;
           }
@@ -635,7 +576,7 @@ export default async function handler(req, res) {
     // AMBIL PESANAN MILIK PEMBELI
     const params = new URLSearchParams({
       select:
-        "order_id,user_id,guest_access_token_hash,sku,customer_no,product_name,modal,selling_price,price_type,flash_sale_id,promo_price,payment_status,payment_creation_status,payment_url,snap_token",
+        "order_id,user_id,guest_access_token_hash,sku,customer_no,product_name,modal,selling_price,price_type,flash_sale_id,promo_price,payment_status,payment_creation_status,payment_url",
       order_id: `eq.${cleanOrderId}`,
       limit: "1"
     });
@@ -721,39 +662,14 @@ export default async function handler(req, res) {
       });
     }
 
-    // Invoice yang sudah tersimpan harus digunakan kembali, bukan dibuat ulang.
+    // Pembayaran Core API yang sudah dibuat dipakai kembali, tidak membuat charge ganda.
     if (order.payment_creation_status === "created") {
-      const existingPaymentUrl = validateSnapRedirectUrl(
-        order.payment_url,
-        mode
-      );
-
-      if (!existingPaymentUrl) {
-        return res.status(409).json({
-          success: false,
-          uncertain: true,
-          message:
-            "Tagihan sudah tercatat, tetapi URL checkout tidak dapat diverifikasi. Jangan membuat tagihan baru.",
-          order_id: cleanOrderId
-        });
+      let savedPayment;
+      try { savedPayment = JSON.parse(order.payment_url || "{}"); } catch { savedPayment = null; }
+      if (!savedPayment || savedPayment.core_api !== true || !savedPayment.transaction_id) {
+        return res.status(409).json({success:false,uncertain:true,message:"Transaksi pembayaran sudah tercatat tetapi detail Core API tidak dapat dibaca. Hubungi admin; jangan membuat pesanan baru.",order_id:cleanOrderId});
       }
-
-      if (!order.snap_token || !clientKey) {
-        return res.status(409).json({success:false,uncertain:true,message:"Pembayaran sudah dibuat tetapi token Embed belum tersimpan. Hubungi admin; jangan membuat tagihan baru.",order_id:cleanOrderId});
-      }
-      return res.status(200).json({
-        success: true,
-        reused: true,
-        mode,
-        message: "Checkout yang sudah dibuat digunakan kembali",
-        order_id: cleanOrderId,
-        payment: {
-          token: order.snap_token,
-          client_key: clientKey,
-          redirect_url: existingPaymentUrl,
-          payment_url: existingPaymentUrl
-        }
-      });
+      return res.status(200).json({success:true,reused:true,mode,message:"Instruksi pembayaran yang sudah dibuat digunakan kembali",order_id:cleanOrderId,payment:savedPayment});
     }
 
     // Jangan reset status creating otomatis. Request sebelumnya mungkin sudah
@@ -889,161 +805,86 @@ export default async function handler(req, res) {
       });
     }
 
-    // MIDTRANS SNAP
-    const snapUrl =
-      mode === "production"
-        ? "https://app.midtrans.com/snap/v1/transactions"
-        : "https://app.sandbox.midtrans.com/snap/v1/transactions";
-
+    // MIDTRANS CORE API — SNAP DIHAPUS SEPENUHNYA.
+    const apiBase = mode === "production"
+      ? "https://api.midtrans.com"
+      : "https://api.sandbox.midtrans.com";
     const auth = Buffer.from(`${serverKey}:`).toString("base64");
-
-    // Stabil per order agar retry teknis memakai idempotency key yang sama.
-    // Panjang 42 karakter, di bawah batas 46 karakter Midtrans.
-    const idempotencyKey = `tcv2-snap-${crypto
-      .createHash("sha256")
-      .update(`tokocv2-snap:${cleanOrderId}`)
-      .digest("hex")
-      .slice(0, 32)}`;
+    const chargeBody = {
+      transaction_details: { order_id: order.order_id, gross_amount: amount },
+      item_details: [{ id: cleanSku, price: amount, quantity: 1, name: String(order.product_name || cleanSku).slice(0, 50) }]
+    };
+    let expectedPaymentType = cleanPaymentMethod;
+    if (cleanPaymentMethod === "qris" || cleanPaymentMethod === "other_qris") {
+      chargeBody.payment_type = "qris";
+      chargeBody.qris = { acquirer: cleanPaymentMethod === "other_qris" ? "airpay_shopee" : "gopay" };
+      expectedPaymentType = "qris";
+    } else if (cleanPaymentMethod === "gopay") {
+      chargeBody.payment_type = "gopay";
+      chargeBody.gopay = {};
+    } else if (cleanPaymentMethod === "shopeepay") {
+      chargeBody.payment_type = "shopeepay";
+      chargeBody.shopeepay = { callback_url: `${process.env.APP_URL || "https://toko-cv2.vercel.app"}/?payment_return=1&order_id=${encodeURIComponent(cleanOrderId)}` };
+    } else if (["bca_va","bni_va","bri_va","permata_va","cimb_va","danamon_va","bsi_va"].includes(cleanPaymentMethod)) {
+      const bank = cleanPaymentMethod.replace("_va", "");
+      chargeBody.payment_type = "bank_transfer";
+      chargeBody.bank_transfer = { bank };
+      expectedPaymentType = "bank_transfer";
+    } else if (cleanPaymentMethod === "echannel") {
+      chargeBody.payment_type = "echannel";
+      chargeBody.echannel = { bill_info1: "TOKOCV2", bill_info2: cleanOrderId.slice(0, 20) };
+    } else if (cleanPaymentMethod === "indomaret" || cleanPaymentMethod === "alfamart") {
+      chargeBody.payment_type = "cstore";
+      chargeBody.cstore = { store: cleanPaymentMethod, message: "TOKOCV2" };
+      expectedPaymentType = "cstore";
+    } else {
+      await releaseLock();
+      return res.status(400).json({success:false,message:"Metode pembayaran belum didukung oleh integrasi Core API TOKOCV2."});
+    }
 
     midtransRequestStarted = true;
-
-    const snapResponse = await fetch(snapUrl, {
+    const chargeResponse = await fetch(`${apiBase}/v2/charge`, {
       method: "POST",
-      headers: {
-        Authorization: `Basic ${auth}`,
-        "Content-Type": "application/json",
-        Accept: "application/json",
-        "Idempotency-Key": idempotencyKey
-      },
-      body: JSON.stringify({
-        transaction_details: {
-          order_id: order.order_id,
-          gross_amount: amount
-        },
-        item_details: [
-          {
-            id: cleanSku,
-            price: amount,
-            quantity: 1,
-            name: String(order.product_name || cleanSku).slice(0, 50)
-          }
-        ],
-        credit_card: {
-          secure: true
-        }
-      }),
+      headers: { Authorization: `Basic ${auth}`, "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(chargeBody),
       signal: controller.signal
     });
-
-    const payment = await readJsonLimited(
-      snapResponse,
-      "Respons Snap Midtrans"
-    );
-
-    // PENOLAKAN MIDTRANS
-    if (!snapResponse.ok) {
-      console.error("MIDTRANS_SNAP_ERROR:", {
-        httpStatus: snapResponse.status,
-        response: payment
-      });
-
-      if (snapResponse.status >= 500) {
-        // Jangan lepaskan lock: Midtrans mungkin sudah memproses request.
-        return res.status(502).json({
-          success: false,
-          uncertain: true,
-          message:
-            "Midtrans mengalami gangguan. Jangan membuat tagihan baru sebelum status diperiksa.",
-          order_id: cleanOrderId
-        });
+    const charge = await readJsonLimited(chargeResponse, "Respons Core API Midtrans");
+    if (!chargeResponse.ok || String(charge?.status_code || "") !== "201" || charge?.order_id !== cleanOrderId || !charge?.transaction_id) {
+      console.error("MIDTRANS_CORE_CHARGE_ERROR:", {httpStatus:chargeResponse.status,response:charge});
+      if (chargeResponse.status >= 500 || chargeResponse.status === 408) {
+        return res.status(502).json({success:false,uncertain:true,message:"Midtrans belum memberikan kepastian hasil pembuatan pembayaran. Jangan membuat tagihan baru; hubungi admin untuk rekonsiliasi.",order_id:cleanOrderId});
       }
-
       await releaseLock();
-
-      return res.status(400).json({
-        success: false,
-        message:
-          payment?.error_messages?.join(", ") ||
-          payment?.status_message ||
-          "Midtrans menolak pembuatan pembayaran"
-      });
+      return res.status(400).json({success:false,message:charge?.status_message || charge?.message || "Midtrans menolak metode pembayaran. Pastikan metode tersebut aktif pada akun Core API."});
     }
 
-    // VALIDASI TOKEN DAN URL CHECKOUT
-    const redirectUrl = validateSnapRedirectUrl(
-      payment?.redirect_url,
-      mode
-    );
-
-    if (
-      snapResponse.status !== 201 ||
-      typeof payment?.token !== "string" ||
-      !payment.token.trim() ||
-      !redirectUrl
-    ) {
-      let urlInfo = null;
-
-      try {
-        const parsed = new URL(payment?.redirect_url);
-
-        urlInfo = {
-          protocol: parsed.protocol,
-          hostname: parsed.hostname,
-          pathname: parsed.pathname
-        };
-      } catch {
-        urlInfo = "URL tidak valid";
-      }
-
-      console.error("MIDTRANS_SNAP_INVALID_RESPONSE:", {
-        orderId: cleanOrderId,
-        httpStatus: snapResponse.status,
-        tokenType: typeof payment?.token,
-        tokenLength: payment?.token?.length || 0,
-        redirectUrl: urlInfo,
-        redirectAccepted: Boolean(redirectUrl)
-      });
-
-      return res.status(502).json({
-        success: false,
-        uncertain: true,
-        message:
-          "Respons pembayaran Midtrans belum lengkap. Jangan membuat tagihan baru sebelum diperiksa.",
-        order_id: cleanOrderId
-      });
-    }
-
-    // SIMPAN URL CHECKOUT DAN VERIFIKASI HASILNYA
-    const checkoutSaved = await saveCheckoutUrl(redirectUrl, payment.token);
-
+    const actions = Array.isArray(charge.actions) ? charge.actions : [];
+    const actionUrl = (name) => actions.find(a => a?.name === name && typeof a.url === "string")?.url || "";
+    const payment = {
+      core_api: true, transaction_id: charge.transaction_id, order_id: cleanOrderId,
+      payment_type: charge.payment_type || expectedPaymentType,
+      transaction_status: charge.transaction_status || "pending",
+      gross_amount: charge.gross_amount || String(amount),
+      expiry_time: charge.expiry_time || null,
+      qr_url: actionUrl("generate-qr-code-v2") || actionUrl("generate-qr-code") || "",
+      deeplink_url: actionUrl("deeplink-redirect") || actionUrl("mobile_web_checkout_url") || "",
+      redirect_url: actionUrl("deeplink-redirect") || actionUrl("mobile_web_checkout_url") || "",
+      va_numbers: Array.isArray(charge.va_numbers) ? charge.va_numbers : [],
+      permata_va_number: charge.permata_va_number || "",
+      bill_key: charge.bill_key || "", biller_code: charge.biller_code || "",
+      payment_code: charge.payment_code || "", store: charge.store || "",
+      payment_method: cleanPaymentMethod, status_message: charge.status_message || "Menunggu pembayaran"
+    };
+    const serialized = JSON.stringify(payment);
+    const checkoutSaved = await saveCheckoutUrl(payment);
     if (!checkoutSaved) {
-      console.error("PAYMENT_STATUS_SAVE_UNVERIFIED:", cleanOrderId);
-
-      // Midtrans mungkin sudah membuat invoice. Pertahankan lock dan jangan
-      // mengembalikan sukses sebelum status Supabase terkonfirmasi.
-      return res.status(502).json({
-        success: false,
-        uncertain: true,
-        message:
-          "Tagihan mungkin sudah dibuat Midtrans, tetapi penyimpanan checkout belum terkonfirmasi. Jangan mencoba membuat tagihan baru.",
-        order_id: cleanOrderId
-      });
+      console.error("CORE_PAYMENT_SAVE_UNVERIFIED:", cleanOrderId);
+      return res.status(502).json({success:false,uncertain:true,message:"Transaksi mungkin sudah dibuat Midtrans, tetapi instruksi pembayaran belum tersimpan. Jangan membuat tagihan baru; hubungi admin.",order_id:cleanOrderId});
     }
-
     lockClaimed = false;
+    return res.status(200).json({success:true,mode,message:"Instruksi pembayaran Core API berhasil dibuat",order_id:cleanOrderId,payment});
 
-    return res.status(200).json({
-      success: true,
-      mode,
-      message: "Checkout Midtrans berhasil dibuat",
-      order_id: cleanOrderId,
-      payment: {
-        token: payment.token,
-        client_key: clientKey,
-        redirect_url: redirectUrl,
-        payment_url: redirectUrl
-      }
-    });
   } catch (error) {
     console.error("CREATE_PAYMENT_ERROR:", error.message);
 
