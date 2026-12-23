@@ -3295,6 +3295,18 @@ html body .panel .product-card.active {
 #tokocv2ContinuePayment .tokocv2-pay-spinner{width:17px;height:17px;border:2px solid rgba(255,255,255,.45);border-top-color:#fff;border-radius:50%;animation:tokocv2PaySpin .7s linear infinite}
 @keyframes tokocv2PaySpin{to{transform:rotate(360deg)}}
 </style>
+
+<style id="tokocv2-midtrans-floating-modal-style">
+#tokocv2MidtransModal[hidden]{display:none!important}
+#tokocv2MidtransModal{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(12,7,20,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+#tokocv2MidtransModal .tokocv2-midtrans-dialog{position:relative;width:min(100%,560px);max-height:min(88dvh,820px);overflow:auto;background:#fff;border:1px solid #e7e0ed;border-radius:18px;box-shadow:0 22px 70px rgba(0,0,0,.34);padding:16px;color:#241b30}
+#tokocv2MidtransModal .tokocv2-midtrans-dialog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;font-size:18px;font-weight:850}
+#tokocv2MidtransModal .tokocv2-midtrans-close{width:38px;height:38px;flex:0 0 38px;border:0;border-radius:50%;background:#f1edf5;color:#241b30;font-size:25px;line-height:1;cursor:pointer}
+#tokocv2MidtransModal .tokocv2-midtrans-dialog-subtitle{margin:0 0 12px;color:#716879;font-size:12px;line-height:1.5}
+#tokocv2MidtransModal #tokocv2MidtransEmbed{display:block;width:100%;min-height:500px;background:#fff;border-radius:12px;overflow:auto}
+#tokocv2MidtransModal #tokocv2MidtransEmbed iframe{width:100%!important;min-height:500px!important;border:0!important}
+@media(max-width:480px){#tokocv2MidtransModal{padding:8px}#tokocv2MidtransModal .tokocv2-midtrans-dialog{width:100%;max-height:90dvh;padding:12px;border-radius:16px}#tokocv2MidtransModal #tokocv2MidtransEmbed{min-height:470px}}
+</style>
 </head>
 <body>
 <div aria-label="Memuat TOKOCV2" id="tokocv2Loader" role="status">
@@ -5716,49 +5728,29 @@ async function showTokocv2Payment(result) {
   const payment = result?.payment || result?.data?.payment || result?.data || result || {};
   const token = payment.token || payment.snap_token || result?.snap_token || result?.token || '';
   const clientKey = payment.client_key || payment.clientKey || result?.client_key || result?.clientKey || '';
-  // TOKOCV2 dikunci ke Midtrans Production; Sandbox tidak boleh dipakai.
   const mode = 'production';
-  const section = document.getElementById('paymentSection');
+  const modal = document.getElementById('tokocv2MidtransModal');
   const mount = document.getElementById('tokocv2MidtransEmbed');
   const status = document.getElementById('tokocv2MidtransStatus');
+  const section = document.getElementById('paymentSection');
 
-  if (!section || !mount) {
-    console.error('TOKOCV2: elemen pembayaran tidak ditemukan.');
+  if (!modal || !mount) {
+    console.error('TOKOCV2: wadah popup Midtrans tidak ditemukan.');
     return false;
   }
-
-  // Tampilkan Snap hanya setelah token dan Client Key valid diterima.
-  section.hidden = false;
-  mount.hidden = false;
-  const methodsPreview = document.getElementById('tokocv2PaymentMethodsPreview');
-  if (methodsPreview) methodsPreview.hidden = true;
-  mount.innerHTML = '';
-  if (status) status.hidden = true;
-  const introNotice = document.getElementById('tokocv2PaymentIntro');
-  if (introNotice) introNotice.hidden = true;
-  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
-
   if (!token || !clientKey) {
-    const message = 'Token Snap atau Client Key Production tidak diterima dari /api/create-payment. Pastikan API menggunakan Server Key dan Client Key Production.';
-    console.error('TOKOCV2 Snap response tidak lengkap:', {
-      hasToken: !!token, hasClientKey: !!clientKey, mode,
-      responseKeys: Object.keys(result || {}),
-      paymentKeys: Object.keys(payment || {})
-    });
-    mount.innerHTML = '<div class="tokocv2-midtrans-fallback"><strong>Metode pembayaran Midtrans belum dapat dimuat.</strong><span>' + message + '</span></div>';
-    if (status) { status.hidden = false; status.textContent = message; }
+    const message = 'Token Snap atau Client Key Production tidak diterima dari /api/create-payment.';
+    console.error('TOKOCV2 Snap response tidak lengkap:', {hasToken:!!token,hasClientKey:!!clientKey,mode,responseKeys:Object.keys(result||{}),paymentKeys:Object.keys(payment||{})});
+    alert(message + ' Periksa konfigurasi API Midtrans.');
     return false;
   }
 
   const scriptUrl = 'https://app.midtrans.com/snap/snap.js';
-
   try {
-    // Muat SDK dengan Client Key yang dikembalikan server.
-    if (!window.snap || window.snap.__tokocv2ClientKey !== clientKey) {
+    if (!window.snap || window.snap.__tokocv2ClientKey !== clientKey || typeof window.snap.embed !== 'function') {
       const previous = document.getElementById('tokocv2-snap-script');
       if (previous) previous.remove();
       try { delete window.snap; } catch (_) { window.snap = undefined; }
-
       await new Promise((resolve, reject) => {
         const script = document.createElement('script');
         script.id = 'tokocv2-snap-script';
@@ -5769,56 +5761,45 @@ async function showTokocv2Payment(result) {
         script.onerror = () => reject(new Error('Snap.js Midtrans Production gagal dimuat. Periksa koneksi dan Client Key Production.'));
         document.head.appendChild(script);
       });
-      if (!window.snap || typeof window.snap.pay !== 'function') {
-        throw new Error('SDK Midtrans termuat, tetapi fungsi Snap Popup tidak tersedia.');
-      }
-      window.snap.__tokocv2ClientKey = clientKey;
     }
-
-    if (typeof window.snap.pay !== 'function') {
-      throw new Error('Fungsi Snap Popup tidak tersedia pada SDK Midtrans.');
+    if (!window.snap || typeof window.snap.embed !== 'function') {
+      throw new Error('SDK Midtrans termuat, tetapi fungsi Snap Embed tidak tersedia.');
     }
+    window.snap.__tokocv2ClientKey = clientKey;
 
-    // Tampilkan tombol pembuka setelah token tersedia. Klik pengguna berikutnya
-    // membuka Snap Popup dalam user gesture sehingga tidak diblokir browser.
-    // Snap Popup juga menghindari konflik PopupInView pada Snap Embed saat
-    // pelanggan berganti-ganti metode bank/VA.
-    mount.innerHTML = '<div class="tokocv2-midtrans-loading"><strong>Pembayaran Midtrans siap</strong><span>Kamu bisa membuka pilihan pembayaran, menutupnya, lalu membukanya lagi untuk mengganti metode.</span><button type="button" id="tokocv2OpenMidtrans" class="tokocv2-midtrans-open-button">Buka Pembayaran Midtrans</button></div>';
-    const openButton = document.getElementById('tokocv2OpenMidtrans');
-    if (!openButton) throw new Error('Tombol pembuka pembayaran tidak dapat dibuat.');
-    openButton.addEventListener('click', function () {
-      if (typeof window.snap?.pay !== 'function') {
-        if (status) { status.hidden = false; status.textContent = 'SDK Midtrans belum siap. Muat ulang halaman lalu coba lagi.'; }
-        return;
+    // Tampilkan modal mengambang di atas halaman transaksi; checkout tetap UI resmi Snap.
+    if (section) section.hidden = false;
+    const preview = document.getElementById('tokocv2PaymentMethodsPreview');
+    if (preview) preview.hidden = true;
+    const intro = document.getElementById('tokocv2PaymentIntro');
+    if (intro) intro.hidden = true;
+    if (status) status.hidden = true;
+    mount.innerHTML = '<div class="tokocv2-midtrans-loading"><span class="tokocv2-midtrans-spinner"></span><strong>Memuat pembayaran Midtrans…</strong></div>';
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+
+    window.snap.embed(token, {
+      embedId: 'tokocv2MidtransEmbed',
+      onSuccess: function () {
+        if (status) { status.hidden = false; status.textContent = 'Pembayaran berhasil terkonfirmasi. Pesanan sedang diproses.'; }
+        if (window.__tokocv2CloseMidtransModal) window.__tokocv2CloseMidtransModal();
+      },
+      onPending: function () {
+        if (status) { status.hidden = false; status.textContent = 'Menunggu pembayaran. Selesaikan instruksi pembayaran dari Midtrans.'; }
+      },
+      onError: function () {
+        if (status) { status.hidden = false; status.textContent = 'Pembayaran belum berhasil. Silakan periksa kembali atau hubungi admin.'; }
+      },
+      onClose: function () {
+        if (status) { status.hidden = false; status.textContent = 'Checkout Midtrans ditutup. Kamu bisa melanjutkan kembali dari halaman transaksi.'; }
+        if (window.__tokocv2CloseMidtransModal) window.__tokocv2CloseMidtransModal();
       }
-      openButton.disabled = true;
-      window.snap.pay(token, {
-        onSuccess: function () {
-          if (status) { status.hidden = false; status.textContent = 'Pembayaran berhasil terkonfirmasi. Pesanan sedang diproses.'; }
-          openButton.textContent = 'Pembayaran Berhasil';
-        },
-        onPending: function () {
-          if (status) { status.hidden = false; status.textContent = 'Menunggu pembayaran. Selesaikan instruksi pembayaran dari Midtrans.'; }
-          openButton.disabled = false;
-          openButton.textContent = 'Buka Instruksi Pembayaran';
-        },
-        onError: function () {
-          if (status) { status.hidden = false; status.textContent = 'Pembayaran belum berhasil. Kamu dapat mencoba kembali atau memilih metode lain.'; }
-          openButton.disabled = false;
-          openButton.textContent = 'Coba Pembayaran Lagi';
-        },
-        onClose: function () {
-          if (status) { status.hidden = false; status.textContent = 'Jendela Midtrans ditutup. Buka kembali untuk memilih metode pembayaran lain.'; }
-          openButton.disabled = false;
-          openButton.textContent = 'Ganti / Pilih Metode Pembayaran';
-        }
-      });
     });
     return true;
   } catch (error) {
     console.error('TOKOCV2 Snap Embed error:', error);
-    mount.innerHTML = '<div class="tokocv2-midtrans-fallback"><strong>Pilihan pembayaran Midtrans gagal dimuat.</strong><span>' + (error?.message || 'Periksa konfigurasi Midtrans dan koneksi internet.') + '</span></div>';
-    if (status) { status.hidden = false; status.textContent = error?.message || 'Pembayaran gagal dimuat.'; }
+    if (window.__tokocv2CloseMidtransModal) window.__tokocv2CloseMidtransModal();
+    alert(error?.message || 'Checkout Midtrans gagal dimuat.');
     return false;
   }
 }
@@ -13041,6 +13022,25 @@ html body .category-products .product-visual .tokocv2-valorant-points-product-im
 })();
 </script>
 
+
+<div id="tokocv2MidtransModal" hidden role="dialog" aria-modal="true" aria-labelledby="tokocv2MidtransModalTitle">
+  <div class="tokocv2-midtrans-dialog">
+    <div class="tokocv2-midtrans-dialog-head"><span id="tokocv2MidtransModalTitle">Pembayaran Midtrans</span><button type="button" class="tokocv2-midtrans-close" id="tokocv2MidtransModalClose" aria-label="Tutup pembayaran">×</button></div>
+    <p class="tokocv2-midtrans-dialog-subtitle">Pilih metode pembayaran dan selesaikan pembayaran di jendela resmi Midtrans.</p>
+    <div id="tokocv2MidtransEmbed"></div>
+  </div>
+</div>
+<script id="tokocv2-midtrans-modal-controls">
+(function(){
+  const modal=document.getElementById('tokocv2MidtransModal');
+  const close=document.getElementById('tokocv2MidtransModalClose');
+  function closeMidtransModal(){if(!modal)return;modal.hidden=true;document.body.style.overflow='';}
+  if(close) close.addEventListener('click',closeMidtransModal);
+  if(modal) modal.addEventListener('click',function(e){if(e.target===modal)closeMidtransModal();});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modal&&!modal.hidden)closeMidtransModal();});
+  window.__tokocv2CloseMidtransModal=closeMidtransModal;
+})();
+</script>
 </body>
 </html>
 <style id="tokocv2-banner-only-clean-final-20261204">
