@@ -4248,7 +4248,8 @@ function choose(game) {
   document.querySelector('.account-section').hidden = false;
   document.querySelector('.discount-section').hidden = false;
   document.getElementById('paymentSection').hidden = false;
-  document.querySelector('.contact-section').hidden = false;
+  const contactSection = document.querySelector('.contact-section');
+  if (contactSection) contactSection.hidden = false;
   document.querySelector('.topup-back').textContent = '← Kembali ke Pilihan Game';
   document.querySelector('.topup-section.package-section .section-number').textContent = '02';
   document.querySelector('.topup-section.package-section h2').textContent = '𝙋𝙞𝙡𝙞𝙝 𝙋𝙖𝙠𝙚𝙩';
