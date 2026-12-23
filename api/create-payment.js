@@ -258,8 +258,52 @@ export default async function handler(req, res) {
   const serverKey = String(MIDTRANS_SERVER_KEY || "").trim();
   const clientKey = String(MIDTRANS_CLIENT_KEY || "").trim();
 
+  // GET hanya membaca status kanal pembayaran dari Merchant Preferences.
+  // Tidak membuat order, tidak memanggil Digiflazz, dan tidak mengubah alur POST.
+  if (req.method === "GET") {
+    res.setHeader("Cache-Control", "no-store");
+    if (!["sandbox", "production"].includes(mode)) {
+      return res.status(500).json({ success: false, message: "MIDTRANS_MODE tidak valid" });
+    }
+    const preferenceKeyValid = mode === "sandbox"
+      ? serverKey.startsWith("SB-Mid-server-")
+      : serverKey.startsWith("Mid-server-");
+    if (!serverKey || !preferenceKeyValid) {
+      return res.status(500).json({ success: false, message: "Konfigurasi Server Key Midtrans tidak valid" });
+    }
+    try {
+      const preferenceUrl = mode === "production"
+        ? "https://app.midtrans.com/snap/v3/merchant-preferences"
+        : "https://app.sandbox.midtrans.com/snap/v3/merchant-preferences";
+      const preferenceResponse = await fetch(preferenceUrl, {
+        method: "GET",
+        headers: {
+          Authorization: "Basic " + Buffer.from(serverKey + ":").toString("base64"),
+          Accept: "application/json"
+        },
+        signal: AbortSignal.timeout(10000)
+      });
+      if (!preferenceResponse.ok) {
+        return res.status(502).json({ success: false, message: "Status metode pembayaran Midtrans tidak dapat dibaca" });
+      }
+      const preferenceData = await preferenceResponse.json();
+      const channels = Array.isArray(preferenceData?.payment_channels)
+        ? preferenceData.payment_channels
+        : [];
+      return res.status(200).json({
+        success: true,
+        payment_channels: channels
+          .filter(channel => channel && typeof channel.name === "string")
+          .map(channel => ({ name: channel.name, enabled: channel.enabled === true }))
+      });
+    } catch (error) {
+      console.error("MIDTRANS_PREFERENCES_READ_ERROR:", error?.message || error);
+      return res.status(502).json({ success: false, message: "Gagal mengambil status metode pembayaran Midtrans" });
+    }
+  }
+
   if (req.method !== "POST") {
-    res.setHeader("Allow", "POST");
+    res.setHeader("Allow", "GET, POST");
     return res.status(405).json({
       success: false,
       message: "Method not allowed"
