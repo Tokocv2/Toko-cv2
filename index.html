@@ -5847,6 +5847,9 @@ nav a.active,nav a:hover{background:#eaf7ef!important;color:#159b60!important}
   document.addEventListener('click', function(event){
     const button = event.target.closest('#gameGrid .game[data-name]');
     if (!button || button.disabled || button.dataset.comingSoon === 'true') return;
+    // Kartu yang sudah memiliki onclick bawaan harus memakai handler itu saja.
+    // Delegasi hanya menangani kartu yang belum memiliki onclick.
+    if (button.hasAttribute('onclick')) return;
     event.preventDefault();
     const gameName = button.dataset.name;
     if (typeof window.choose === 'function') window.choose(gameName);
@@ -12263,6 +12266,8 @@ html body #beranda .voucher-carousel-dots {
     var card=event.target.closest('.game-popular-card');
     if(!card)return;
     if(card.dataset.popularSteam==='true')return; // Steam keeps its original openDigitalCategory action.
+    // Jangan panggil choose dua kali jika kartu sudah punya onclick bawaan.
+    if(card.hasAttribute('onclick'))return;
     var game=card.dataset.popularGame;
     if(game&&typeof window.choose==='function')window.choose(game);
   });
