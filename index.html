@@ -3637,11 +3637,11 @@ html body .panel .product-card.active {
 <div class="payment-notice" id="tokocv2PaymentIntro">Pilih metode pembayaran. Metode yang belum aktif tetap ditampilkan tetapi tidak dapat dipilih.</div>
 <div id="tokocv2PaymentMethodsPreview" class="tokocv2-payment-methods-grid" aria-live="polite"></div>
 <div class="tokocv2-selected-payment-note" id="tokocv2SelectedPaymentNote">Pilih kotak yang aktif. Kotak redup belum tersedia.</div>
+<div id="tokocv2MidtransEmbed" class="tokocv2-midtrans-embed" hidden></div>
+<div id="tokocv2MidtransStatus" class="payment-notice" hidden></div>
 <button type="button" id="tokocv2ContinuePayment" class="tokocv2-continue-payment">
   <span class="tokocv2-pay-button-label">Lanjutkan ke Pembayaran</span>
 </button>
-<div id="tokocv2MidtransEmbed" class="tokocv2-midtrans-embed" hidden></div>
-<div id="tokocv2MidtransStatus" class="payment-notice" hidden></div>
 </section></form>
 </div>
 <section aria-label="Informasi dan bantuan TOKOCV2 pada halaman transaksi" class="tokocv2-reference-footer">
@@ -5777,9 +5777,11 @@ async function showTokocv2Payment(result) {
     }
 
     mount.innerHTML = '';
+    // Jangan paksa Snap langsung membuka jenis pembayaran tertentu.
+    // Snap Embed perlu menampilkan alur pemilihan resminya sendiri; memaksa
+    // selectedPaymentType dapat memicu state PopupInView berulang pada VA/bank.
     window.snap.embed(token, {
       embedId: 'tokocv2MidtransEmbed',
-      selectedPaymentType: tokocv2SelectedPaymentMethod,
       onSuccess: function () {
         if (status) { status.hidden = false; status.textContent = 'Pembayaran berhasil terkonfirmasi. Pesanan sedang diproses.'; }
       },
