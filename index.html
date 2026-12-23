@@ -3266,12 +3266,13 @@ html body .panel .product-card.active {
 #topupPage .tokocv2-payment-category-chevron{font-size:22px;line-height:1;color:#263238;transition:transform .18s}
 #topupPage .tokocv2-payment-category[open] .tokocv2-payment-category-chevron{transform:rotate(180deg)}
 #topupPage .tokocv2-payment-category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0 12px 13px}
-#topupPage .tokocv2-method-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;align-items:center;column-gap:8px;min-width:0;min-height:70px;padding:9px 10px;border:1px solid #cfcfcf;border-radius:0;background:#fff;color:#252525;cursor:pointer;text-align:left}
-#topupPage .tokocv2-method-card[aria-pressed="true"]{border:2px solid #16b978;background:#f7fff9}
-#topupPage .tokocv2-method-logo{grid-column:1;grid-row:1 / span 2;display:flex;align-items:center;justify-content:flex-start;min-width:0;font-size:clamp(11px,3.2vw,19px);font-weight:900;letter-spacing:-.5px;overflow-wrap:anywhere}
-#topupPage .tokocv2-method-name{grid-column:1;grid-row:2;font-size:9px;font-weight:700;line-height:1.15;color:#626262}
-#topupPage .tokocv2-method-fee{grid-column:2;grid-row:1 / span 2;max-width:90px;font-size:12px;font-weight:800;line-height:1.15;text-align:right;color:#222}
-#topupPage .tokocv2-method-card.is-unavailable,#topupPage .tokocv2-method-card:disabled{opacity:.38;filter:grayscale(1);cursor:not-allowed;background:#f7f7f7}
+#topupPage .tokocv2-method-card{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:1fr;align-items:center;column-gap:8px;min-width:0;min-height:70px;padding:9px 10px;border:1px solid #cfcfcf;border-radius:7px;background:#fff;color:#252525;cursor:pointer;text-align:left}
+#topupPage .tokocv2-method-card[aria-pressed="true"]{border:2px solid #16b978;background:#f7fff9;box-shadow:0 0 0 1px rgba(22,185,120,.08)}
+#topupPage .tokocv2-method-logo{grid-column:1;grid-row:1;display:flex;align-items:center;justify-content:flex-start;min-width:0;min-height:36px;max-width:100%;overflow:hidden}
+#topupPage .tokocv2-method-logo img{display:block;width:auto;height:auto;max-width:100%;max-height:38px;object-fit:contain;object-position:left center}
+#topupPage .tokocv2-method-logo.is-text-fallback{font-size:clamp(11px,3vw,16px);font-weight:850;letter-spacing:-.3px;overflow-wrap:anywhere}
+#topupPage .tokocv2-method-fee{grid-column:2;grid-row:1;max-width:96px;font-size:clamp(10px,2.8vw,12px);font-weight:800;line-height:1.15;text-align:right;color:#222}
+#topupPage .tokocv2-method-card.is-unavailable,#topupPage .tokocv2-method-card:disabled{opacity:.42;filter:grayscale(1);cursor:not-allowed;background:#f7f7f7}
 #topupPage .tokocv2-selected-payment-note{font-size:11px;color:#555;margin:5px 0 10px}
 #topupPage .tokocv2-payment-methods-grid .tokocv2-method-error{font-size:11px;color:#9a3412}
 @media(max-width:360px){#topupPage .tokocv2-payment-category-grid{gap:6px;padding-left:8px;padding-right:8px}#topupPage .tokocv2-method-card{min-height:64px;padding:7px}}
@@ -4338,31 +4339,31 @@ function tokocv2WarmupMidtrans() {
 
 const TOKOCV2_PAYMENT_CHANNEL_CATALOG = [
   {group:'E-Wallet',items:[
-    ['other_qris','QRIS','QRIS',['other_qris','qris']],
-    ['shopeepay','ShopeePay','ShopeePay',['shopeepay']],
-    ['dana','DANA','DANA',['dana']],
-    ['linkaja','LinkAja','LinkAja',['linkaja']],
-    ['gopay','GoPay','GoPay',['gopay']],
-    ['ovo','OVO','OVO',['ovo']]
+    ['other_qris','QRIS','qris',['other_qris','qris']],
+    ['shopeepay','ShopeePay','shopeepay',['shopeepay']],
+    ['dana','DANA','dana',['dana']],
+    ['linkaja','LinkAja','linkaja',['linkaja']],
+    ['gopay','GoPay','gopay',['gopay']],
+    ['ovo','OVO','ovo',['ovo']]
   ]},
   {group:'Virtual Account',items:[
-    ['bca_va','BCA Virtual Account','BCA',['bca_va']],
-    ['bni_va','BNI Virtual Account','BNI',['bni_va']],
-    ['bri_va','BRI Virtual Account','BRI',['bri_va']],
-    ['permata_va','Permata Virtual Account','Permata',['permata_va']],
-    ['cimb_va','CIMB Niaga Virtual Account','CIMB',['cimb_va']],
-    ['danamon_va','Danamon Virtual Account','Danamon',['danamon_va']],
-    ['bsi_va','BSI Virtual Account','BSI',['bsi_va']],
-    ['echannel','Mandiri Bill Payment','Mandiri',['echannel']]
+    ['bca_va','BCA Virtual Account','bca_va',['bca_va']],
+    ['bni_va','BNI Virtual Account','bni_va',['bni_va']],
+    ['bri_va','BRI Virtual Account','bri_va',['bri_va']],
+    ['permata_va','Permata Virtual Account','permata_va',['permata_va']],
+    ['cimb_va','CIMB Niaga Virtual Account','cimb_va',['cimb_va']],
+    ['danamon_va','Danamon Virtual Account','danamon_va',['danamon_va']],
+    ['bsi_va','BSI Virtual Account','bsi_va',['bsi_va']],
+    ['echannel','Mandiri Bill Payment','mandiri',['echannel']]
   ]},
   {group:'Retail',items:[
-    ['indomaret','Indomaret','Indomaret',['indomaret']],
-    ['alfamart','Alfamart','Alfamart',['alfamart']]
+    ['indomaret','Indomaret','indomaret',['indomaret']],
+    ['alfamart','Alfamart','alfamart',['alfamart']]
   ]},
   {group:'Kartu & Cicilan',items:[
-    ['credit_card','Kartu Kredit','VISA · Mastercard',['credit_card']],
-    ['akulaku','Akulaku','Akulaku',['akulaku']],
-    ['kredivo','Kredivo','Kredivo',['kredivo']]
+    ['credit_card','Kartu Kredit','visa',['credit_card']],
+    ['akulaku','Akulaku','akulaku',['akulaku']],
+    ['kredivo','Kredivo','kredivo',['kredivo']]
   ]}
 ];
 let tokocv2PaymentMethodsLoaded = false;
@@ -4414,14 +4415,21 @@ async function loadTokocv2PaymentMethods(){
         button.setAttribute('aria-pressed','false');
         const mark=document.createElement('span');
         mark.className='tokocv2-method-logo';
-        mark.textContent=logo;
-        const name=document.createElement('span');
-        name.className='tokocv2-method-name';
-        name.textContent=label;
+        const logoImage=document.createElement('img');
+        logoImage.alt=label;
+        logoImage.loading='lazy';
+        logoImage.decoding='async';
+        logoImage.src='/assets/tokocv2-payment/'+logo+'.webp';
+        logoImage.onerror=()=>{
+          logoImage.remove();
+          mark.textContent=label;
+          mark.classList.add('is-text-fallback');
+        };
+        mark.appendChild(logoImage);
         const price=document.createElement('span');
         price.className='tokocv2-method-fee';
         price.textContent='Admin otomatis';
-        button.append(mark,name,price);
+        button.append(mark,price);
         if(enabled) button.addEventListener('click',()=>selectTokocv2PaymentMethod(key,button));
         grid.appendChild(button);
       });
