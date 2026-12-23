@@ -5383,18 +5383,8 @@ async function submitOrder(event) {
     button.textContent = 'Membuat pesanan...';
   }
 
-  // Jangan tutup halaman transaksi dengan loader layar penuh.
-  // Tetap tampilkan halaman dan arahkan pelanggan ke area pembayaran.
-  const paymentSection = document.getElementById('paymentSection');
-  const paymentMount = document.getElementById('tokocv2MidtransEmbed');
-  if (paymentSection) {
-    paymentSection.hidden = false;
-    requestAnimationFrame(() => paymentSection.scrollIntoView({ behavior: 'smooth', block: 'start' }));
-  }
-  if (paymentMount) {
-    paymentMount.hidden = false;
-    paymentMount.innerHTML = '<div class="tokocv2-midtrans-loading"><strong>Menyiapkan pilihan pembayaran…</strong><span>Halaman tetap terbuka. Metode pembayaran Midtrans akan muncul sebentar lagi.</span></div>';
-  }
+  // Jangan tampilkan kotak loading pembayaran sebelum tagihan Snap benar-benar siap.
+  // Halaman transaksi tetap terbuka selama pesanan dan tagihan dibuat.
 
   try {
     // LOGIN OPSIONAL: akun login dan pelanggan tamu didukung.
@@ -5542,13 +5532,12 @@ async function showTokocv2Payment(result) {
     return false;
   }
 
-  // Tampilkan area embed dan status lebih awal agar pelanggan tidak melihat
-  // kotak informasi statis seolah-olah pembayaran sudah siap.
+  // Tampilkan Snap hanya setelah token dan Client Key valid diterima.
   section.hidden = false;
   mount.hidden = false;
-  mount.innerHTML = '<div class="tokocv2-midtrans-loading"><span class="tokocv2-midtrans-spinner" aria-hidden="true"></span><strong>Menghubungkan ke Midtrans…</strong><span>Memuat pilihan pembayaran resmi.</span></div>';
+  mount.innerHTML = '';
   if (status) status.hidden = true;
-  const introNotice = section.querySelector('.payment-notice');
+  const introNotice = document.getElementById('tokocv2PaymentIntro');
   if (introNotice) introNotice.hidden = true;
   section.scrollIntoView({ behavior: 'smooth', block: 'start' });
 
@@ -5594,7 +5583,6 @@ async function showTokocv2Payment(result) {
     }
 
     mount.innerHTML = '';
-    window.tokocv2HideLoader?.();
     window.snap.embed(token, {
       embedId: 'tokocv2MidtransEmbed',
       onSuccess: function () {
