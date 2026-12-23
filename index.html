@@ -3207,6 +3207,20 @@ html body .panel .product-card.active {
 </style>
 <style id="tokocv2-midtrans-embed-style">
 .tokocv2-midtrans-embed{width:100%;min-height:560px;margin-top:18px;background:#fff;border-radius:16px;overflow:hidden;color:#171717}.tokocv2-midtrans-embed iframe{width:100%!important;min-height:560px!important;border:0!important}.tokocv2-midtrans-embed-status{padding:14px;border-radius:12px;background:#f4f1ff;color:#242038;margin-top:12px}
+
+.tokocv2-midtrans-loading,.tokocv2-midtrans-fallback{
+  min-height:180px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  gap:10px;padding:24px;text-align:center;background:#fff;color:#211b2b;border-radius:14px;
+  font-family:Arial,Helvetica,sans-serif
+}
+.tokocv2-midtrans-loading span:last-child,.tokocv2-midtrans-fallback span{
+  max-width:440px;color:#686273;font-size:13px;line-height:1.5
+}
+.tokocv2-midtrans-spinner{
+  width:30px;height:30px;border:3px solid #e8e1f2;border-top-color:#7040a8;
+  border-radius:50%;animation:tokocv2midtransspin .8s linear infinite
+}
+@keyframes tokocv2midtransspin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -5205,6 +5219,8 @@ window.tokocv2HideLoader = function() {
 // VALIDASI PESANAN DEMO
 async function submitOrder(event) {
   event.preventDefault();
+  if (window.__tokocv2CheckoutBusy) return;
+  window.__tokocv2CheckoutBusy = true;
 
   const select = document.getElementById('productSelect');
   const index = Number(select.value);
@@ -5388,6 +5404,7 @@ async function submitOrder(event) {
     );
 
   } finally {
+    window.__tokocv2CheckoutBusy = false;
     if (!checkoutRedirectStarted) window.tokocv2HideLoader();
     if (button) {
       button.disabled = false;
@@ -5419,7 +5436,13 @@ async function showTokocv2Payment(result) {
       if(!window.snap) throw new Error('Snap.js Midtrans tidak tersedia.');
       window.snap.__tokocv2ClientKey=clientKey;
     }
-    mount.hidden=false; status.hidden=true; mount.innerHTML=''; section.scrollIntoView({behavior:'smooth',block:'start'});
+    section.hidden=false;
+    mount.hidden=false;
+    status.hidden=true;
+    mount.setAttribute('aria-live','polite');
+    mount.setAttribute('aria-label','Pilihan pembayaran Midtrans');
+    mount.innerHTML='<div class="tokocv2-midtrans-loading"><span class="tokocv2-midtrans-spinner" aria-hidden="true"></span><strong>Menghubungkan ke Midtrans…</strong><span>Menyiapkan semua metode pembayaran yang aktif pada akun TOKOCV2.</span></div>';
+    section.scrollIntoView({behavior:'smooth',block:'start'});
     window.tokocv2HideLoader();
     window.snap.embed(token,{
       embedId:'tokocv2MidtransEmbed',
@@ -5429,7 +5452,14 @@ async function showTokocv2Payment(result) {
       onClose:function(){if(status){status.hidden=false;status.textContent='Jendela pembayaran ditutup. Kamu dapat melanjutkan pembayaran dari halaman ini.';}}
     });
     return true;
-  } catch(error){console.error('TOKOCV2 Snap Embed error:',error);if(status){status.hidden=false;status.textContent=error.message||'Pembayaran gagal dimuat.';}alert(error.message||'Pembayaran Midtrans gagal dimuat.');return false;}
+  } catch(error){
+    console.error('TOKOCV2 Snap Embed error:',error);
+    mount.hidden=false;
+    mount.innerHTML='<div class="tokocv2-midtrans-fallback"><strong>Pembayaran Midtrans belum berhasil dimuat.</strong><span>Periksa koneksi internet lalu coba lagi. Jika masalah berlanjut, hubungi bantuan TOKOCV2.</span></div>';
+    if(status){status.hidden=false;status.textContent=error.message||'Pembayaran gagal dimuat.';}
+    alert(error.message||'Pembayaran Midtrans gagal dimuat.');
+    return false;
+  }
 }
 
 // Google OAuth TOKOCV2: tombol Masuk/Daftar langsung membuka pemilih akun Google.
@@ -5815,18 +5845,7 @@ nav a.active,nav a:hover{background:#eaf7ef!important;color:#159b60!important}
  .digital-art svg{width:45px;height:45px}
 }
 </style>
-<script id="tokocv2-game-click-navigation">
-(function(){
-  // Delegasi klik memastikan semua kartu game membuka halaman transaksi.
-  document.addEventListener('click', function(event){
-    const button = event.target.closest('#gameGrid .game[data-name]');
-    if (!button || button.disabled || button.dataset.comingSoon === 'true') return;
-    event.preventDefault();
-    const gameName = button.dataset.name;
-    if (typeof window.choose === 'function') window.choose(gameName);
-  }, true);
-})();
-</script>
+<script id="tokocv2-game-click-navigation"></script>
 <style id="tokocv2-product-grid-two-column-reference">
 /* Tampilan pilihan paket mengikuti contoh: dua kartu sejajar pada setiap baris. */
 #topupPage .category-products{background:#fff!important;padding:10px 12px 12px!important}
@@ -6183,7 +6202,7 @@ document.addEventListener("click",function(event){
 </style>
 <style id="tokocv2-floating-selected-product-style">
 #tokocv2FloatingProduct{position:fixed;left:50%;bottom:calc(14px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:99990;width:min(620px,calc(100% - 28px));display:none;align-items:center;gap:11px;padding:9px 12px;border-radius:13px;background:rgba(35,38,39,.94);color:#fff;box-shadow:0 8px 28px rgba(0,0,0,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);cursor:pointer;text-align:left;border:1px solid rgba(255,255,255,.12);font-family:inherit}
-#tokocv2FloatingProduct.is-visible{display:flex}
+#tokocv2FloatingProduct.is-visible{display:none}
 #tokocv2FloatingProduct img{width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:9px;background:#fff}
 #tokocv2FloatingProduct .tfp-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:3px}
 #tokocv2FloatingProduct .tfp-label{font-size:10px;line-height:1.1;color:#c7d2cc;letter-spacing:.3px}
@@ -6196,7 +6215,7 @@ document.addEventListener("click",function(event){
 <button aria-label="Produk dipilih, tekan untuk menuju metode pembayaran" id="tokocv2FloatingProduct" type="button">
 <img alt="" id="tokocv2FloatingProductImage"/>
 <span class="tfp-copy"><span class="tfp-label">PRODUK DIPILIH</span><span class="tfp-name" id="tokocv2FloatingProductName">Pilih produk</span></span>
-<span class="tfp-copy" style="flex:0 0 auto;align-items:flex-end"><span class="tfp-price" id="tokocv2FloatingProductPrice">Rp 0</span><span class="tfp-action">Lanjut bayar ›</span></span>
+<span class="tfp-copy" style="flex:0 0 auto;align-items:flex-end"><span class="tfp-price" id="tokocv2FloatingProductPrice">Rp 0</span><span class="tfp-action">Menyiapkan pembayaran…</span></span>
 </button>
 <script id="tokocv2-floating-selected-product-script">
 (function(){
@@ -6232,15 +6251,44 @@ document.addEventListener("click",function(event){
     window.setTimeout(function(){
       const page=document.getElementById('topupPage');
       const select=document.getElementById('productSelect');
-      if(page && !page.hidden && select && select.value!=='') showSelectedProduct(card);
-    },0);
+      if(!page || page.hidden || !select || select.value==='')return;
+      showSelectedProduct(card);
+
+      // Nominal dipilih = langsung buat pesanan dan muat Snap Embed Midtrans.
+      // Tidak ada tombol "Lanjut bayar" perantara.
+      if(window.__tokocv2CheckoutBusy)return;
+      const digitalMode=Boolean(window.isDigitalMode);
+      const target=(digitalMode
+        ? document.getElementById('digitalTarget')?.value
+        : document.getElementById('playerId')?.value)?.trim() || '';
+      const zoneRequired=digitalMode
+        ? Boolean(document.getElementById('digitalZone')?.required)
+        : false;
+      const zone=(digitalMode
+        ? document.getElementById('digitalZone')?.value
+        : document.getElementById('playerServer')?.value)?.trim() || '';
+
+      if(!target){
+        const targetInput=digitalMode?document.getElementById('digitalTarget'):document.getElementById('playerId');
+        alert(digitalMode?'Masukkan nomor atau tujuan produk terlebih dahulu.':'Masukkan ID pemain terlebih dahulu.');
+        targetInput?.focus();
+        return;
+      }
+      if(zoneRequired && !zone){
+        alert('Masukkan Zone ID Mobile Legends terlebih dahulu.');
+        document.getElementById('digitalZone')?.focus();
+        return;
+      }
+      const payment=document.getElementById('paymentSection');
+      if(payment)payment.hidden=false;
+      if(typeof window.submitOrder==='function'){
+        window.submitOrder({preventDefault:function(){}});
+      }
+    },80);
   });
 
-  bar.addEventListener('click',function(){
-    const payment=document.getElementById('paymentSection');
-    if(!payment)return;
-    payment.scrollIntoView({behavior:'smooth',block:'start'});
-  });
+  // Bar produk tidak lagi menjadi langkah checkout terpisah.
+  bar.addEventListener('click',function(event){event.preventDefault();});
 
   // Sembunyikan bar ketika pelanggan kembali atau berpindah game.
   const backButton=document.querySelector('#topupPage .topup-back');
@@ -12574,6 +12622,38 @@ html body .category-products .product-visual .tokocv2-valorant-points-product-im
   background:transparent!important;
 }
 </style>
+
+
+<script id="tokocv2-final-transaction-navigation-fix">
+(function(){
+  'use strict';
+  document.addEventListener('click', function(event){
+    var card = event.target && event.target.closest
+      ? event.target.closest('#gameGrid .game[data-name], #gamePopularGrid .game-popular-card[data-popular-game]')
+      : null;
+    if (!card || card.disabled || card.dataset.comingSoon === 'true') return;
+    if (card.dataset.popularSteam === 'true') return;
+    var gameName = card.dataset.name || card.dataset.popularGame;
+    if (!gameName || typeof window.choose !== 'function') return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    try {
+      window.choose(gameName);
+    } catch (error) {
+      console.error('TOKOCV2 gagal membuka halaman transaksi:', error);
+      var page = document.getElementById('topupPage');
+      if (page) page.hidden = true;
+      var header = document.querySelector('header');
+      var home = document.querySelector('main.wrap');
+      var footer = document.querySelector('.tokocv2-reference-footer');
+      if (header) header.style.display = '';
+      if (home) home.style.display = '';
+      if (footer) footer.style.display = '';
+      alert('Halaman transaksi belum dapat dibuka. Silakan muat ulang halaman dan coba lagi.');
+    }
+  }, true);
+})();
+</script>
 
 </body>
 </html>
