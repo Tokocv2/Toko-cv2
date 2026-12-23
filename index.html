@@ -3815,7 +3815,8 @@ function openDigitalCategory(category, brand = '') {
   document.querySelector('.account-section').hidden = true;
   document.querySelector('.discount-section').hidden = true;
   // Metode pembayaran tetap ditampilkan agar validasi pembayaran yang sama dengan game dapat digunakan.
-  document.getElementById('paymentSection').hidden = false;
+  const paymentSection = document.getElementById('paymentSection');
+  if (paymentSection) paymentSection.hidden = false;
   document.querySelector('.contact-section').hidden = true;
   document.querySelector('.topup-section.package-section .section-number').textContent = '02';
   document.querySelector('.topup-section.package-section h2').textContent = 'Pilih Nominal';
@@ -4234,7 +4235,8 @@ function choose(game) {
   document.getElementById('playerId').required = true;
   document.querySelector('.account-section').hidden = false;
   document.querySelector('.discount-section').hidden = false;
-  document.getElementById('paymentSection').hidden = false;
+  const paymentSection = document.getElementById('paymentSection');
+  if (paymentSection) paymentSection.hidden = false;
   document.querySelector('.contact-section').hidden = false;
   document.querySelector('.topup-back').textContent = '← Kembali ke Pilihan Game';
   document.querySelector('.topup-section.package-section .section-number').textContent = '02';
@@ -4312,7 +4314,8 @@ function __tokocv2BackToGamesCore() {
   document.getElementById('digitalTarget').required = false;
   document.querySelector('.account-section').hidden = false;
   document.querySelector('.discount-section').hidden = false;
-  document.getElementById('paymentSection').hidden = false;
+  const paymentSection = document.getElementById('paymentSection');
+  if (paymentSection) paymentSection.hidden = false;
   document.querySelector('.contact-section').hidden = false;
   document.getElementById('topupPage').hidden = true;
   document.querySelector('header').style.display = '';
