@@ -3222,6 +3222,17 @@ html body .panel .product-card.active {
 }
 @keyframes tokocv2midtransspin{to{transform:rotate(360deg)}}
 </style>
+<style id="tokocv2-inline-id-validation">
+#topupPage .tokocv2-field-error{margin:6px 0 0!important;color:#dc2626!important;font-size:12px!important;font-weight:700!important;line-height:1.4!important}
+#topupPage .field-box.has-error input{border-color:#dc2626!important;box-shadow:0 0 0 2px #dc262622!important}
+</style>
+<style id="tokocv2-midtrans-embed-reliability">
+#topupPage #tokocv2MidtransEmbed{display:block;width:100%;min-height:560px;background:#fff;border-radius:12px;overflow:hidden}
+#topupPage #tokocv2MidtransEmbed[hidden]{display:none!important}
+#topupPage .tokocv2-midtrans-loading,#topupPage .tokocv2-midtrans-fallback{display:flex;flex-direction:column;gap:10px;align-items:center;justify-content:center;min-height:220px;padding:22px;text-align:center;color:#342044;background:#fff;border:1px solid #e8e0ef;border-radius:12px}
+#topupPage .tokocv2-midtrans-fallback strong{font-weight:800}
+#topupPage .tokocv2-midtrans-fallback span{font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+</style>
 </head>
 <body>
 <div aria-label="Memuat TOKOCV2" id="tokocv2Loader" role="status">
@@ -3528,7 +3539,7 @@ html body .panel .product-card.active {
 <section class="topup-section digital-target-section" hidden="" id="digitalTargetSection">
 <div class="section-number">01</div><h2 id="digitalTargetHeading">Nomor Tujuan</h2>
 <p class="section-subtitle" id="digitalTargetHelp">Masukkan nomor tujuan dengan benar.</p>
-<div class="field-box"><label for="digitalTarget">Nomor tujuan</label><input id="digitalTarget" inputmode="numeric" placeholder="Masukkan nomor tujuan"/></div>
+<div class="field-box"><label for="digitalTarget">Nomor tujuan</label><input id="digitalTarget" inputmode="numeric" placeholder="Masukkan nomor tujuan"/><p class="tokocv2-field-error" id="digitalTargetError" hidden>Masukkan nomor tujuan terlebih dahulu.</p></div>
 <div class="field-box" hidden="" id="digitalZoneField"><label for="digitalZone">Zone ID</label><input autocomplete="off" id="digitalZone" inputmode="numeric" placeholder="Masukkan Zone ID"/></div>
 </section>
 <section class="topup-section account-section">
@@ -3536,7 +3547,7 @@ html body .panel .product-card.active {
 <h2>Cari Akun Anda</h2>
 <div class="field-box">
 <label for="playerId">User ID</label>
-<input id="playerId" placeholder="Masukkan User ID" required=""/>
+<input id="playerId" placeholder="Masukkan User ID" required=""/><p class="tokocv2-field-error" id="playerIdError" hidden>Masukkan ID pemain terlebih dahulu.</p>
 </div>
 <div class="field-box">
 <label for="playerServer">Zone ID</label>
@@ -3561,7 +3572,7 @@ html body .panel .product-card.active {
 <div class="section-number">04</div>
 <h2>Pembayaran Aman</h2>
 <p class="section-subtitle">Pilih metode pembayaran langsung dari Midtrans.</p>
-<div class="payment-notice">Pembayaran diproses dengan aman melalui Midtrans. Pilihan QRIS, e-wallet, transfer bank, dan metode lain akan tampil di sini sesuai layanan yang aktif.</div>
+<div class="payment-notice" id="tokocv2PaymentIntro">Pilihan pembayaran resmi Midtrans akan dimuat setelah data akun dan nominal valid serta tagihan berhasil dibuat.</div>
 <div id="tokocv2MidtransEmbed" class="tokocv2-midtrans-embed" hidden></div>
 <div id="tokocv2MidtransStatus" class="payment-notice" hidden></div>
 </section></form>
@@ -5217,6 +5228,37 @@ window.tokocv2HideLoader = function() {
   if (loader) loader.classList.add('is-hidden');
 };
 
+// Pesan validasi tampil di bawah kolom ID, bukan popup browser.
+function tokocv2ShowFieldError(inputId, message) {
+  const input = document.getElementById(inputId);
+  const errorId = inputId === 'digitalTarget' ? 'digitalTargetError' : 'playerIdError';
+  const error = document.getElementById(errorId);
+  const box = input?.closest('.field-box');
+  if (input) input.setAttribute('aria-invalid', 'true');
+  if (box) box.classList.add('has-error');
+  if (error) {
+    error.textContent = message;
+    error.hidden = false;
+  }
+  if (input) {
+    input.focus({ preventScroll: true });
+    input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+function tokocv2ClearFieldError(inputId) {
+  const input = document.getElementById(inputId);
+  const errorId = inputId === 'digitalTarget' ? 'digitalTargetError' : 'playerIdError';
+  const error = document.getElementById(errorId);
+  const box = input?.closest('.field-box');
+  if (input) input.removeAttribute('aria-invalid');
+  if (box) box.classList.remove('has-error');
+  if (error) error.hidden = true;
+}
+document.addEventListener('input', function(event) {
+  const id = event.target?.id;
+  if (id === 'playerId' || id === 'digitalTarget') tokocv2ClearFieldError(id);
+});
+
 // VALIDASI PESANAN DEMO
 async function submitOrder(event) {
   if (event && typeof event.preventDefault === 'function') event.preventDefault();
@@ -5258,13 +5300,15 @@ async function submitOrder(event) {
     : (document.getElementById('playerServer')?.value || '').trim();
 
   if (!playerId) {
-    alert(
+    tokocv2ShowFieldError(
+      digitalMode ? 'digitalTarget' : 'playerId',
       digitalMode
         ? 'Masukkan nomor atau tujuan produk terlebih dahulu.'
         : 'Masukkan ID pemain terlebih dahulu.'
     );
     return;
   }
+  tokocv2ClearFieldError(digitalMode ? 'digitalTarget' : 'playerId');
   if (digitalMode && document.getElementById('digitalZone')?.required && !digitalZone) {
     alert('Masukkan Zone ID Mobile Legends terlebih dahulu.');
     document.getElementById('digitalZone')?.focus();
@@ -5422,54 +5466,94 @@ async function submitOrder(event) {
 }
 
 async function showTokocv2Payment(result) {
-  const token = result?.payment?.token || result?.snap_token || '';
-  const clientKey = result?.payment?.client_key || result?.client_key || '';
-  const mode = String(result?.mode || 'production').toLowerCase();
-  if (!token || !clientKey || !['production','sandbox'].includes(mode)) {
-    console.error('TOKOCV2: data Snap Embed tidak lengkap.', {hasToken:!!token,hasClientKey:!!clientKey,mode});
-    alert('Pembayaran Midtrans belum dapat ditampilkan. Periksa konfigurasi Client Key Midtrans. Pesanan sudah tercatat; jangan membuat pesanan baru.');
+  const payment = result?.payment || result?.data?.payment || result?.data || result || {};
+  const token = payment.token || payment.snap_token || result?.snap_token || result?.token || '';
+  const clientKey = payment.client_key || payment.clientKey || result?.client_key || result?.clientKey || '';
+  const mode = String(result?.mode || payment.mode || 'production').toLowerCase();
+  const section = document.getElementById('paymentSection');
+  const mount = document.getElementById('tokocv2MidtransEmbed');
+  const status = document.getElementById('tokocv2MidtransStatus');
+
+  if (!section || !mount) {
+    console.error('TOKOCV2: elemen pembayaran tidak ditemukan.');
     return false;
   }
-  const section=document.getElementById('paymentSection');
-  const mount=document.getElementById('tokocv2MidtransEmbed');
-  const status=document.getElementById('tokocv2MidtransStatus');
-  if(!section||!mount){alert('Area pembayaran TOKOCV2 tidak ditemukan.');return false;}
-  const scriptUrl=mode==='production'?'https://app.midtrans.com/snap/snap.js':'https://app.sandbox.midtrans.com/snap/snap.js';
+
+  // Tampilkan area embed dan status lebih awal agar pelanggan tidak melihat
+  // kotak informasi statis seolah-olah pembayaran sudah siap.
+  section.hidden = false;
+  mount.hidden = false;
+  mount.innerHTML = '<div class="tokocv2-midtrans-loading"><span class="tokocv2-midtrans-spinner" aria-hidden="true"></span><strong>Menghubungkan ke Midtrans…</strong><span>Memuat pilihan pembayaran resmi.</span></div>';
+  if (status) status.hidden = true;
+  const introNotice = section.querySelector('.payment-notice');
+  if (introNotice) introNotice.hidden = true;
+  section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  if (!token || !clientKey || !['production', 'sandbox'].includes(mode)) {
+    const message = 'Token Snap atau Client Key tidak diterima dari /api/create-payment. Periksa respons API dan konfigurasi Midtrans.';
+    console.error('TOKOCV2 Snap response tidak lengkap:', {
+      hasToken: !!token, hasClientKey: !!clientKey, mode,
+      responseKeys: Object.keys(result || {}),
+      paymentKeys: Object.keys(payment || {})
+    });
+    mount.innerHTML = '<div class="tokocv2-midtrans-fallback"><strong>Metode pembayaran Midtrans belum dapat dimuat.</strong><span>' + message + '</span></div>';
+    if (status) { status.hidden = false; status.textContent = message; }
+    return false;
+  }
+
+  const scriptUrl = mode === 'production'
+    ? 'https://app.midtrans.com/snap/snap.js'
+    : 'https://app.sandbox.midtrans.com/snap/snap.js';
+
   try {
-    if(!window.snap || window.snap.__tokocv2ClientKey!==clientKey){
-      await new Promise((resolve,reject)=>{
-        const old=document.getElementById('tokocv2-snap-script'); if(old) old.remove();
-        const script=document.createElement('script'); script.id='tokocv2-snap-script'; script.src=scriptUrl; script.setAttribute('data-client-key',clientKey); script.onload=resolve; script.onerror=()=>reject(new Error('Gagal memuat Snap.js Midtrans.')); document.head.appendChild(script);
+    // Muat SDK dengan Client Key yang dikembalikan server.
+    if (!window.snap || window.snap.__tokocv2ClientKey !== clientKey) {
+      const previous = document.getElementById('tokocv2-snap-script');
+      if (previous) previous.remove();
+      try { delete window.snap; } catch (_) { window.snap = undefined; }
+
+      await new Promise((resolve, reject) => {
+        const script = document.createElement('script');
+        script.id = 'tokocv2-snap-script';
+        script.src = scriptUrl;
+        script.async = true;
+        script.setAttribute('data-client-key', clientKey);
+        script.onload = resolve;
+        script.onerror = () => reject(new Error('Snap.js Midtrans gagal dimuat. Periksa koneksi dan Client Key Production.'));
+        document.head.appendChild(script);
       });
-      if(!window.snap) throw new Error('Snap.js Midtrans tidak tersedia.');
-      window.snap.__tokocv2ClientKey=clientKey;
+      if (!window.snap || typeof window.snap.embed !== 'function') {
+        throw new Error('SDK Midtrans termuat, tetapi fungsi Snap Embed tidak tersedia.');
+      }
+      window.snap.__tokocv2ClientKey = clientKey;
     }
-    section.hidden=false;
-    mount.hidden=false;
-    status.hidden=true;
-    const introNotice=section.querySelector('.payment-notice');
-    if(introNotice) introNotice.hidden=true;
-    mount.setAttribute('aria-live','polite');
-    mount.setAttribute('aria-label','Pilihan pembayaran Midtrans');
-    mount.innerHTML='<div class="tokocv2-midtrans-loading"><span class="tokocv2-midtrans-spinner" aria-hidden="true"></span><strong>Menghubungkan ke Midtrans…</strong><span>Menyiapkan semua metode pembayaran yang aktif pada akun TOKOCV2.</span></div>';
-    section.scrollIntoView({behavior:'smooth',block:'start'});
-    window.tokocv2HideLoader();
-    window.snap.embed(token,{
-      embedId:'tokocv2MidtransEmbed',
-      onSuccess:function(){if(status){status.hidden=false;status.textContent='Pembayaran berhasil terkonfirmasi. Pesanan sedang diproses.';}},
-      onPending:function(){if(status){status.hidden=false;status.textContent='Menunggu pembayaran. Selesaikan instruksi pembayaran di atas.';}},
-      onError:function(){if(status){status.hidden=false;status.textContent='Pembayaran belum berhasil. Silakan coba metode lain atau hubungi bantuan TOKOCV2.';}},
-      onClose:function(){if(status){status.hidden=false;status.textContent='Jendela pembayaran ditutup. Kamu dapat melanjutkan pembayaran dari halaman ini.';}}
+
+    if (typeof window.snap.embed !== 'function') {
+      throw new Error('Fungsi Snap Embed tidak tersedia pada SDK Midtrans.');
+    }
+
+    mount.innerHTML = '';
+    window.tokocv2HideLoader?.();
+    window.snap.embed(token, {
+      embedId: 'tokocv2MidtransEmbed',
+      onSuccess: function () {
+        if (status) { status.hidden = false; status.textContent = 'Pembayaran berhasil terkonfirmasi. Pesanan sedang diproses.'; }
+      },
+      onPending: function () {
+        if (status) { status.hidden = false; status.textContent = 'Menunggu pembayaran. Selesaikan instruksi pembayaran di atas.'; }
+      },
+      onError: function () {
+        if (status) { status.hidden = false; status.textContent = 'Pembayaran belum berhasil. Silakan coba metode lain atau hubungi bantuan TOKOCV2.'; }
+      },
+      onClose: function () {
+        if (status) { status.hidden = false; status.textContent = 'Jendela pembayaran ditutup. Kamu dapat melanjutkan pembayaran dari halaman ini.'; }
+      }
     });
     return true;
-  } catch(error){
-    console.error('TOKOCV2 Snap Embed error:',error);
-    mount.hidden=false;
-    mount.innerHTML='<div class="tokocv2-midtrans-fallback"><strong>Pembayaran Midtrans belum berhasil dimuat.</strong><span>Periksa koneksi internet lalu coba lagi. Jika masalah berlanjut, hubungi bantuan TOKOCV2.</span></div>';
-    const introNotice=section?.querySelector('.payment-notice');
-    if(introNotice) introNotice.hidden=false;
-    if(status){status.hidden=false;status.textContent=error.message||'Pembayaran gagal dimuat.';}
-    alert(error.message||'Pembayaran Midtrans gagal dimuat.');
+  } catch (error) {
+    console.error('TOKOCV2 Snap Embed error:', error);
+    mount.innerHTML = '<div class="tokocv2-midtrans-fallback"><strong>Pilihan pembayaran Midtrans gagal dimuat.</strong><span>' + (error?.message || 'Periksa konfigurasi Midtrans dan koneksi internet.') + '</span></div>';
+    if (status) { status.hidden = false; status.textContent = error?.message || 'Pembayaran gagal dimuat.'; }
     return false;
   }
 }
@@ -6282,8 +6366,10 @@ document.addEventListener("click",function(event){
 
       if(!target){
         const targetInput=digitalMode?document.getElementById('digitalTarget'):document.getElementById('playerId');
-        alert(digitalMode?'Masukkan nomor atau tujuan produk terlebih dahulu.':'Masukkan ID pemain terlebih dahulu.');
-        targetInput?.focus();
+        tokocv2ShowFieldError(
+          digitalMode ? 'digitalTarget' : 'playerId',
+          digitalMode ? 'Masukkan nomor atau tujuan produk terlebih dahulu.' : 'Masukkan ID pemain terlebih dahulu.'
+        );
         return;
       }
       if(zoneRequired && !zone){
@@ -6297,7 +6383,7 @@ document.addEventListener("click",function(event){
         window.submitOrder({preventDefault:function(){}});
       }
     },80);
-  });
+  }, true);
 
   // Bar produk tidak lagi menjadi langkah checkout terpisah.
   bar.addEventListener('click',function(event){event.preventDefault();});
