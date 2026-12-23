@@ -194,18 +194,27 @@ async function processRefund(orderId) {
 function isPaymentSuccessful(payload) {
   const status = String(
     payload.transaction_status || ""
-  ).toLowerCase();
+  ).trim().toLowerCase();
 
   const fraud = String(
     payload.fraud_status || ""
-  ).toLowerCase();
+  ).trim().toLowerCase();
 
-  // Midtrans recommends confirming successful payments only when
-  // status_code is 200, fraud_status is accept, and the transaction
-  // status is settlement or capture.
+  const paymentType = String(
+    payload.payment_type || ""
+  ).trim().toLowerCase();
+
+  // Midtrans Core API: settlement menandakan pembayaran berhasil.
+  // capture hanya diproses untuk kartu. fraud_status tidak selalu
+  // dikirim untuk metode berisiko rendah; jika dikirim, wajib accept.
+  const fraudIsAcceptable = !fraud || fraud === "accept";
+  const successfulStatus =
+    status === "settlement" ||
+    (status === "capture" && paymentType === "credit_card");
+
   return String(payload.status_code) === "200" &&
-    fraud === "accept" &&
-    (status === "settlement" || status === "capture");
+    successfulStatus &&
+    fraudIsAcceptable;
 }
 
 async function setPaymentPaid(orderId, transactionId) {
