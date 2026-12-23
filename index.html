@@ -4248,8 +4248,7 @@ function choose(game) {
   document.querySelector('.account-section').hidden = false;
   document.querySelector('.discount-section').hidden = false;
   document.getElementById('paymentSection').hidden = false;
-  const contactSection = document.querySelector('.contact-section');
-  if (contactSection) contactSection.hidden = false;
+  document.querySelector('.contact-section').hidden = false;
   document.querySelector('.topup-back').textContent = '← Kembali ke Pilihan Game';
   document.querySelector('.topup-section.package-section .section-number').textContent = '02';
   document.querySelector('.topup-section.package-section h2').textContent = '𝙋𝙞𝙡𝙞𝙝 𝙋𝙖𝙠𝙚𝙩';
@@ -5147,7 +5146,13 @@ function renderProductCards(products, container, renderContext = {}) {
         el.classList.remove('active')
       );
       card.classList.add('active');
-      scrollToPaymentSection();
+
+      // Pilih nominal -> buat order dan tampilkan Snap Embed Midtrans.
+      // Jalankan dari handler kartu yang memang memilih SKU, bukan handler delegasi tambahan.
+      window.setTimeout(() => {
+        if (window.__tokocv2CheckoutBusy) return;
+        submitOrder({ preventDefault() {} });
+      }, 80);
     });
 
     grid.appendChild(card);
@@ -5221,7 +5226,6 @@ window.tokocv2HideLoader = function() {
 async function submitOrder(event) {
   event.preventDefault();
   if (window.__tokocv2CheckoutBusy) return;
-  window.__tokocv2CheckoutBusy = true;
 
   const select = document.getElementById('productSelect');
   const index = Number(select.value);
@@ -5274,6 +5278,7 @@ async function submitOrder(event) {
 
   const oldText = button?.textContent;
   let checkoutRedirectStarted = false;
+  window.__tokocv2CheckoutBusy = true;
 
   if (button) {
     button.disabled = true;
@@ -6244,49 +6249,6 @@ document.addEventListener("click",function(event){
     }
     bar.classList.add('is-visible');
   }
-
-  // Delegasi event agar berlaku untuk semua game dan kategori produk yang dirender dari API.
-  document.addEventListener('click',function(event){
-    const card=event.target.closest('#topupPage .category-products .product-card');
-    if(!card)return;
-    window.setTimeout(function(){
-      const page=document.getElementById('topupPage');
-      const select=document.getElementById('productSelect');
-      if(!page || page.hidden || !select || select.value==='')return;
-      showSelectedProduct(card);
-
-      // Nominal dipilih = langsung buat pesanan dan muat Snap Embed Midtrans.
-      // Tidak ada tombol "Lanjut bayar" perantara.
-      if(window.__tokocv2CheckoutBusy)return;
-      const digitalMode=Boolean(window.isDigitalMode);
-      const target=(digitalMode
-        ? document.getElementById('digitalTarget')?.value
-        : document.getElementById('playerId')?.value)?.trim() || '';
-      const zoneRequired=digitalMode
-        ? Boolean(document.getElementById('digitalZone')?.required)
-        : false;
-      const zone=(digitalMode
-        ? document.getElementById('digitalZone')?.value
-        : document.getElementById('playerServer')?.value)?.trim() || '';
-
-      if(!target){
-        const targetInput=digitalMode?document.getElementById('digitalTarget'):document.getElementById('playerId');
-        alert(digitalMode?'Masukkan nomor atau tujuan produk terlebih dahulu.':'Masukkan ID pemain terlebih dahulu.');
-        targetInput?.focus();
-        return;
-      }
-      if(zoneRequired && !zone){
-        alert('Masukkan Zone ID Mobile Legends terlebih dahulu.');
-        document.getElementById('digitalZone')?.focus();
-        return;
-      }
-      const payment=document.getElementById('paymentSection');
-      if(payment)payment.hidden=false;
-      if(typeof window.submitOrder==='function'){
-        window.submitOrder({preventDefault:function(){}});
-      }
-    },80);
-  });
 
   // Bar produk tidak lagi menjadi langkah checkout terpisah.
   bar.addEventListener('click',function(event){event.preventDefault();});
