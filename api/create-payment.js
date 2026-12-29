@@ -225,14 +225,23 @@ export default async function handler(req, res) {
     res.setHeader("Cache-Control", "no-store");
     return res.status(200).json({
       success: true,
+      // Daftar channel yang sudah memiliki pemetaan pada handler POST ini.
+      // "supported" bukan klaim bahwa channel sudah diaktifkan Midtrans untuk merchant.
+      // Aktivasi aktual dikonfirmasi oleh hasil POST /v2/charge dari Midtrans.
       payment_channels: [
-        {name:"qris",enabled:true},{name:"gopay",enabled:true},
-        {name:"shopeepay",enabled:true},{name:"bca_va",enabled:true},
-        {name:"bni_va",enabled:true},{name:"bri_va",enabled:true},
-        {name:"permata_va",enabled:true},{name:"cimb_va",enabled:true},
-        {name:"danamon_va",enabled:true},{name:"bsi_va",enabled:true},
-        {name:"echannel",enabled:true},{name:"indomaret",enabled:true},
-        {name:"alfamart",enabled:true}
+        {name:"other_qris",supported:true},
+        {name:"gopay",supported:true},
+        {name:"shopeepay",supported:true},
+        {name:"bca_va",supported:true},
+        {name:"bni_va",supported:true},
+        {name:"bri_va",supported:true},
+        {name:"permata_va",supported:true},
+        {name:"cimb_va",supported:true},
+        {name:"danamon_va",supported:true},
+        {name:"bsi_va",supported:true},
+        {name:"echannel",supported:true},
+        {name:"indomaret",supported:true},
+        {name:"alfamart",supported:true}
       ]
     });
   }
