@@ -13367,6 +13367,53 @@ html body .category-products .product-visual .tokocv2-valorant-points-product-im
   window.__tokocv2CloseMidtransModal=closeMidtransModal;
 })();
 </script>
+<!-- TOKOCV2: WHITE BLUR PAYMENT METHOD LOADING -->
+<style id="tokocv2-payment-method-loading-style">
+#tokocv2PaymentMethodLoading{position:fixed;inset:0;z-index:100000;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(255,255,255,.62);-webkit-backdrop-filter:blur(7px) saturate(125%);backdrop-filter:blur(7px) saturate(125%);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .18s ease,visibility .18s ease;font-family:inherit}
+#tokocv2PaymentMethodLoading.is-active{opacity:1;visibility:visible;pointer-events:auto}
+#tokocv2PaymentMethodLoading .tpm-loading-card{display:flex;flex-direction:column;align-items:center;gap:13px;min-width:190px;padding:23px 27px;border:1px solid rgba(111,55,190,.12);border-radius:18px;background:rgba(255,255,255,.91);box-shadow:0 12px 38px rgba(42,20,66,.13);color:#35204b;text-align:center}
+#tokocv2PaymentMethodLoading .tpm-spinner{width:35px;height:35px;border:3px solid #e9def7;border-top-color:#762be2;border-right-color:#a15bf0;border-radius:50%;animation:tpm-spin .72s linear infinite}
+#tokocv2PaymentMethodLoading .tpm-title{font-size:14px;font-weight:800;letter-spacing:.1px}
+#tokocv2PaymentMethodLoading .tpm-subtitle{font-size:11px;color:#81758e}
+@keyframes tpm-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#tokocv2PaymentMethodLoading .tpm-spinner{animation-duration:1.8s}}
+</style>
+<div id="tokocv2PaymentMethodLoading" aria-hidden="true" role="status" aria-live="polite">
+  <div class="tpm-loading-card">
+    <span class="tpm-spinner" aria-hidden="true"></span>
+    <span class="tpm-title">Menyiapkan metode pembayaran…</span>
+    <span class="tpm-subtitle">Mohon tunggu sebentar</span>
+  </div>
+</div>
+<script id="tokocv2-payment-method-loading-script">
+(function(){
+  const overlay=document.getElementById('tokocv2PaymentMethodLoading');
+  if(!overlay || window.__tokocv2PaymentMethodLoadingBound)return;
+  window.__tokocv2PaymentMethodLoadingBound=true;
+  let hideTimer=0;
+  function showPaymentMethodLoading(){
+    overlay.classList.add('is-active');
+    overlay.setAttribute('aria-hidden','false');
+    window.clearTimeout(hideTimer);
+    // Pemilihan channel pada form bersifat lokal; animasi singkat memberi umpan balik visual
+    // tanpa menahan pelanggan atau mengubah proses pembuatan tagihan Midtrans.
+    hideTimer=window.setTimeout(function(){
+      overlay.classList.remove('is-active');
+      overlay.setAttribute('aria-hidden','true');
+    },650);
+  }
+  document.addEventListener('change',function(event){
+    const input=event.target;
+    if(!input || input.type!=='radio' || !input.matches('#topupPage .payment-method-option input'))return;
+    if(input.disabled || !input.checked)return;
+    showPaymentMethodLoading();
+  });
+})();
+</script>
+
+
+
+
 </body>
 </html>
 <style id="tokocv2-banner-only-clean-final-20261204">
@@ -14769,3 +14816,164 @@ html body #topupPage #productCategories .category-products > .product-grid > .pr
 }
 </style>
 
+<!-- TOKOCV2: payment categories stay open + auto-scroll after method selection -->
+<style id="tokocv2-payment-open-and-autoscroll-final">
+/* Override legacy accordion/grid rules: keep every payment category visible. */
+html body #topupPage .payment-method-groups{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  gap:10px!important;
+}
+html body #topupPage .payment-method-group,
+html body #topupPage .payment-accordion-group,
+html body #topupPage .payment-method-category,
+html body #topupPage .payment-accordion details{
+  display:block!important;
+  min-width:0!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+}
+html body #topupPage .payment-accordion-trigger,
+html body #topupPage .payment-accordion summary,
+html body #topupPage .payment-method-group > button{
+  display:flex!important;
+  visibility:visible!important;
+  width:100%!important;
+}
+html body #topupPage .payment-accordion-panel,
+html body #topupPage .payment-accordion-panel[hidden],
+html body #topupPage .payment-method-grid,
+html body #topupPage .payment-accordion details > :not(summary){
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:8px!important;
+  height:auto!important;
+  max-height:none!important;
+  overflow:visible!important;
+  visibility:visible!important;
+}
+html body #topupPage .payment-accordion-panel[hidden]{
+  /* Deliberately override the hidden attribute so all categories remain expanded. */
+  display:grid!important;
+}
+html body #topupPage .payment-method-category h3{
+  display:block!important;
+  visibility:visible!important;
+}
+html body #topupPage .confirm-order,
+html body #topupPage #tokocv2ContinuePayment{
+  scroll-margin-top:18px!important;
+}
+@media(max-width:380px){
+  html body #topupPage .payment-accordion-panel,
+  html body #topupPage .payment-accordion-panel[hidden],
+  html body #topupPage .payment-method-grid{
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:6px!important;
+  }
+}
+</style>
+<script id="tokocv2-payment-open-and-autoscroll-final-script">
+(function(){
+  'use strict';
+  const rootSelector = '#topupPage';
+
+  function expandAllPaymentCategories(){
+    const root = document.querySelector(rootSelector);
+    if(!root) return;
+
+    root.querySelectorAll('.payment-accordion-trigger').forEach(function(trigger){
+      trigger.setAttribute('aria-expanded','true');
+      const panelId = trigger.getAttribute('aria-controls');
+      let panel = panelId ? document.getElementById(panelId) : null;
+      if(!panel) panel = trigger.parentElement?.querySelector('.payment-accordion-panel');
+      if(panel){
+        panel.hidden = false;
+        panel.removeAttribute('hidden');
+        panel.setAttribute('aria-hidden','false');
+      }
+    });
+
+    root.querySelectorAll('.payment-accordion details').forEach(function(details){
+      details.open = true;
+    });
+
+    root.querySelectorAll('.payment-accordion-panel').forEach(function(panel){
+      panel.hidden = false;
+      panel.removeAttribute('hidden');
+      panel.setAttribute('aria-hidden','false');
+    });
+  }
+
+  function scrollToContinueButton(){
+    const button = document.querySelector(
+      '#topupPage #tokocv2ContinuePayment, #topupPage .confirm-order'
+    );
+    if(!button) return;
+
+    window.setTimeout(function(){
+      if(!button.isConnected || button.hidden) return;
+      button.scrollIntoView({
+        behavior:'smooth',
+        block:'center',
+        inline:'nearest'
+      });
+    },120);
+  }
+
+  // Keep categories expanded even if the legacy accordion script tries to close one.
+  document.addEventListener('click',function(event){
+    const trigger = event.target.closest(
+      '#topupPage .payment-accordion-trigger, #topupPage .payment-accordion summary, #topupPage .payment-method-group > button'
+    );
+    if(!trigger) return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    expandAllPaymentCategories();
+  },true);
+
+  // Radio change is the reliable signal that a payment method was actually selected.
+  document.addEventListener('change',function(event){
+    const input = event.target;
+    if(!input || !input.matches('#topupPage .payment-method-option input[type="radio"], #topupPage .payment-method-option input[type="checkbox"]')) return;
+    if(input.disabled || !input.checked) return;
+    expandAllPaymentCategories();
+    scrollToContinueButton();
+  },true);
+
+  // Also support method tiles that select their input through a label/container click.
+  document.addEventListener('click',function(event){
+    const option = event.target.closest('#topupPage .payment-method-option');
+    if(!option) return;
+    window.setTimeout(function(){
+      const input = option.querySelector('input[type="radio"], input[type="checkbox"]');
+      if(input && input.checked && !input.disabled){
+        expandAllPaymentCategories();
+        scrollToContinueButton();
+      }
+    },80);
+  },false);
+
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded',expandAllPaymentCategories,{once:true});
+  }else{
+    expandAllPaymentCategories();
+  }
+
+  // Payment methods may be inserted after the product catalogue loads.
+  const observer = new MutationObserver(function(){
+    expandAllPaymentCategories();
+  });
+  const startObserver = function(){
+    const root = document.querySelector(rootSelector);
+    if(root) observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
+  };
+  if(document.readyState === 'loading'){
+    document.addEventListener('DOMContentLoaded',startObserver,{once:true});
+  }else{
+    startObserver();
+  }
+})();
+</script>
