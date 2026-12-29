@@ -7131,15 +7131,23 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     <span class="tfp-expand-chevron" aria-hidden="true">⌃</span>
   </button>
   <div class="tfp-target-assist" id="tokocv2FloatingTargetAssist" hidden>
-    <div class="tfp-target-assist-title">Lengkapi data tujuan</div>
-    <div class="tfp-assist-field">
+    <div class="tfp-assist-product">
+      <img id="tokocv2FloatingTargetGameIcon" alt="Logo game atau produk" hidden/>
+      <div class="tfp-assist-product-copy">
+        <span class="tfp-target-assist-title">Lengkapi data tujuan</span>
+        <strong id="tokocv2FloatingTargetGameName">Data akun / nomor tujuan</strong>
+        <small id="tokocv2FloatingTargetGameMeta">Pastikan data sesuai akun penerima.</small>
+      </div>
+    </div>
+    <div class="tfp-assist-field" id="tokocv2FloatingTargetField">
       <label id="tokocv2FloatingTargetLabel" for="tokocv2FloatingTargetInput">User ID</label>
       <input id="tokocv2FloatingTargetInput" type="text" autocomplete="off" inputmode="numeric" placeholder="Masukkan User ID"/>
       <small id="tokocv2FloatingTargetHint">Masukkan ID pemain yang benar.</small>
     </div>
-    <div class="tfp-assist-field" hidden>
-      <label for="tokocv2FloatingZoneInput">Zone ID</label>
+    <div class="tfp-assist-field" id="tokocv2FloatingZoneField" hidden>
+      <label id="tokocv2FloatingZoneLabel" for="tokocv2FloatingZoneInput">Zone ID</label>
       <input id="tokocv2FloatingZoneInput" type="text" autocomplete="off" inputmode="numeric" placeholder="Masukkan Zone ID"/>
+      <small id="tokocv2FloatingZoneHint">Masukkan data tambahan jika diminta.</small>
     </div>
   </div>
   <div class="tfp-expanded-content" id="tokocv2FloatingExpandedContent" hidden>
@@ -7154,12 +7162,12 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
   </div>
 </section>
 <style id="tokocv2-floating-target-assist-floating-fix">
-  /* Kartu bantuan ID berdiri sendiri dan mengambang di atas panel pembayaran.
-     Ia tidak mengambil ruang dalam susunan metode pembayaran. */
+  /* Kartu bantuan ID hanya muncul setelah validasi pembayaran menemukan data kosong.
+     Kartu mengambang terpisah di atas panel tanpa menimpa isi panel pembayaran. */
   #tokocv2FloatingProduct{overflow:visible!important}
   #tokocv2FloatingProduct .tfp-target-assist{
     position:absolute!important;left:12px!important;right:12px!important;
-    bottom:calc(100% - 8px)!important;z-index:20!important;
+    bottom:calc(100% + 10px)!important;z-index:20!important;
     margin:0!important;padding:11px 13px!important;
     border:1px solid #e7e0ee!important;border-radius:16px!important;
     background:rgba(255,255,255,.98)!important;
@@ -7184,9 +7192,31 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     border-color:#7650df;box-shadow:0 0 0 3px rgba(118,80,223,.12);
   }
   #tokocv2FloatingProduct .tfp-assist-field small{font-size:10px;line-height:1.35;color:#81788b}
+  #tokocv2FloatingProduct .tfp-assist-product{
+    display:flex;align-items:center;gap:10px;padding-bottom:9px;
+    border-bottom:1px solid #eee9f3;min-width:0;
+  }
+  #tokocv2FloatingProduct .tfp-assist-product img{
+    width:42px;height:42px;flex:0 0 42px;object-fit:cover;
+    border-radius:10px;border:1px solid #eee8f3;background:#fff;
+  }
+  #tokocv2FloatingProduct .tfp-assist-product-copy{
+    min-width:0;display:flex;flex-direction:column;gap:3px;
+  }
+  #tokocv2FloatingProduct .tfp-assist-product-copy strong{
+    color:#30243b;font-size:13px;line-height:1.25;font-weight:850;
+    overflow-wrap:anywhere;
+  }
+  #tokocv2FloatingProduct .tfp-assist-product-copy small{
+    color:#82798b;font-size:10px;line-height:1.3;
+  }
+  #tokocv2FloatingProduct .tfp-target-assist-title{
+    display:block;font-size:10px!important;letter-spacing:.65px!important;
+  }
   @media(max-width:380px){
     #tokocv2FloatingProduct .tfp-target-assist{left:8px!important;right:8px!important;padding:9px 10px!important;border-radius:13px!important}
     #tokocv2FloatingProduct .tfp-assist-field input{min-height:40px;font-size:13px}
+    #tokocv2FloatingProduct .tfp-assist-product img{width:38px;height:38px;flex-basis:38px}
   }
 </style>
 <script id="tokocv2-floating-selected-product-script">
@@ -7292,10 +7322,16 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
   const assistZone=document.getElementById('tokocv2FloatingZoneInput');
   const assistTargetLabel=document.getElementById('tokocv2FloatingTargetLabel');
   const assistTargetHint=document.getElementById('tokocv2FloatingTargetHint');
-  // Bantuan ini bersifat CADANGAN: jangan tampil saat produk dipilih.
-  // Ia baru diaktifkan setelah pelanggan menekan tombol bayar dan validasi
-  // menemukan ID/nomor/Zone ID wajib yang masih kosong.
-  let assistArmed=false;
+  const assistTargetField=document.getElementById('tokocv2FloatingTargetField');
+  const assistZoneField=document.getElementById('tokocv2FloatingZoneField');
+  const assistZoneLabel=document.getElementById('tokocv2FloatingZoneLabel');
+  const assistZoneHint=document.getElementById('tokocv2FloatingZoneHint');
+  const assistGameIcon=document.getElementById('tokocv2FloatingTargetGameIcon');
+  const assistGameName=document.getElementById('tokocv2FloatingTargetGameName');
+  const assistGameMeta=document.getElementById('tokocv2FloatingTargetGameMeta');
+  let assistEditing=false;
+  // Bantuan ID hanya boleh dibuka setelah pelanggan menekan tombol pembayaran.
+  let assistRequested=false;
   function currentTarget(){
     return document.getElementById(window.isDigitalMode?'digitalTarget':'playerId');
   }
@@ -7308,51 +7344,59 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     const zone=currentZone();
     const missingTarget=!target || !target.value.trim();
     const missingZone=Boolean(zone && zone.required && !zone.value.trim());
-
-    // Saat tidak sedang diminta oleh validasi checkout, kartu selalu tersembunyi.
-    if(!assistArmed){
-      assist.hidden=true;
-      return;
+    const stillMissing=missingTarget || missingZone;
+    // Jangan tampilkan kartu saat produk baru dipilih. Kartu hanya aktif
+    // setelah validasi tombol pembayaran meminta pelanggan melengkapi data.
+    if(assistRequested && !stillMissing){
+      assistRequested=false;
+      assistEditing=false;
     }
-
-    // Setelah semua data wajib lengkap, sembunyikan lagi dan reset mode bantuan.
-    if(!missingTarget && !missingZone){
-      assist.hidden=true;
-      assistArmed=false;
-      return;
-    }
-
-    assist.hidden=false;
+    const visible=assistRequested && stillMissing;
+    assist.hidden=!visible;
+    if(!visible)return;
     const digital=Boolean(window.isDigitalMode);
-    if(assistTargetLabel)assistTargetLabel.textContent=digital?'Nomor tujuan':'User ID';
-    if(assistTargetHint)assistTargetHint.textContent=digital?'Masukkan nomor HP atau nomor tujuan produk.':'Masukkan ID pemain yang benar.';
-    assistTarget.placeholder=digital?'Masukkan nomor / tujuan':'Masukkan User ID';
+    const originalTargetLabel=target?.closest('.field-box')?.querySelector('label')?.textContent?.trim();
+    const originalTargetHint=target?.closest('.field-box')?.querySelector('.field-help, small, p')?.textContent?.trim();
+    const originalZoneLabel=zone?.closest('.field-box')?.querySelector('label')?.textContent?.trim();
+    const originalZoneHint=zone?.closest('.field-box')?.querySelector('.field-help, small, p')?.textContent?.trim();
+    const gameTitle=document.getElementById('topupGameTitle')?.textContent?.trim()
+      ||document.getElementById('topupPublisher')?.textContent?.trim()
+      ||(digital?'Produk digital':'Game digital');
+    const gameIcon=document.getElementById('topupGameIcon');
+    const iconSrc=gameIcon?.currentSrc||gameIcon?.src||'';
+    if(assistGameName)assistGameName.textContent=gameTitle;
+    if(assistGameMeta)assistGameMeta.textContent=digital?'Nomor tujuan produk yang dipilih':'Data akun game yang dipilih';
+    if(assistGameIcon){
+      if(iconSrc && !iconSrc.endsWith('/undefined')){
+        assistGameIcon.src=iconSrc;
+        assistGameIcon.hidden=false;
+      }else{
+        assistGameIcon.removeAttribute('src');
+        assistGameIcon.hidden=true;
+      }
+    }
+    if(assistTargetLabel)assistTargetLabel.textContent=originalTargetLabel||(digital?'Nomor tujuan':'User ID');
+    if(assistTargetHint)assistTargetHint.textContent=originalTargetHint||(digital?'Masukkan nomor HP atau nomor tujuan produk.':'Masukkan ID pemain yang benar.');
+    assistTarget.placeholder=target?.placeholder|| (digital?'Masukkan nomor / tujuan':'Masukkan User ID');
     assistTarget.value=target?.value||'';
+    if(assistTargetField)assistTargetField.hidden=!missingTarget;
     if(assistZone){
-      const zoneField=assistZone.closest('.tfp-assist-field');
-      if(zoneField)zoneField.hidden=!missingZone;
+      if(assistZoneField)assistZoneField.hidden=!missingZone;
       assistZone.value=zone?.value||'';
+      if(assistZoneLabel)assistZoneLabel.textContent=originalZoneLabel||'Zone ID';
+      if(assistZoneHint)assistZoneHint.textContent=originalZoneHint||'Masukkan data tambahan jika diminta.';
+      assistZone.placeholder=zone?.placeholder||'Masukkan Zone ID';
     }
   }
   function showFloatingTargetAssist(){
-    const target=currentTarget();
-    const zone=currentZone();
-    const missingTarget=!target || !target.value.trim();
-    const missingZone=Boolean(zone && zone.required && !zone.value.trim());
-
-    // Jangan pernah munculkan kartu jika data sebenarnya sudah lengkap.
-    if(!missingTarget && !missingZone){
-      assistArmed=false;
-      if(assist)assist.hidden=true;
-      return;
-    }
-
-    assistArmed=true;
+    assistRequested=true;
     if(!bar.classList.contains('is-visible'))bar.classList.add('is-visible');
     document.body.classList.add('tokocv2-has-floating-product');
     setExpanded(true);
     refreshFloatingTargetAssist();
-    const focusField=missingTarget?assistTarget:assistZone;
+    const target=currentTarget();
+    const zone=currentZone();
+    const focusField=(!target || !target.value.trim())?assistTarget:assistZone;
     window.setTimeout(()=>focusField?.focus({preventScroll:true}),120);
   }
   window.tokocv2ShowFloatingTargetAssist=showFloatingTargetAssist;
@@ -7369,6 +7413,10 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
   }
   bindAssistInput(assistTarget,currentTarget);
   bindAssistInput(assistZone,currentZone);
+  [assistTarget,assistZone].forEach(input=>{
+    input?.addEventListener('focus',()=>{assistEditing=true;refreshFloatingTargetAssist()});
+    input?.addEventListener('blur',()=>{assistEditing=false;refreshFloatingTargetAssist()});
+  });
   ['playerId','playerServer','digitalTarget','digitalZone'].forEach(id=>{
     const source=document.getElementById(id);
     source?.addEventListener('input',refreshFloatingTargetAssist);
