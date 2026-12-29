@@ -5802,9 +5802,7 @@ async function submitOrder(event) {
         game,
         customer_no: playerServer
           ? playerId + '|' + playerServer
-          : playerId,
-        backup_player_id: (document.getElementById(digitalMode ? 'tokocv2BackupDigitalTarget' : 'tokocv2BackupPlayerId')?.value || '').trim(),
-        backup_note: 'Optional alternate destination supplied by customer'
+          : playerId
       })
     });
 
@@ -6962,7 +6960,17 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0);
   }
   #tokocv2FloatingProduct .tfp-handle{
-    width:38px;height:4px;border-radius:99px;background:#ddd8e5;margin:0 auto 2px;flex:0 0 auto;
+    position:relative;width:100%;height:22px;min-height:22px;display:flex;
+    align-items:center;justify-content:center;margin:0 auto 0;flex:0 0 auto;
+    cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+  }
+  #tokocv2FloatingProduct .tfp-handle::before{
+    content:"";display:block;width:42px;height:5px;border-radius:99px;
+    background:#ddd8e5;transition:background .18s ease,width .18s ease;
+  }
+  #tokocv2FloatingProduct .tfp-handle:active{cursor:grabbing}
+  #tokocv2FloatingProduct .tfp-handle:focus-visible{
+    outline:2px solid #7650df;outline-offset:2px;border-radius:10px;
   }
   #tokocv2FloatingProduct .tfp-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex:0 0 auto}
   #tokocv2FloatingProduct .tfp-copy{min-width:0;display:flex;flex-direction:column;gap:4px}
@@ -7081,7 +7089,7 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
 </style>
 
 <section id="tokocv2FloatingProduct" aria-live="polite" aria-label="Ringkasan produk dan pilihan pembayaran">
-  <div class="tfp-handle" aria-hidden="true"></div>
+  <div class="tfp-handle" id="tokocv2FloatingHandle" role="button" tabindex="0" aria-label="Buka atau ciutkan pilihan pembayaran" aria-expanded="false"></div>
   <div class="tfp-top">
     <div class="tfp-copy">
       <span class="tfp-label">PRODUK DIPILIH</span>
@@ -7129,15 +7137,43 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     expandedContent.hidden=!open;
     bar.classList.toggle('is-expanded',open);
     expandButton.setAttribute('aria-expanded',String(open));
-    expandButton.querySelector('.tfp-expand-label').textContent=open?'Tutup metode pembayaran':'Pilih pembayaran';
+    expandButton.querySelector('.tfp-expand-label').textContent='Pilih metode pembayaran';
+    expandButton.setAttribute('aria-label',open?'Ciutkan daftar metode pembayaran':'Pilih metode pembayaran');
     expandButton.querySelector('.tfp-expand-chevron').textContent=open?'⌄':'⌃';
+    const handle=document.getElementById('tokocv2FloatingHandle');
+    if(handle)handle.setAttribute('aria-expanded',String(open));
     if(preview)preview.hidden=open;
   }
   setExpanded(false);
   expandButton.addEventListener('click',function(){
-    const open=expandedContent.hidden;
-    setExpanded(open);
+    setExpanded(expandedContent.hidden);
   });
+
+  // Handle dapat diketuk untuk membuka/meringkas dan digeser untuk mengubah panel.
+  const handle=document.getElementById('tokocv2FloatingHandle');
+  if(handle){
+    let startX=0,startY=0,dragged=false;
+    handle.addEventListener('pointerdown',function(event){
+      startX=event.clientX;startY=event.clientY;dragged=false;
+      try{handle.setPointerCapture(event.pointerId)}catch(_){}
+    });
+    handle.addEventListener('pointerup',function(event){
+      const dx=event.clientX-startX,dy=event.clientY-startY;
+      if(Math.abs(dy)>Math.abs(dx) && Math.abs(dy)>24){
+        dragged=true;
+        if(dy>0)setExpanded(false);
+        else setExpanded(true);
+      }else if(Math.abs(dx)<12 && Math.abs(dy)<12){
+        setExpanded(expandedContent.hidden);
+      }
+    });
+    handle.addEventListener('pointercancel',function(){dragged=false});
+    handle.addEventListener('keydown',function(event){
+      if(event.key==='Enter'||event.key===' '){
+        event.preventDefault();setExpanded(expandedContent.hidden);
+      }
+    });
+  }
 
   // Tempatkan panel di dalam halaman transaksi agar selector dan styling Midtrans
   // yang sudah ada tetap berlaku. Panel tetap fixed di layar.
@@ -13687,231 +13723,6 @@ html body .category-products .product-visual .tokocv2-valorant-points-product-im
 })();
 </script>
 
-
-<script id="tokocv2-backup-destination-and-refresh-restore">
-(function(){
-  'use strict';
-  const STORE_KEY = 'tokocv2_transaction_draft_v2';
-  const form = document.getElementById('orderForm');
-  const topup = document.getElementById('topupPage');
-  if (!form || !topup) return;
-
-  const $ = id => document.getElementById(id);
-  const safe = value => String(value == null ? '' : value);
-  let restoring = false;
-  let restoreTimer = null;
-
-  function addBackupField(anchor, id, label, placeholder) {
-    if (!anchor || $(id)) return;
-    const wrap = document.createElement('div');
-    wrap.className = 'field-box tokocv2-backup-field';
-    wrap.style.marginTop = '10px';
-    const toggle = document.createElement('button');
-    toggle.type = 'button';
-    toggle.className = 'tokocv2-backup-toggle';
-    toggle.textContent = '+ Tambahkan ' + label + ' cadangan (opsional)';
-    toggle.setAttribute('aria-expanded','false');
-    const field = document.createElement('div');
-    field.hidden = true;
-    field.style.marginTop = '9px';
-    const caption = document.createElement('label');
-    caption.htmlFor = id;
-    caption.textContent = label + ' cadangan (opsional)';
-    const input = document.createElement('input');
-    input.id = id;
-    input.type = 'text';
-    input.autocomplete = 'off';
-    input.placeholder = placeholder;
-    input.maxLength = 100;
-    input.setAttribute('aria-describedby', id + 'Help');
-    const help = document.createElement('p');
-    help.id = id + 'Help';
-    help.className = 'field-help';
-    help.textContent = 'Hanya untuk catatan alternatif. Pastikan tujuan utama tetap benar.';
-    field.append(caption,input,help);
-    wrap.append(toggle,field);
-    anchor.appendChild(wrap);
-    toggle.addEventListener('click',()=>{
-      const open = field.hidden;
-      field.hidden = !open;
-      toggle.setAttribute('aria-expanded',String(open));
-      toggle.textContent = (open ? '− Sembunyikan ' : '+ Tambahkan ') + label + ' cadangan (opsional)';
-      if(open) input.focus();
-      saveDraft();
-    });
-    input.addEventListener('input',saveDraft);
-  }
-
-  const style = document.createElement('style');
-  style.textContent = `
-    #topupPage .tokocv2-backup-toggle{
-      border:0;background:transparent;color:#6330b4;font:inherit;font-size:13px;font-weight:700;line-height:1.4;
-      padding:7px 0;cursor:pointer;text-align:left
-    }
-    #topupPage .tokocv2-backup-field input{
-      display:block;width:100%;min-height:46px;padding:11px 13px;
-      border:1px solid #ded9e8;border-radius:10px;background:#fff;color:#211a31;
-      font:inherit;outline:none
-    }
-    #topupPage .tokocv2-backup-field input:focus{
-      border-color:#8b5cf6;box-shadow:0 0 0 3px #8b5cf61c
-    }
-    #topupPage .tokocv2-backup-field .field-help{
-      margin:6px 0 0;color:#777184;font-size:11px;line-height:1.45
-    }`;
-  document.head.appendChild(style);
-
-  const playerBox = $('playerServer')?.closest('.field-box') || $('playerId')?.closest('.field-box');
-  const digitalBox = $('digitalZoneField') || $('digitalTarget')?.closest('.field-box');
-  addBackupField(playerBox?.parentElement || document.querySelector('.account-section'),
-    'tokocv2BackupPlayerId','ID / nomor','Masukkan ID atau nomor alternatif');
-  addBackupField(digitalBox?.parentElement || $('digitalTargetSection'),
-    'tokocv2BackupDigitalTarget','nomor tujuan','Masukkan nomor tujuan alternatif');
-
-  function getSelectedSku(){
-    const select = $('productSelect');
-    const idx = select && select.value !== '' ? Number(select.value) : -1;
-    const products = (typeof digiflazzProducts !== 'undefined' && Array.isArray(digiflazzProducts)) ? digiflazzProducts : [];
-    const product = Number.isInteger(idx) ? products[idx] : null;
-    return product ? safe(product.buyer_sku_code) : '';
-  }
-  function isOpen(){
-    return !topup.hidden && getComputedStyle(topup).display !== 'none';
-  }
-  function saveDraft(){
-    if(restoring || !isOpen()) return;
-    const game = safe($('selectedGame')?.value);
-    if(!game) return;
-    let digital = false, category = '', brand = '';
-    try {
-      digital = Boolean(isDigitalMode);
-      category = safe(activeDigitalCategory);
-      brand = safe(activeDigitalBrand);
-    } catch(e) {}
-    const checkoutStarted = Boolean(window.__tokocv2CheckoutBusy);
-    const draft = {
-      version:2, savedAt:Date.now(), game, digital, category, brand,
-      playerId:safe($('playerId')?.value),
-      playerServer:safe($('playerServer')?.value),
-      digitalTarget:safe($('digitalTarget')?.value),
-      digitalZone:safe($('digitalZone')?.value),
-      backupPlayerId:safe($('tokocv2BackupPlayerId')?.value),
-      backupDigitalTarget:safe($('tokocv2BackupDigitalTarget')?.value),
-      backupPlayerOpen:Boolean($('tokocv2BackupPlayerId')?.closest('.tokocv2-backup-field')?.querySelector('div:not([hidden])')),
-      backupDigitalOpen:Boolean($('tokocv2BackupDigitalTarget')?.closest('.tokocv2-backup-field')?.querySelector('div:not([hidden])')),
-      discountCode:safe($('discountCode')?.value),
-      sku:getSelectedSku(),
-      scrollY:window.scrollY,
-      checkoutStarted
-    };
-    try { sessionStorage.setItem(STORE_KEY,JSON.stringify(draft)); } catch(e) {}
-  }
-
-  function restoreBackup(id,value,open){
-    const input=$(id);
-    const field=input?.parentElement;
-    const wrap=input?.closest('.tokocv2-backup-field');
-    if(!input || !wrap) return;
-    input.value=safe(value);
-    if(open || value){
-      field.hidden=false;
-      const btn=wrap.querySelector('button');
-      if(btn){btn.setAttribute('aria-expanded','true');btn.textContent='− Sembunyikan '+(id.includes('Player')?'ID / nomor':'nomor tujuan')+' cadangan (opsional)';}
-    }
-  }
-
-  function restoreDraft(){
-    let draft;
-    try { draft=JSON.parse(sessionStorage.getItem(STORE_KEY)||'null'); } catch(e) {}
-    if(!draft || draft.version!==2 || Date.now()-Number(draft.savedAt||0)>6*60*60*1000) return;
-    if(!draft.game) return;
-    restoring=true;
-    try {
-      if(draft.digital && typeof openDigitalCategory==='function'){
-        openDigitalCategory(draft.category || draft.game,draft.brand || '');
-      } else if(typeof choose==='function'){
-        choose(draft.game);
-      } else {
-        restoring=false; return;
-      }
-      const restoreFields=()=>{
-        if(!isOpen()) return false;
-        if(draft.playerId && $('playerId')) $('playerId').value=draft.playerId;
-        if(draft.playerServer && $('playerServer')) $('playerServer').value=draft.playerServer;
-        if(draft.digitalTarget && $('digitalTarget')) $('digitalTarget').value=draft.digitalTarget;
-        if(draft.digitalZone && $('digitalZone')) $('digitalZone').value=draft.digitalZone;
-        if($('discountCode')) $('discountCode').value=draft.discountCode || '';
-        restoreBackup('tokocv2BackupPlayerId',draft.backupPlayerId,draft.backupPlayerOpen);
-        restoreBackup('tokocv2BackupDigitalTarget',draft.backupDigitalTarget,draft.backupDigitalOpen);
-        const products = (typeof digiflazzProducts !== 'undefined' && Array.isArray(digiflazzProducts)) ? digiflazzProducts : [];
-        if(draft.sku && products.length){
-          const index=products.findIndex(p=>safe(p.buyer_sku_code)===draft.sku);
-          if(index>=0 && $('productSelect')){
-            $('productSelect').value=String(index);
-            document.querySelectorAll('.category-products .product-card').forEach(card=>card.classList.remove('active'));
-            const cards=[...document.querySelectorAll('.category-products .product-card')];
-            const product=products[index];
-            const matching=cards.find(card=>card.textContent.includes(safe(product.product_name)));
-            if(matching) matching.classList.add('active');
-            document.dispatchEvent(new CustomEvent('tokocv2:draft-product-restored',{detail:{sku:draft.sku,index}}));
-          }
-        }
-        if(draft.checkoutStarted){
-          const button=$('tokocv2ContinuePayment');
-          if(button){button.disabled=true;button.textContent='Periksa pesanan sebelumnya';}
-          const note=$('tokocv2SelectedPaymentNote');
-          if(note) note.textContent='Checkout sebelumnya sempat dimulai. Periksa status pesanan atau hubungi admin sebelum mencoba pembayaran lagi.';
-        }
-        window.scrollTo({top:Math.max(0,Number(draft.scrollY)||0),behavior:'auto'});
-        restoring=false;
-        return true;
-      };
-      let tries=0;
-      const attempt=()=>{
-        if(restoreFields()) return;
-        if(++tries<40) restoreTimer=setTimeout(attempt,350);
-        else restoring=false;
-      };
-      setTimeout(attempt,180);
-    } catch(error){
-      console.warn('TOKOCV2 draft restore:',error);
-      restoring=false;
-    }
-  }
-
-  document.addEventListener('input',e=>{
-    if(e.target && (form.contains(e.target))) saveDraft();
-  },true);
-  document.addEventListener('change',e=>{
-    if(e.target && form.contains(e.target)) saveDraft();
-  },true);
-  document.addEventListener('click',e=>{
-    if(e.target?.closest('.product-card')) setTimeout(saveDraft,80);
-  },true);
-  window.addEventListener('pagehide',saveDraft);
-  window.addEventListener('beforeunload',saveDraft);
-
-  // Simpan saat tombol pembayaran mulai ditekan; setelah reload, jangan kirim
-  // order kedua secara otomatis.
-  const checkoutButton=$('tokocv2ContinuePayment');
-  if(checkoutButton) checkoutButton.addEventListener('click',()=>setTimeout(saveDraft,0),true);
-  const orderButton=form.querySelector('[type="submit"]');
-  if(orderButton) orderButton.addEventListener('click',()=>setTimeout(saveDraft,0),true);
-
-  // Keluar secara sengaja melalui navigasi Back menghapus draft agar transaksi
-  // lama tidak terbuka kembali ketika pelanggan memilih game lain.
-  if(typeof window.backToGames==='function'){
-    const originalBack=window.backToGames;
-    window.backToGames=function(){
-      try{sessionStorage.removeItem(STORE_KEY);}catch(e){}
-      return originalBack.apply(this,arguments);
-    };
-  }
-
-  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',restoreDraft,{once:true});
-  else setTimeout(restoreDraft,80);
-})();
-</script>
 </body>
 </html>
 <style id="tokocv2-banner-only-clean-final-20261204">
