@@ -3498,51 +3498,6 @@ html body .panel .product-card.active {
 }
 </style>
 
-
-<style id="tokocv2-floating-product-safe-position-fix">
-/* Fix: panel mengambang tidak tenggelam/terpotong di area navigasi bawah HP. */
-#tokocv2FloatingProduct{
-  box-sizing:border-box!important;
-  bottom:calc(30px + env(safe-area-inset-bottom, 0px))!important;
-  width:min(680px, calc(100% - 18px))!important;
-  max-height:calc(100dvh - 54px - env(safe-area-inset-bottom, 0px))!important;
-  z-index:2147483000!important;
-  padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px))!important;
-  overflow:hidden!important;
-}
-#tokocv2FloatingProduct *{box-sizing:border-box}
-#tokocv2FloatingProduct:not(.is-expanded){
-  max-height:205px!important;
-}
-#tokocv2FloatingProduct.is-expanded{
-  max-height:calc(100dvh - 54px - env(safe-area-inset-bottom, 0px))!important;
-}
-#tokocv2FloatingProduct .tfp-cta,
-#tokocv2FloatingProduct #tokocv2ContinuePayment,
-#tokocv2FloatingProduct .tfp-expand-button{
-  flex-shrink:0!important;
-  margin-bottom:2px!important;
-}
-@media(max-width:480px){
-  #tokocv2FloatingProduct{
-    bottom:calc(34px + env(safe-area-inset-bottom, 0px))!important;
-    width:calc(100% - 16px)!important;
-    border-radius:24px 24px 20px 20px!important;
-    box-shadow:0 14px 38px rgba(30,18,48,.24),0 0 0 1px rgba(255,255,255,.9)!important;
-  }
-  #tokocv2FloatingProduct:not(.is-expanded){max-height:205px!important}
-  #tokocv2FloatingProduct.is-expanded{
-    max-height:calc(100dvh - 62px - env(safe-area-inset-bottom, 0px))!important;
-  }
-}
-@media(max-height:620px){
-  #tokocv2FloatingProduct.is-expanded{
-    max-height:calc(100dvh - 46px - env(safe-area-inset-bottom, 0px))!important;
-  }
-  #tokocv2FloatingProduct .tfp-methods-scroll{max-height:26dvh!important}
-}
-</style>
-
 </head>
 <body>
 
@@ -7132,6 +7087,28 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     #tokocv2FloatingProduct .tfp-expand-button{min-height:47px;font-size:14px}
   }
 </style>
+<style id="tokocv2-floating-target-assist-style">
+  #tokocv2FloatingProduct .tfp-target-assist{
+    padding:11px 12px;border:1px solid #e6def1;border-radius:13px;
+    background:#fbf9ff;display:flex;flex-direction:column;gap:9px;flex:0 0 auto;
+  }
+  #tokocv2FloatingProduct .tfp-target-assist[hidden],
+  #tokocv2FloatingProduct .tfp-assist-field[hidden]{display:none!important}
+  #tokocv2FloatingProduct .tfp-target-assist-title{
+    color:#4e2b83;font-size:12px;font-weight:850;letter-spacing:.2px;
+  }
+  #tokocv2FloatingProduct .tfp-assist-field{display:flex;flex-direction:column;gap:5px;min-width:0}
+  #tokocv2FloatingProduct .tfp-assist-field label{font-size:11px;font-weight:800;color:#51465d}
+  #tokocv2FloatingProduct .tfp-assist-field input{
+    width:100%;min-height:43px;box-sizing:border-box;border:1px solid #dcd5e6;
+    border-radius:9px;background:#fff;padding:10px 12px;color:#292333;
+    font:inherit;font-size:14px;outline:none;
+  }
+  #tokocv2FloatingProduct .tfp-assist-field input:focus{
+    border-color:#7650df;box-shadow:0 0 0 3px rgba(118,80,223,.12);
+  }
+  #tokocv2FloatingProduct .tfp-assist-field small{font-size:10px;line-height:1.35;color:#81788b}
+</style>
 
 <section id="tokocv2FloatingProduct" aria-live="polite" aria-label="Ringkasan produk dan pilihan pembayaran">
   <div class="tfp-handle" id="tokocv2FloatingHandle" role="button" tabindex="0" aria-label="Buka atau ciutkan pilihan pembayaran" aria-expanded="false"></div>
@@ -7154,6 +7131,18 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     <span class="tfp-expand-chevron" aria-hidden="true">⌃</span>
   </button>
   <div class="tfp-expanded-content" id="tokocv2FloatingExpandedContent" hidden>
+    <div class="tfp-target-assist" id="tokocv2FloatingTargetAssist" hidden>
+      <div class="tfp-target-assist-title">Lengkapi data tujuan</div>
+      <div class="tfp-assist-field">
+        <label id="tokocv2FloatingTargetLabel" for="tokocv2FloatingTargetInput">User ID</label>
+        <input id="tokocv2FloatingTargetInput" type="text" autocomplete="off" inputmode="numeric" placeholder="Masukkan User ID"/>
+        <small id="tokocv2FloatingTargetHint">Masukkan ID pemain yang benar.</small>
+      </div>
+      <div class="tfp-assist-field" hidden>
+        <label for="tokocv2FloatingZoneInput">Zone ID</label>
+        <input id="tokocv2FloatingZoneInput" type="text" autocomplete="off" inputmode="numeric" placeholder="Masukkan Zone ID"/>
+      </div>
+    </div>
     <div class="tfp-method-heading">PILIH METODE PEMBAYARAN</div>
     <div class="tfp-methods-scroll" id="tokocv2FloatingMethodsScroll">
       <div id="tokocv2FloatingMethodsMount"></div>
@@ -7188,6 +7177,7 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     const handle=document.getElementById('tokocv2FloatingHandle');
     if(handle)handle.setAttribute('aria-expanded',String(open));
     if(preview)preview.hidden=open;
+    if(open)refreshFloatingTargetAssist();
   }
   setExpanded(false);
   expandButton.addEventListener('click',function(){
@@ -7253,10 +7243,78 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     const price=card.querySelector('.product-price')?.textContent?.trim()||'';
     nameEl.textContent=name;
     priceEl.textContent=price;
+    refreshFloatingTargetAssist();
     setExpanded(false);
     bar.classList.add('is-visible');
     document.body.classList.add('tokocv2-has-floating-product');
   }
+
+  // Kolom bantuan ID/nomor di panel mengambang. Nilai selalu disinkronkan
+  // ke input asli agar payload checkout dan validasi lama tetap digunakan.
+  const assist=document.getElementById('tokocv2FloatingTargetAssist');
+  const assistTarget=document.getElementById('tokocv2FloatingTargetInput');
+  const assistZone=document.getElementById('tokocv2FloatingZoneInput');
+  const assistTargetLabel=document.getElementById('tokocv2FloatingTargetLabel');
+  const assistTargetHint=document.getElementById('tokocv2FloatingTargetHint');
+  let assistEditing=false;
+  function currentTarget(){
+    return document.getElementById(window.isDigitalMode?'digitalTarget':'playerId');
+  }
+  function currentZone(){
+    return document.getElementById(window.isDigitalMode?'digitalZone':'playerServer');
+  }
+  function refreshFloatingTargetAssist(){
+    if(!assist || !assistTarget)return;
+    const target=currentTarget();
+    const zone=currentZone();
+    const missingTarget=!target || !target.value.trim();
+    const missingZone=Boolean(zone && zone.required && !zone.value.trim());
+    const visible=missingTarget || missingZone || assistEditing;
+    assist.hidden=!visible;
+    if(!visible)return;
+    const digital=Boolean(window.isDigitalMode);
+    if(assistTargetLabel)assistTargetLabel.textContent=digital?'Nomor tujuan':'User ID';
+    if(assistTargetHint)assistTargetHint.textContent=digital?'Masukkan nomor HP atau nomor tujuan produk.':'Masukkan ID pemain yang benar.';
+    assistTarget.placeholder=digital?'Masukkan nomor / tujuan':'Masukkan User ID';
+    assistTarget.value=target?.value||'';
+    if(assistZone){
+      assistZone.closest('.tfp-assist-field').hidden=!missingZone;
+      assistZone.value=zone?.value||'';
+    }
+  }
+  function showFloatingTargetAssist(){
+    if(!bar.classList.contains('is-visible'))bar.classList.add('is-visible');
+    document.body.classList.add('tokocv2-has-floating-product');
+    setExpanded(true);
+    refreshFloatingTargetAssist();
+    const target=currentTarget();
+    const zone=currentZone();
+    const focusField=(!target || !target.value.trim())?assistTarget:assistZone;
+    window.setTimeout(()=>focusField?.focus({preventScroll:true}),120);
+  }
+  window.tokocv2ShowFloatingTargetAssist=showFloatingTargetAssist;
+  function bindAssistInput(assistInput, sourceGetter){
+    if(!assistInput)return;
+    assistInput.addEventListener('input',function(){
+      const source=sourceGetter();
+      if(!source)return;
+      source.value=assistInput.value;
+      source.dispatchEvent(new Event('input',{bubbles:true}));
+      source.dispatchEvent(new Event('change',{bubbles:true}));
+      refreshFloatingTargetAssist();
+    });
+  }
+  bindAssistInput(assistTarget,currentTarget);
+  bindAssistInput(assistZone,currentZone);
+  [assistTarget,assistZone].forEach(input=>{
+    input?.addEventListener('focus',()=>{assistEditing=true;refreshFloatingTargetAssist()});
+    input?.addEventListener('blur',()=>{assistEditing=false;refreshFloatingTargetAssist()});
+  });
+  ['playerId','playerServer','digitalTarget','digitalZone'].forEach(id=>{
+    const source=document.getElementById(id);
+    source?.addEventListener('input',refreshFloatingTargetAssist);
+    source?.addEventListener('change',refreshFloatingTargetAssist);
+  });
 
   // Kartu produk dibuat dinamis. Tampilkan panel tanpa menggulir halaman.
   document.addEventListener('click',function(event){
@@ -7293,13 +7351,20 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     const digital=Boolean(window.isDigitalMode);
     const target=document.getElementById(digital?'digitalTarget':'playerId');
     if(!target || !target.value.trim()){
-      tokocv2ShowFieldError(digital?'digitalTarget':'playerId',
-        digital?'Masukkan nomor atau tujuan produk terlebih dahulu.':'Masukkan ID pemain terlebih dahulu.');
-      target?.focus();return;
+      if(typeof window.tokocv2ShowFloatingTargetAssist==='function'){
+        window.tokocv2ShowFloatingTargetAssist();
+      }else{
+        tokocv2ShowFieldError(digital?'digitalTarget':'playerId',
+          digital?'Masukkan nomor atau tujuan produk terlebih dahulu.':'Masukkan ID pemain terlebih dahulu.');
+        target?.focus();return;
+      }
+      return;
     }
     const zone=document.getElementById(digital?'digitalZone':'playerServer');
     if(zone?.required && !zone.value.trim()){
-      alert('Masukkan Zone ID terlebih dahulu.');zone.focus();return;
+      if(typeof window.tokocv2ShowFloatingTargetAssist==='function')window.tokocv2ShowFloatingTargetAssist();
+      else{alert('Masukkan Zone ID terlebih dahulu.');zone.focus();}
+      return;
     }
     const label=button.querySelector('.tokocv2-pay-button-label');
     button.disabled=true;
@@ -13768,6 +13833,27 @@ html body .category-products .product-visual .tokocv2-valorant-points-product-im
 })();
 </script>
 
+
+<style id="tokocv2-floating-panel-bottom-flush-v1">
+/* TOKOCV2: panel checkout menempel ke batas bawah viewport, tanpa celah kosong. */
+#tokocv2FloatingProduct{
+  bottom:0 !important;
+  padding-bottom:calc(10px + env(safe-area-inset-bottom,0px)) !important;
+  border-bottom-left-radius:0 !important;
+  border-bottom-right-radius:0 !important;
+  margin-bottom:0 !important;
+}
+@media (max-width:700px){
+  #tokocv2FloatingProduct{
+    bottom:0 !important;
+    width:calc(100% - 16px) !important;
+    max-width:none !important;
+  }
+}
+@media (min-width:701px){
+  #tokocv2FloatingProduct{bottom:0 !important;}
+}
+</style>
 </body>
 </html>
 <style id="tokocv2-banner-only-clean-final-20261204">
