@@ -7138,6 +7138,7 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
         <strong id="tokocv2FloatingTargetGameName">Data akun / nomor tujuan</strong>
         <small id="tokocv2FloatingTargetGameMeta">Pastikan data sesuai akun penerima.</small>
       </div>
+      <button type="button" id="tokocv2FloatingTargetClose" class="tfp-assist-close" aria-label="Tutup bantuan pengisian ID" title="Tutup">×</button>
     </div>
     <div class="tfp-assist-field" id="tokocv2FloatingTargetField">
       <label id="tokocv2FloatingTargetLabel" for="tokocv2FloatingTargetInput">User ID</label>
@@ -7201,8 +7202,18 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     border-radius:10px;border:1px solid #eee8f3;background:#fff;
   }
   #tokocv2FloatingProduct .tfp-assist-product-copy{
-    min-width:0;display:flex;flex-direction:column;gap:3px;
+    min-width:0;display:flex;flex:1;flex-direction:column;gap:3px;
   }
+  #tokocv2FloatingProduct .tfp-assist-close{
+    width:30px;height:30px;flex:0 0 30px;display:grid;place-items:center;
+    border:1px solid #e9e3ef;border-radius:50%;background:#f7f4fb;
+    color:#5b368e;font:700 22px/1 Arial,sans-serif;cursor:pointer;
+    padding:0;touch-action:manipulation;
+  }
+  #tokocv2FloatingProduct .tfp-assist-close:focus-visible{
+    outline:3px solid rgba(118,80,223,.25);outline-offset:2px;
+  }
+  #tokocv2FloatingProduct .tfp-assist-close:active{transform:scale(.94)}
   #tokocv2FloatingProduct .tfp-assist-product-copy strong{
     color:#30243b;font-size:13px;line-height:1.25;font-weight:850;
     overflow-wrap:anywhere;
@@ -7364,9 +7375,12 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
   const assistGameIcon=document.getElementById('tokocv2FloatingTargetGameIcon');
   const assistGameName=document.getElementById('tokocv2FloatingTargetGameName');
   const assistGameMeta=document.getElementById('tokocv2FloatingTargetGameMeta');
+  const assistClose=document.getElementById('tokocv2FloatingTargetClose');
   let assistEditing=false;
   // Bantuan ID hanya boleh dibuka setelah pelanggan menekan tombol pembayaran.
   let assistRequested=false;
+  // Pelanggan boleh menutup kartu bantuan agar mengisi formulir asli di atas.
+  let assistDismissed=false;
   function currentTarget(){
     return document.getElementById(window.isDigitalMode?'digitalTarget':'playerId');
   }
@@ -7384,9 +7398,10 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     // setelah validasi tombol pembayaran meminta pelanggan melengkapi data.
     if(assistRequested && !stillMissing){
       assistRequested=false;
+      assistDismissed=false;
       assistEditing=false;
     }
-    const visible=assistRequested && stillMissing;
+    const visible=assistRequested && !assistDismissed && stillMissing;
     assist.hidden=!visible;
     if(!visible)return;
     const digital=Boolean(window.isDigitalMode);
@@ -7425,6 +7440,7 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
   }
   function showFloatingTargetAssist(){
     assistRequested=true;
+    assistDismissed=false;
     if(!bar.classList.contains('is-visible'))bar.classList.add('is-visible');
     document.body.classList.add('tokocv2-has-floating-product');
     setExpanded(true);
@@ -7435,6 +7451,21 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     window.setTimeout(()=>focusField?.focus({preventScroll:true}),120);
   }
   window.tokocv2ShowFloatingTargetAssist=showFloatingTargetAssist;
+  if(assistClose){
+    assistClose.addEventListener('click',function(event){
+      event.preventDefault();
+      event.stopPropagation();
+      assistDismissed=true;
+      if(assist)assist.hidden=true;
+      // Fokus dikembalikan ke formulir asli agar pelanggan bisa mengisi di atas.
+      const target=currentTarget();
+      const zone=currentZone();
+      const originalField=(!target || !target.value.trim())?target:zone;
+      if(originalField){
+        try{originalField.focus({preventScroll:false});}catch(_){originalField.focus();}
+      }
+    });
+  }
   function bindAssistInput(assistInput, sourceGetter){
     if(!assistInput)return;
     assistInput.addEventListener('input',function(){
@@ -13994,6 +14025,68 @@ html body .category-products .product-visual .tokocv2-valorant-points-product-im
 }
 @media (min-width:701px){
   #tokocv2FloatingProduct{bottom:0 !important;}
+}
+</style>
+
+<style id="tokocv2-account-card-compact-neat-v1">
+/* Compact but still comfortable account form: reduce excess vertical space. */
+@media (max-width: 600px) {
+  html body #topupPage #orderForm .account-section {
+    padding: 11px 12px !important;
+    border-radius: 14px !important;
+    gap: 0 !important;
+  }
+  html body #topupPage #orderForm .account-section .section-number {
+    width: 27px !important;
+    height: 27px !important;
+    min-width: 27px !important;
+    min-height: 27px !important;
+    margin: 0 0 7px !important;
+    border-radius: 8px !important;
+    font-size: 11px !important;
+  }
+  html body #topupPage #orderForm .account-section h2 {
+    margin: 0 0 7px !important;
+    font-size: 15px !important;
+    line-height: 1.25 !important;
+  }
+  html body #topupPage #orderForm .account-section .field-box {
+    min-height: 0 !important;
+    margin: 6px 0 !important;
+    padding: 6px 9px !important;
+    border-radius: 10px !important;
+  }
+  html body #topupPage #orderForm .account-section .field-box label {
+    margin: 0 0 2px !important;
+    font-size: 10px !important;
+    line-height: 1.25 !important;
+  }
+  html body #topupPage #orderForm .account-section .field-box input {
+    min-height: 29px !important;
+    padding: 3px 0 !important;
+    font-size: 14px !important;
+    line-height: 1.3 !important;
+  }
+  html body #topupPage #orderForm .account-section .field-help {
+    margin: 5px 0 0 !important;
+    font-size: 10px !important;
+    line-height: 1.35 !important;
+  }
+  /* Keep the digital-product destination field visually consistent. */
+  html body #topupPage #digitalTargetSection {
+    padding: 11px 12px !important;
+    border-radius: 14px !important;
+  }
+  html body #topupPage #digitalTargetSection .field-box {
+    margin: 6px 0 !important;
+    padding: 6px 9px !important;
+    border-radius: 10px !important;
+  }
+  html body #topupPage #digitalTargetSection #digitalTarget {
+    min-height: 29px !important;
+    padding: 3px 0 !important;
+    font-size: 14px !important;
+  }
 }
 </style>
 </body>
