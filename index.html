@@ -3498,6 +3498,51 @@ html body .panel .product-card.active {
 }
 </style>
 
+
+<style id="tokocv2-floating-product-safe-position-fix">
+/* Fix: panel mengambang tidak tenggelam/terpotong di area navigasi bawah HP. */
+#tokocv2FloatingProduct{
+  box-sizing:border-box!important;
+  bottom:calc(30px + env(safe-area-inset-bottom, 0px))!important;
+  width:min(680px, calc(100% - 18px))!important;
+  max-height:calc(100dvh - 54px - env(safe-area-inset-bottom, 0px))!important;
+  z-index:2147483000!important;
+  padding-bottom:calc(14px + env(safe-area-inset-bottom, 0px))!important;
+  overflow:hidden!important;
+}
+#tokocv2FloatingProduct *{box-sizing:border-box}
+#tokocv2FloatingProduct:not(.is-expanded){
+  max-height:205px!important;
+}
+#tokocv2FloatingProduct.is-expanded{
+  max-height:calc(100dvh - 54px - env(safe-area-inset-bottom, 0px))!important;
+}
+#tokocv2FloatingProduct .tfp-cta,
+#tokocv2FloatingProduct #tokocv2ContinuePayment,
+#tokocv2FloatingProduct .tfp-expand-button{
+  flex-shrink:0!important;
+  margin-bottom:2px!important;
+}
+@media(max-width:480px){
+  #tokocv2FloatingProduct{
+    bottom:calc(34px + env(safe-area-inset-bottom, 0px))!important;
+    width:calc(100% - 16px)!important;
+    border-radius:24px 24px 20px 20px!important;
+    box-shadow:0 14px 38px rgba(30,18,48,.24),0 0 0 1px rgba(255,255,255,.9)!important;
+  }
+  #tokocv2FloatingProduct:not(.is-expanded){max-height:205px!important}
+  #tokocv2FloatingProduct.is-expanded{
+    max-height:calc(100dvh - 62px - env(safe-area-inset-bottom, 0px))!important;
+  }
+}
+@media(max-height:620px){
+  #tokocv2FloatingProduct.is-expanded{
+    max-height:calc(100dvh - 46px - env(safe-area-inset-bottom, 0px))!important;
+  }
+  #tokocv2FloatingProduct .tfp-methods-scroll{max-height:26dvh!important}
+}
+</style>
+
 </head>
 <body>
 
