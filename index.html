@@ -7120,13 +7120,13 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     </div>
     <span class="tfp-price" id="tokocv2FloatingProductPrice">Rp 0</span>
   </div>
-  <div class="tfp-method-preview" id="tokocv2FloatingMethodPreview" aria-label="Contoh metode pembayaran">
+  <div class="tfp-method-preview" id="tokocv2FloatingMethodPreview" aria-label="Contoh metode pembayaran" hidden>
     <span class="tfp-preview-chip tfp-gopay">GoPay</span>
     <span class="tfp-preview-chip tfp-dana">DANA</span>
     <span class="tfp-preview-chip tfp-qris">QRIS</span>
     <span class="tfp-preview-more">+ metode lainnya</span>
   </div>
-  <button type="button" class="tfp-expand-button" id="tokocv2FloatingExpandButton" aria-expanded="false">
+  <button type="button" class="tfp-expand-button" id="tokocv2FloatingExpandButton" aria-expanded="true" hidden>
     <span class="tfp-expand-label">Pilih pembayaran</span>
     <span class="tfp-expand-chevron" aria-hidden="true">⌃</span>
   </button>
@@ -7150,7 +7150,7 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
       <small id="tokocv2FloatingZoneHint">Masukkan data tambahan jika diminta.</small>
     </div>
   </div>
-  <div class="tfp-expanded-content" id="tokocv2FloatingExpandedContent" hidden>
+  <div class="tfp-expanded-content" id="tokocv2FloatingExpandedContent">
     <div class="tfp-method-heading">PILIH METODE PEMBAYARAN</div>
     <div class="tfp-methods-scroll" id="tokocv2FloatingMethodsScroll">
       <div id="tokocv2FloatingMethodsMount"></div>
@@ -7219,6 +7219,42 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     #tokocv2FloatingProduct .tfp-assist-product img{width:38px;height:38px;flex-basis:38px}
   }
 </style>
+<style id="tokocv2-floating-payment-clean-compact-v3">
+  /* Tampilan lebih ringkas: metode langsung terlihat tanpa tombol toggle ungu. */
+  #tokocv2FloatingProduct{
+    max-height:min(68dvh,590px)!important;
+    gap:7px!important;
+    padding:9px 11px calc(9px + env(safe-area-inset-bottom,0px))!important;
+    border-radius:21px!important;
+  }
+  #tokocv2FloatingProduct .tfp-method-preview,
+  #tokocv2FloatingProduct .tfp-expand-button{display:none!important}
+  #tokocv2FloatingProduct .tfp-handle{height:15px;min-height:15px}
+  #tokocv2FloatingProduct .tfp-top{gap:8px}
+  #tokocv2FloatingProduct .tfp-label{font-size:9px}
+  #tokocv2FloatingProduct .tfp-name{font-size:14px}
+  #tokocv2FloatingProduct .tfp-price{font-size:20px}
+  #tokocv2FloatingProduct .tfp-tax{font-size:10px}
+  #tokocv2FloatingProduct .tfp-expanded-content{
+    display:flex!important;min-height:0;gap:7px!important;overflow:hidden!important;
+  }
+  #tokocv2FloatingProduct .tfp-method-heading{padding-top:1px;font-size:9px}
+  #tokocv2FloatingProduct .tfp-methods-scroll{
+    min-height:65px;max-height:27dvh!important;padding:5px!important;
+    border-radius:11px;
+  }
+  #tokocv2FloatingProduct .tfp-selected-note{font-size:10px;line-height:1.25}
+  #tokocv2FloatingProduct #tokocv2ContinuePayment{min-height:46px;padding:10px 14px;font-size:14px}
+  #tokocv2FloatingProduct.is-expanded{max-height:min(68dvh,590px)!important}
+  #tokocv2FloatingProduct.is-expanded .tfp-methods-scroll{max-height:27dvh!important}
+  body.tokocv2-has-floating-product{padding-bottom:90px!important}
+  @media(max-width:380px){
+    #tokocv2FloatingProduct{width:calc(100% - 12px);max-height:64dvh!important;padding:8px 9px calc(8px + env(safe-area-inset-bottom,0px))!important;gap:6px!important}
+    #tokocv2FloatingProduct .tfp-price{font-size:19px}
+    #tokocv2FloatingProduct .tfp-methods-scroll{max-height:24dvh!important;min-height:58px}
+    #tokocv2FloatingProduct #tokocv2ContinuePayment{min-height:44px;font-size:13px}
+  }
+</style>
 <script id="tokocv2-floating-selected-product-script">
 (function(){
   'use strict';
@@ -7234,16 +7270,15 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
   if(!bar || !nameEl || !priceEl || !methodsMount || !checkoutMount || !topupPage || !expandedContent || !expandButton)return;
 
   function setExpanded(open){
-    expandedContent.hidden=!open;
-    bar.classList.toggle('is-expanded',open);
-    expandButton.setAttribute('aria-expanded',String(open));
-    expandButton.querySelector('.tfp-expand-label').textContent='Pilih metode pembayaran';
-    expandButton.setAttribute('aria-label',open?'Ciutkan daftar metode pembayaran':'Pilih metode pembayaran');
-    expandButton.querySelector('.tfp-expand-chevron').textContent=open?'⌄':'⌃';
+    // Daftar metode pembayaran selalu terlihat di panel; tombol ungu toggle
+    // dihilangkan agar pelanggan tidak perlu menekan dua kali.
+    expandedContent.hidden=false;
+    bar.classList.add('is-expanded');
+    expandButton.hidden=true;
+    expandButton.setAttribute('aria-expanded','true');
     const handle=document.getElementById('tokocv2FloatingHandle');
-    if(handle)handle.setAttribute('aria-expanded',String(open));
-    if(preview)preview.hidden=open;
-    if(open)refreshFloatingTargetAssist();
+    if(handle)handle.setAttribute('aria-expanded','true');
+    if(preview)preview.hidden=true;
   }
   setExpanded(false);
   expandButton.addEventListener('click',function(){
