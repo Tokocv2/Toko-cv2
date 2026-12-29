@@ -4570,8 +4570,21 @@ function selectTokocv2PaymentMethod(method, button){
   if(!tokocv2ActivePaymentMethods.includes(method) || button?.disabled) return;
   tokocv2SelectedPaymentMethod = method;
   document.querySelectorAll('#tokocv2PaymentMethodsPreview .tokocv2-method-card').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.method===method)));
+
+  // Semua kategori pembayaran tetap terbuka setelah metode dipilih.
+  document.querySelectorAll('#tokocv2PaymentMethodsPreview details.tokocv2-payment-category').forEach(details=>{
+    details.open = true;
+  });
+
   const note=document.getElementById('tokocv2SelectedPaymentNote');
-  if(note) note.textContent='Metode dipilih: '+(button?.dataset.label || method)+'. Tekan Lengkapi Form untuk melanjutkan.';
+  if(note) note.textContent='Metode dipilih: '+(button?.dataset.label || method)+'. Lanjutkan ke tombol pembayaran di bawah.';
+
+  // Tunggu layout selesai diperbarui, lalu arahkan pelanggan ke tombol checkout.
+  window.setTimeout(()=>{
+    const continueButton=document.getElementById('tokocv2ContinuePayment');
+    if(!continueButton || continueButton.disabled || continueButton.hidden) return;
+    continueButton.scrollIntoView({behavior:'smooth',block:'center',inline:'nearest'});
+  },180);
 }
 async function loadTokocv2PaymentMethods(){
   const root=document.getElementById('tokocv2PaymentMethodsPreview');
@@ -4589,7 +4602,7 @@ async function loadTokocv2PaymentMethods(){
     TOKOCV2_PAYMENT_CHANNEL_CATALOG.forEach(group=>{
       const details=document.createElement('details');
       details.className='tokocv2-payment-category';
-      if(group.group==='E-Wallet') details.open=true;
+      details.open=true; // Semua kategori ditampilkan terbuka sejak awal.
       const summary=document.createElement('summary');
       summary.className='tokocv2-payment-category-summary';
       const heading=document.createElement('span');
@@ -14816,164 +14829,95 @@ html body #topupPage #productCategories .category-products > .product-grid > .pr
 }
 </style>
 
-<!-- TOKOCV2: payment categories stay open + auto-scroll after method selection -->
-<style id="tokocv2-payment-open-and-autoscroll-final">
-/* Override legacy accordion/grid rules: keep every payment category visible. */
-html body #topupPage .payment-method-groups{
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:stretch!important;
-  gap:10px!important;
-}
-html body #topupPage .payment-method-group,
-html body #topupPage .payment-accordion-group,
-html body #topupPage .payment-method-category,
-html body #topupPage .payment-accordion details{
-  display:block!important;
-  min-width:0!important;
-  height:auto!important;
-  max-height:none!important;
-  overflow:visible!important;
-}
-html body #topupPage .payment-accordion-trigger,
-html body #topupPage .payment-accordion summary,
-html body #topupPage .payment-method-group > button{
-  display:flex!important;
-  visibility:visible!important;
-  width:100%!important;
-}
-html body #topupPage .payment-accordion-panel,
-html body #topupPage .payment-accordion-panel[hidden],
-html body #topupPage .payment-method-grid,
-html body #topupPage .payment-accordion details > :not(summary){
-  display:grid!important;
-  grid-template-columns:repeat(2,minmax(0,1fr))!important;
-  gap:8px!important;
-  height:auto!important;
-  max-height:none!important;
-  overflow:visible!important;
-  visibility:visible!important;
-}
-html body #topupPage .payment-accordion-panel[hidden]{
-  /* Deliberately override the hidden attribute so all categories remain expanded. */
-  display:grid!important;
-}
-html body #topupPage .payment-method-category h3{
-  display:block!important;
-  visibility:visible!important;
-}
-html body #topupPage .confirm-order,
-html body #topupPage #tokocv2ContinuePayment{
-  scroll-margin-top:18px!important;
-}
-@media(max-width:380px){
-  html body #topupPage .payment-accordion-panel,
-  html body #topupPage .payment-accordion-panel[hidden],
-  html body #topupPage .payment-method-grid{
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    gap:6px!important;
+<!-- TOKOCV2 FIX: target selector sesuai komponen metode pembayaran yang benar-benar dirender -->
+<style id="tokocv2-payment-open-autoscroll-fix">
+  /* Komponen aktual dibangun oleh loadTokocv2PaymentMethods():
+     details.tokocv2-payment-category > summary + .tokocv2-payment-category-grid */
+  html body #topupPage #tokocv2PaymentMethodsPreview{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    gap:10px!important;
+    width:100%!important;
   }
-}
+  html body #topupPage #tokocv2PaymentMethodsPreview details.tokocv2-payment-category{
+    display:block!important;
+    width:100%!important;
+    height:auto!important;
+    max-height:none!important;
+    overflow:visible!important;
+    border:1px solid #ded8e8!important;
+    border-radius:10px!important;
+    background:#fff!important;
+  }
+  html body #topupPage #tokocv2PaymentMethodsPreview details.tokocv2-payment-category > summary.tokocv2-payment-category-summary{
+    display:flex!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    width:100%!important;
+    min-height:48px!important;
+    padding:11px 13px!important;
+    color:#292238!important;
+    background:#fff!important;
+    font-weight:800!important;
+    cursor:default!important;
+    pointer-events:none!important;
+    list-style:none!important;
+  }
+  html body #topupPage #tokocv2PaymentMethodsPreview details.tokocv2-payment-category > summary::-webkit-details-marker{
+    display:none!important;
+  }
+  html body #topupPage #tokocv2PaymentMethodsPreview .tokocv2-payment-category-chevron{
+    display:none!important;
+  }
+  html body #topupPage #tokocv2PaymentMethodsPreview details.tokocv2-payment-category > .tokocv2-payment-category-grid{
+    display:grid!important;
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:9px!important;
+    width:100%!important;
+    height:auto!important;
+    max-height:none!important;
+    padding:0 10px 11px!important;
+    overflow:visible!important;
+    visibility:visible!important;
+  }
+  html body #topupPage #tokocv2PaymentMethodsPreview .tokocv2-method-card{
+    min-width:0!important;
+    min-height:64px!important;
+    width:100%!important;
+  }
+  html body #topupPage #tokocv2ContinuePayment{
+    scroll-margin-top:24px!important;
+    scroll-margin-bottom:24px!important;
+  }
+  @media(max-width:380px){
+    html body #topupPage #tokocv2PaymentMethodsPreview details.tokocv2-payment-category > .tokocv2-payment-category-grid{
+      gap:7px!important;
+      padding-left:8px!important;
+      padding-right:8px!important;
+    }
+    html body #topupPage #tokocv2PaymentMethodsPreview .tokocv2-method-card{
+      min-height:59px!important;
+      padding:7px 8px!important;
+    }
+  }
 </style>
-<script id="tokocv2-payment-open-and-autoscroll-final-script">
+<script id="tokocv2-payment-open-autoscroll-fix-script">
 (function(){
   'use strict';
-  const rootSelector = '#topupPage';
+  const root=document.getElementById('tokocv2PaymentMethodsPreview');
+  if(!root) return;
 
-  function expandAllPaymentCategories(){
-    const root = document.querySelector(rootSelector);
-    if(!root) return;
-
-    root.querySelectorAll('.payment-accordion-trigger').forEach(function(trigger){
-      trigger.setAttribute('aria-expanded','true');
-      const panelId = trigger.getAttribute('aria-controls');
-      let panel = panelId ? document.getElementById(panelId) : null;
-      if(!panel) panel = trigger.parentElement?.querySelector('.payment-accordion-panel');
-      if(panel){
-        panel.hidden = false;
-        panel.removeAttribute('hidden');
-        panel.setAttribute('aria-hidden','false');
-      }
-    });
-
-    root.querySelectorAll('.payment-accordion details').forEach(function(details){
-      details.open = true;
-    });
-
-    root.querySelectorAll('.payment-accordion-panel').forEach(function(panel){
-      panel.hidden = false;
-      panel.removeAttribute('hidden');
-      panel.setAttribute('aria-hidden','false');
+  function keepAllCategoriesOpen(){
+    root.querySelectorAll('details.tokocv2-payment-category').forEach(details=>{
+      details.open=true;
     });
   }
 
-  function scrollToContinueButton(){
-    const button = document.querySelector(
-      '#topupPage #tokocv2ContinuePayment, #topupPage .confirm-order'
-    );
-    if(!button) return;
+  // Kategori baru dibuat secara asynchronous setelah endpoint metode pembayaran selesai.
+  keepAllCategoriesOpen();
+  const observer=new MutationObserver(keepAllCategoriesOpen);
+  observer.observe(root,{childList:true,subtree:true});
 
-    window.setTimeout(function(){
-      if(!button.isConnected || button.hidden) return;
-      button.scrollIntoView({
-        behavior:'smooth',
-        block:'center',
-        inline:'nearest'
-      });
-    },120);
-  }
-
-  // Keep categories expanded even if the legacy accordion script tries to close one.
-  document.addEventListener('click',function(event){
-    const trigger = event.target.closest(
-      '#topupPage .payment-accordion-trigger, #topupPage .payment-accordion summary, #topupPage .payment-method-group > button'
-    );
-    if(!trigger) return;
-    event.preventDefault();
-    event.stopImmediatePropagation();
-    expandAllPaymentCategories();
-  },true);
-
-  // Radio change is the reliable signal that a payment method was actually selected.
-  document.addEventListener('change',function(event){
-    const input = event.target;
-    if(!input || !input.matches('#topupPage .payment-method-option input[type="radio"], #topupPage .payment-method-option input[type="checkbox"]')) return;
-    if(input.disabled || !input.checked) return;
-    expandAllPaymentCategories();
-    scrollToContinueButton();
-  },true);
-
-  // Also support method tiles that select their input through a label/container click.
-  document.addEventListener('click',function(event){
-    const option = event.target.closest('#topupPage .payment-method-option');
-    if(!option) return;
-    window.setTimeout(function(){
-      const input = option.querySelector('input[type="radio"], input[type="checkbox"]');
-      if(input && input.checked && !input.disabled){
-        expandAllPaymentCategories();
-        scrollToContinueButton();
-      }
-    },80);
-  },false);
-
-  if(document.readyState === 'loading'){
-    document.addEventListener('DOMContentLoaded',expandAllPaymentCategories,{once:true});
-  }else{
-    expandAllPaymentCategories();
-  }
-
-  // Payment methods may be inserted after the product catalogue loads.
-  const observer = new MutationObserver(function(){
-    expandAllPaymentCategories();
-  });
-  const startObserver = function(){
-    const root = document.querySelector(rootSelector);
-    if(root) observer.observe(root,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden']});
-  };
-  if(document.readyState === 'loading'){
-    document.addEventListener('DOMContentLoaded',startObserver,{once:true});
-  }else{
-    startObserver();
-  }
 })();
 </script>
