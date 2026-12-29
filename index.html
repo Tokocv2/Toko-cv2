@@ -5688,10 +5688,19 @@ async function submitOrder(event) {
     }
 
     // TAMPILKAN INSTRUKSI PEMBAYARAN CORE API DI HALAMAN TRANSAKSI.
+    const selectedGameCard = [...document.querySelectorAll('.game')].find(card =>
+      String(card.dataset.name || '').trim().toLowerCase() === game.toLowerCase()
+    );
+    const selectedGameImage = selectedGameCard?.querySelector('img')?.src || '';
+
     checkoutRedirectStarted = await showTokocv2Payment({
       ...paymentResult,
       order_id: orderResult.order_id,
-      amount: Number(orderResult.selling_price)
+      amount: Number(orderResult.selling_price),
+      tokocv2_game_name: game,
+      tokocv2_product_name: product.product_name || product.name || product.buyer_sku_code || 'Produk digital',
+      tokocv2_game_image: selectedGameImage,
+      tokocv2_customer_id: playerServer ? playerId + ' (' + playerServer + ')' : playerId
     }) === true;
 
   } catch (error) {
@@ -5720,6 +5729,10 @@ async function showTokocv2Payment(result) {
   const section = document.getElementById('paymentSection');
   const orderId = result?.order_id || payment?.order_id || '';
   const amount = Number(result?.amount || payment?.gross_amount || payment?.amount || 0);
+  const gameName = String(result?.tokocv2_game_name || 'Produk Digital');
+  const productName = String(result?.tokocv2_product_name || 'Produk digital');
+  const gameImage = String(result?.tokocv2_game_image || '');
+  const customerId = String(result?.tokocv2_customer_id || '');
 
   if (!modal || !mount) {
     console.error('TOKOCV2: wadah instruksi pembayaran tidak ditemukan.');
@@ -5791,13 +5804,59 @@ async function showTokocv2Payment(result) {
     return el;
   };
 
-  addText('h3', showWalletDeeplink
-    ? (isGoPay ? 'Pembayaran melalui GoPay' : 'Pembayaran melalui ShopeePay')
-    : 'Instruksi Pembayaran',
-    'margin:0 0 8px;font-size:18px;font-weight:800;');
+  // Ringkasan pesanan dengan ikon game dan identitas metode pembayaran,
+  // mengikuti pola receipt yang mudah dikenali pelanggan.
+  const summary = document.createElement('div');
+  summary.style.cssText = 'display:flex;align-items:center;gap:12px;padding:4px 0 14px;margin:0 0 12px;border-bottom:1px solid #eee8f2;';
+  if (gameImage) {
+    const gameLogo = document.createElement('img');
+    gameLogo.src = gameImage;
+    gameLogo.alt = gameName;
+    gameLogo.loading = 'lazy';
+    gameLogo.style.cssText = 'width:54px;height:54px;flex:0 0 54px;object-fit:cover;border-radius:10px;background:#f3eff8;';
+    summary.appendChild(gameLogo);
+  }
+  const summaryInfo = document.createElement('div');
+  summaryInfo.style.cssText = 'min-width:0;flex:1;';
+  const productLine = document.createElement('div');
+  productLine.textContent = productName;
+  productLine.style.cssText = 'font-size:15px;font-weight:800;color:#241b30;line-height:1.35;';
+  summaryInfo.appendChild(productLine);
+  if (amount > 0) {
+    const amountLine = document.createElement('div');
+    amountLine.textContent = 'Rp ' + amount.toLocaleString('id-ID');
+    amountLine.style.cssText = 'font-size:20px;font-weight:900;color:#241b30;margin-top:3px;';
+    summaryInfo.appendChild(amountLine);
+  }
+  summary.appendChild(summaryInfo);
+  mount.appendChild(summary);
 
-  if (orderId) addText('p', 'Nomor pesanan: ' + orderId, 'margin:0 0 6px;font-size:12px;color:#716879;');
-  if (amount > 0) addText('p', 'Total pembayaran: Rp ' + amount.toLocaleString('id-ID'), 'margin:0 0 14px;font-size:16px;font-weight:800;');
+  if (customerId) addText('p', 'Info akun: ' + customerId, 'margin:0 0 12px;font-size:13px;font-weight:700;color:#3d3547;');
+
+  const methodLabel = isGoPay ? 'GoPay' : isShopeePay ? 'ShopeePay' :
+    showQr ? 'QRIS' : vaNumber ? (String(bank).toUpperCase() + ' Virtual Account') :
+    paymentCode ? 'Pembayaran Retail' : String(payment.payment_type || 'Pembayaran').toUpperCase();
+  const methodBar = document.createElement('div');
+  methodBar.style.cssText = 'display:flex;align-items:center;gap:9px;margin:0 -16px 14px;padding:12px 16px;background:#f2f2f2;color:#17131d;font-size:15px;font-weight:800;';
+  const selectedPaymentInput = [...document.querySelectorAll('#topupPage .payment-method-option input')]
+    .find(input => String(input.value || '').toLowerCase() === String(window.tokocv2SelectedPaymentMethod || '').toLowerCase());
+  const existingMethodLogo = selectedPaymentInput?.closest('.payment-method-option')?.querySelector('.payment-method-logo');
+  let methodMark;
+  if (existingMethodLogo) {
+    methodMark = existingMethodLogo.cloneNode(true);
+    methodMark.style.cssText += ';flex:0 0 76px;max-width:76px;min-height:34px;margin:0;';
+  } else {
+    methodMark = document.createElement('span');
+    const bankShort = String(bank || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
+    methodMark.textContent = isGoPay ? 'gopay' : isShopeePay ? 'ShopeePay' : showQr ? 'QRIS' : vaNumber ? (bankShort || 'BANK') : methodLabel;
+    methodMark.style.cssText = 'display:grid;place-items:center;min-width:58px;min-height:27px;padding:3px 7px;box-sizing:border-box;border-radius:7px;background:' + (isGoPay ? '#00aed6' : isShopeePay ? '#ee4d2d' : showQr ? '#159b60' : '#e9e4f2') + ';color:' + (vaNumber && !showQr ? '#39264e' : '#fff') + ';font-size:' + (isShopeePay ? '10px' : '12px') + ';font-weight:900;font-style:' + (isGoPay ? 'italic' : 'normal') + ';letter-spacing:-.3px;';
+  }
+  const methodText = document.createElement('span');
+  methodText.textContent = 'Pembayaran melalui ' + methodLabel;
+  methodBar.append(methodMark, methodText);
+  mount.appendChild(methodBar);
+
+  if (orderId) addText('p', 'Nomor pesanan: ' + orderId, 'margin:0 0 8px;font-size:12px;color:#716879;');
 
   if (showWalletDeeplink) {
     addText('p',
@@ -5861,7 +5920,45 @@ async function showTokocv2Payment(result) {
     addText('strong', paymentCode, 'display:block;font-size:19px;overflow-wrap:anywhere;');
   }
 
-  if (expiry) addText('p', 'Batas pembayaran: ' + expiry, 'margin:12px 0 0;font-size:12px;color:#716879;');
+  if (expiry) {
+    const expiryDate = new Date(expiry);
+    const expiryMs = expiryDate.getTime();
+    const timerBox = document.createElement('div');
+    timerBox.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 0;padding:12px;border:1px solid #eadff5;border-radius:12px;background:#faf7ff;';
+    const timerLabel = document.createElement('div');
+    timerLabel.textContent = 'Selesaikan pembayaran sebelum';
+    timerLabel.style.cssText = 'font-size:12px;line-height:1.4;color:#716879;';
+    const timerValue = document.createElement('strong');
+    timerValue.style.cssText = 'font-size:19px;letter-spacing:.5px;color:#6545f5;font-variant-numeric:tabular-nums;white-space:nowrap;';
+    timerBox.append(timerLabel, timerValue);
+    mount.appendChild(timerBox);
+
+    const expiryText = addText('p', 'Batas pembayaran: ' + (Number.isFinite(expiryMs) ? expiryDate.toLocaleString('id-ID') : expiry), 'margin:7px 0 0;font-size:11px;color:#716879;');
+    if (Number.isFinite(expiryMs)) {
+      if (window.__tokocv2PaymentCountdown) clearInterval(window.__tokocv2PaymentCountdown);
+      const updateCountdown = () => {
+        const remaining = Math.max(0, expiryMs - Date.now());
+        const totalSeconds = Math.floor(remaining / 1000);
+        const hours = Math.floor(totalSeconds / 3600);
+        const minutes = Math.floor((totalSeconds % 3600) / 60);
+        const seconds = totalSeconds % 60;
+        timerValue.textContent = [hours, minutes, seconds].map(v => String(v).padStart(2, '0')).join(':');
+        if (remaining <= 0) {
+          timerValue.textContent = '00:00:00';
+          timerValue.style.color = '#c0392b';
+          timerLabel.textContent = 'Waktu pembayaran telah berakhir';
+          if (expiryText) expiryText.textContent = 'Tagihan telah melewati batas waktu. Periksa status pesanan sebelum mencoba lagi.';
+          clearInterval(window.__tokocv2PaymentCountdown);
+          window.__tokocv2PaymentCountdown = null;
+        }
+      };
+      updateCountdown();
+      window.__tokocv2PaymentCountdown = setInterval(updateCountdown, 1000);
+    } else {
+      timerValue.textContent = '—';
+      timerLabel.textContent = 'Batas waktu mengikuti instruksi Midtrans';
+    }
+  }
   addText('p', 'Status pembayaran akan diperbarui setelah notifikasi resmi Midtrans diterima.', 'margin:14px 0 0;font-size:11px;line-height:1.5;color:#716879;');
 
   const title = document.getElementById('tokocv2MidtransModalTitle');
