@@ -5726,21 +5726,41 @@ async function showTokocv2Payment(result) {
     return false;
   }
 
-  // Core API mengembalikan detail sesuai channel: QR, deeplink, VA, atau kode bayar.
   const actions = Array.isArray(payment.actions) ? payment.actions : [];
-  const actionUrl = (type) => {
-    const action = actions.find(item => String(item?.name || '').toLowerCase().includes(type));
-    return action?.url || action?.url_redirect || '';
+  const actionUrl = (...names) => {
+    for (const name of names) {
+      const action = actions.find(item =>
+        String(item?.name || '').toLowerCase() === name.toLowerCase()
+      );
+      const url = action?.url || action?.url_redirect || '';
+      if (url) return url;
+    }
+    return '';
   };
-  const qrUrl = payment.qr_url || payment.qr_code_url || payment.qrUrl || actionUrl('generate-qr-code');
-  const deeplink = payment.deeplink_url || payment.deeplink || payment.redirect_url || actionUrl('deeplink-redirect');
+
+  const paymentType = String(payment.payment_type || payment.payment_method || '').toLowerCase();
+  const selectedMethod = String(payment.payment_method || '').toLowerCase();
+  const isGoPay = paymentType === 'gopay' || selectedMethod === 'gopay';
+  const isShopeePay = paymentType === 'shopeepay' || selectedMethod === 'shopeepay';
+  const isWalletApp = isGoPay || isShopeePay;
+
+  const qrUrl = payment.qr_url || payment.qr_code_url || payment.qrUrl ||
+    actionUrl('generate-qr-code-v2', 'generate-qr-code');
+  const deeplink = payment.deeplink_url || payment.deeplink ||
+    actionUrl('deeplink-redirect', 'mobile_web_checkout_url') ||
+    (isWalletApp ? payment.redirect_url : '');
   const vaNumbers = Array.isArray(payment.va_numbers) ? payment.va_numbers : [];
   const vaNumber = vaNumbers[0]?.va_number || payment.va_number || payment.virtual_account_number || '';
   const bank = vaNumbers[0]?.bank || payment.bank || payment.payment_type || '';
   const paymentCode = payment.payment_code || payment.bill_key || payment.biller_code || '';
   const expiry = payment.expiry_time || payment.expiry || '';
 
-  if (!qrUrl && !deeplink && !vaNumber && !paymentCode) {
+  // Untuk GoPay/ShopeePay, prioritaskan tautan aplikasi. QR hanya menjadi
+  // fallback bila Midtrans tidak mengirim deeplink untuk transaksi tersebut.
+  const showWalletDeeplink = isWalletApp && Boolean(deeplink);
+  const showQr = Boolean(qrUrl) && !showWalletDeeplink;
+
+  if (!showQr && !showWalletDeeplink && !deeplink && !vaNumber && !paymentCode) {
     console.error('TOKOCV2 Core API response belum berisi instruksi pembayaran:', {
       keys: Object.keys(payment || {}), response: result
     });
@@ -5753,11 +5773,15 @@ async function showTokocv2Payment(result) {
   if (preview) preview.hidden = true;
   const intro = document.getElementById('tokocv2PaymentIntro');
   if (intro) intro.hidden = true;
-  if (status) { status.hidden = false; status.textContent = 'Menunggu pembayaran. Selesaikan pembayaran sesuai instruksi berikut.'; }
+  if (status) {
+    status.hidden = false;
+    status.textContent = 'Menunggu pembayaran. Selesaikan pembayaran sesuai instruksi berikut.';
+  }
 
   mount.replaceChildren();
   mount.hidden = false;
   mount.style.cssText = 'display:block;min-height:0;padding:16px;background:#fff;border:1px solid #e8e0ef;border-radius:12px;color:#241b30;';
+
   const addText = (tag, value, style) => {
     if (!value) return null;
     const el = document.createElement(tag);
@@ -5766,19 +5790,49 @@ async function showTokocv2Payment(result) {
     mount.appendChild(el);
     return el;
   };
-  addText('h3', 'Instruksi Pembayaran', 'margin:0 0 8px;font-size:18px;font-weight:800;');
+
+  addText('h3', showWalletDeeplink
+    ? (isGoPay ? 'Pembayaran melalui GoPay' : 'Pembayaran melalui ShopeePay')
+    : 'Instruksi Pembayaran',
+    'margin:0 0 8px;font-size:18px;font-weight:800;');
+
   if (orderId) addText('p', 'Nomor pesanan: ' + orderId, 'margin:0 0 6px;font-size:12px;color:#716879;');
   if (amount > 0) addText('p', 'Total pembayaran: Rp ' + amount.toLocaleString('id-ID'), 'margin:0 0 14px;font-size:16px;font-weight:800;');
 
-  if (qrUrl) {
+  if (showWalletDeeplink) {
+    addText('p',
+      isGoPay
+        ? 'Lanjutkan ke aplikasi GoPay untuk menyelesaikan pembayaran.'
+        : 'Lanjutkan ke aplikasi Shopee untuk menyelesaikan pembayaran.',
+      'margin:8px 0 14px;font-size:13px;line-height:1.6;color:#716879;');
+
+    const link = document.createElement('a');
+    link.href = deeplink;
+    link.textContent = isGoPay ? 'Lanjutkan ke GoPay' : 'Lanjutkan ke ShopeePay';
+    link.rel = 'noopener noreferrer';
+    link.style.cssText = 'display:block;margin:16px auto 0;padding:15px 16px;border-radius:999px;background:#6545f5;color:#fff;text-align:center;text-decoration:none;font-weight:800;font-size:16px;';
+    mount.appendChild(link);
+  } else if (showQr) {
     const img = document.createElement('img');
     img.src = qrUrl;
     img.alt = 'Kode QR pembayaran';
     img.loading = 'eager';
     img.style.cssText = 'display:block;width:min(100%,280px);height:auto;margin:12px auto;border:1px solid #eee;border-radius:10px;';
     mount.appendChild(img);
-    addText('p', 'Pindai QR di atas menggunakan aplikasi pembayaran yang mendukung QRIS.', 'font-size:13px;line-height:1.5;text-align:center;');
+    addText('p',
+      isGoPay || isShopeePay
+        ? 'Aplikasi tujuan tidak menyediakan tautan langsung. Pindai QR ini menggunakan aplikasi pembayaran yang mendukung QRIS.'
+        : 'Pindai QR di atas menggunakan aplikasi pembayaran yang mendukung QRIS.',
+      'font-size:13px;line-height:1.5;text-align:center;');
+  } else if (deeplink) {
+    const link = document.createElement('a');
+    link.href = deeplink;
+    link.textContent = 'Lanjutkan ke aplikasi pembayaran';
+    link.rel = 'noopener noreferrer';
+    link.style.cssText = 'display:block;margin:16px auto 0;padding:13px 16px;border-radius:999px;background:#6545f5;color:#fff;text-align:center;text-decoration:none;font-weight:800;';
+    mount.appendChild(link);
   }
+
   if (vaNumber) {
     addText('p', 'Virtual Account ' + String(bank).toUpperCase(), 'margin:12px 0 5px;font-size:12px;color:#716879;');
     const row = document.createElement('div');
@@ -5787,33 +5841,33 @@ async function showTokocv2Payment(result) {
     number.textContent = vaNumber;
     number.style.cssText = 'font-size:19px;letter-spacing:.5px;overflow-wrap:anywhere;';
     const copy = document.createElement('button');
-    copy.type = 'button'; copy.textContent = 'Salin';
+    copy.type = 'button';
+    copy.textContent = 'Salin';
     copy.style.cssText = 'padding:9px 13px;border:0;border-radius:8px;background:#eee8f5;color:#38244d;font-weight:700;';
     copy.addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText(String(vaNumber)); copy.textContent = 'Tersalin'; }
-      catch (_) { copy.textContent = 'Salin manual'; }
+      try {
+        await navigator.clipboard.writeText(String(vaNumber));
+        copy.textContent = 'Tersalin';
+      } catch (_) {
+        copy.textContent = 'Salin manual';
+      }
     });
-    row.append(number, copy); mount.appendChild(row);
+    row.append(number, copy);
+    mount.appendChild(row);
   }
+
   if (paymentCode) {
     addText('p', 'Kode pembayaran', 'margin:12px 0 5px;font-size:12px;color:#716879;');
     addText('strong', paymentCode, 'display:block;font-size:19px;overflow-wrap:anywhere;');
   }
+
   if (expiry) addText('p', 'Batas pembayaran: ' + expiry, 'margin:12px 0 0;font-size:12px;color:#716879;');
-  if (deeplink) {
-    const link = document.createElement('a');
-    link.href = deeplink;
-    link.textContent = 'Lanjutkan ke aplikasi pembayaran';
-    link.rel = 'noopener noreferrer';
-    link.style.cssText = 'display:block;margin:16px auto 0;padding:13px 16px;border-radius:9px;background:#18a96b;color:#fff;text-align:center;text-decoration:none;font-weight:800;';
-    mount.appendChild(link);
-  }
   addText('p', 'Status pembayaran akan diperbarui setelah notifikasi resmi Midtrans diterima.', 'margin:14px 0 0;font-size:11px;line-height:1.5;color:#716879;');
 
   const title = document.getElementById('tokocv2MidtransModalTitle');
   if (title) title.textContent = 'Pembayaran TOKOCV2';
   const subtitle = modal.querySelector('.tokocv2-midtrans-dialog-subtitle');
-  if (subtitle) subtitle.textContent = 'Selesaikan pembayaran menggunakan instruksi dari metode yang kamu pilih.';
+  if (subtitle) subtitle.textContent = 'Selesaikan pembayaran dengan instruksi yang sesuai metode pilihanmu.';
   modal.hidden = false;
   document.body.style.overflow = 'hidden';
   return true;
