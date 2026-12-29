@@ -7017,6 +7017,67 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
   @media(min-width:700px){#tokocv2FloatingProduct{bottom:16px;padding:14px 16px}}
 </style>
 
+
+<style id="tokocv2-floating-payment-collapsible-v1">
+  #tokocv2FloatingProduct{
+    max-height:min(84dvh,780px);
+    gap:9px;
+    padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));
+    border-radius:24px;
+    transition:max-height .28s ease, padding .25s ease, transform .22s ease, opacity .22s ease;
+  }
+  #tokocv2FloatingProduct:not(.is-expanded){
+    max-height:190px;
+    padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));
+  }
+  #tokocv2FloatingProduct .tfp-method-preview{
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    min-height:32px;overflow:hidden;white-space:nowrap;flex:0 0 auto;
+  }
+  #tokocv2FloatingProduct .tfp-preview-chip{
+    display:inline-flex;align-items:center;justify-content:center;
+    min-width:58px;padding:6px 9px;border:1px solid #e8e4ed;
+    border-radius:8px;background:#fff;color:#332b3d;font-size:10px;font-weight:850;
+    line-height:1.1;box-shadow:0 1px 2px rgba(30,20,45,.04);
+  }
+  #tokocv2FloatingProduct .tfp-preview-chip.tfp-gopay{color:#087eae}
+  #tokocv2FloatingProduct .tfp-preview-chip.tfp-dana{color:#1686d9}
+  #tokocv2FloatingProduct .tfp-preview-chip.tfp-qris{color:#181818;letter-spacing:.3px}
+  #tokocv2FloatingProduct .tfp-preview-more{font-size:11px;color:#81788b;font-weight:650}
+  #tokocv2FloatingProduct .tfp-expand-button{
+    width:100%;min-height:50px;display:flex;align-items:center;justify-content:center;gap:10px;
+    padding:12px 18px;border:0;border-radius:999px;
+    background:linear-gradient(100deg,#6542ff,#5630dc);color:#fff;
+    font-family:inherit;font-size:15px;font-weight:850;cursor:pointer;
+    box-shadow:0 5px 14px rgba(91,54,225,.18);flex:0 0 auto;
+  }
+  #tokocv2FloatingProduct .tfp-expand-chevron{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.16);
+    font-size:17px;line-height:1;
+  }
+  #tokocv2FloatingProduct .tfp-expanded-content{
+    min-height:0;display:flex;flex-direction:column;gap:9px;overflow:hidden;
+  }
+  #tokocv2FloatingProduct .tfp-expanded-content[hidden]{display:none!important}
+  #tokocv2FloatingProduct.is-expanded{
+    max-height:min(84dvh,780px);
+  }
+  #tokocv2FloatingProduct.is-expanded .tfp-methods-scroll{
+    max-height:min(37dvh,310px);
+  }
+  #tokocv2FloatingProduct.is-expanded .tfp-expand-button{
+    background:#f4f0fb;color:#4f2b85;border:1px solid #e8def5;box-shadow:none;
+  }
+  #tokocv2FloatingProduct.is-expanded .tfp-expand-chevron{background:#e9e0f6}
+  @media(max-width:380px){
+    #tokocv2FloatingProduct:not(.is-expanded){max-height:178px}
+    #tokocv2FloatingProduct .tfp-preview-chip{min-width:52px;padding:6px 7px}
+    #tokocv2FloatingProduct .tfp-preview-more{font-size:10px}
+    #tokocv2FloatingProduct .tfp-expand-button{min-height:47px;font-size:14px}
+  }
+</style>
+
 <section id="tokocv2FloatingProduct" aria-live="polite" aria-label="Ringkasan produk dan pilihan pembayaran">
   <div class="tfp-handle" aria-hidden="true"></div>
   <div class="tfp-top">
@@ -7027,14 +7088,26 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     </div>
     <span class="tfp-price" id="tokocv2FloatingProductPrice">Rp 0</span>
   </div>
-  <div class="tfp-method-heading">PILIH METODE PEMBAYARAN</div>
-  <div class="tfp-methods-scroll" id="tokocv2FloatingMethodsScroll">
-    <div id="tokocv2FloatingMethodsMount"></div>
+  <div class="tfp-method-preview" id="tokocv2FloatingMethodPreview" aria-label="Contoh metode pembayaran">
+    <span class="tfp-preview-chip tfp-gopay">GoPay</span>
+    <span class="tfp-preview-chip tfp-dana">DANA</span>
+    <span class="tfp-preview-chip tfp-qris">QRIS</span>
+    <span class="tfp-preview-more">+ metode lainnya</span>
   </div>
-  <div class="tfp-selected-note" id="tokocv2FloatingSelectedNote"></div>
-  <div id="tokocv2FloatingMidtransInline"></div>
-  <div id="tokocv2FloatingMidtransStatus"></div>
-  <div id="tokocv2FloatingCheckoutMount"></div>
+  <button type="button" class="tfp-expand-button" id="tokocv2FloatingExpandButton" aria-expanded="false">
+    <span class="tfp-expand-label">Pilih pembayaran</span>
+    <span class="tfp-expand-chevron" aria-hidden="true">⌃</span>
+  </button>
+  <div class="tfp-expanded-content" id="tokocv2FloatingExpandedContent" hidden>
+    <div class="tfp-method-heading">PILIH METODE PEMBAYARAN</div>
+    <div class="tfp-methods-scroll" id="tokocv2FloatingMethodsScroll">
+      <div id="tokocv2FloatingMethodsMount"></div>
+    </div>
+    <div class="tfp-selected-note" id="tokocv2FloatingSelectedNote"></div>
+    <div id="tokocv2FloatingMidtransInline"></div>
+    <div id="tokocv2FloatingMidtransStatus"></div>
+    <div id="tokocv2FloatingCheckoutMount"></div>
+  </div>
 </section>
 <script id="tokocv2-floating-selected-product-script">
 (function(){
@@ -7044,8 +7117,25 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
   const priceEl=document.getElementById('tokocv2FloatingProductPrice');
   const methodsMount=document.getElementById('tokocv2FloatingMethodsMount');
   const checkoutMount=document.getElementById('tokocv2FloatingCheckoutMount');
+  const expandedContent=document.getElementById('tokocv2FloatingExpandedContent');
+  const expandButton=document.getElementById('tokocv2FloatingExpandButton');
+  const preview=document.getElementById('tokocv2FloatingMethodPreview');
   const topupPage=document.getElementById('topupPage');
-  if(!bar || !nameEl || !priceEl || !methodsMount || !checkoutMount || !topupPage)return;
+  if(!bar || !nameEl || !priceEl || !methodsMount || !checkoutMount || !topupPage || !expandedContent || !expandButton)return;
+
+  function setExpanded(open){
+    expandedContent.hidden=!open;
+    bar.classList.toggle('is-expanded',open);
+    expandButton.setAttribute('aria-expanded',String(open));
+    expandButton.querySelector('.tfp-expand-label').textContent=open?'Tutup metode pembayaran':'Pilih pembayaran';
+    expandButton.querySelector('.tfp-expand-chevron').textContent=open?'⌄':'⌃';
+    if(preview)preview.hidden=open;
+  }
+  setExpanded(false);
+  expandButton.addEventListener('click',function(){
+    const open=expandedContent.hidden;
+    setExpanded(open);
+  });
 
   // Tempatkan panel di dalam halaman transaksi agar selector dan styling Midtrans
   // yang sudah ada tetap berlaku. Panel tetap fixed di layar.
@@ -7080,6 +7170,7 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     const price=card.querySelector('.product-price')?.textContent?.trim()||'';
     nameEl.textContent=name;
     priceEl.textContent=price;
+    setExpanded(false);
     bar.classList.add('is-visible');
     document.body.classList.add('tokocv2-has-floating-product');
   }
