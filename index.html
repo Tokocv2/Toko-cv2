@@ -3304,6 +3304,166 @@ html body .panel .product-card.active {
 #tokocv2MidtransModal #tokocv2MidtransEmbed iframe{width:100%!important;min-height:500px!important;border:0!important}
 @media(max-width:480px){#tokocv2MidtransModal{padding:8px}#tokocv2MidtransModal .tokocv2-midtrans-dialog{width:100%;max-height:90dvh;padding:12px;border-radius:16px}#tokocv2MidtransModal #tokocv2MidtransEmbed{min-height:470px}}
 </style>
+
+<style id="tokocv2-payment-modal-polish-20261229">
+/* TOKOCV2 checkout polish: modal only. Payment logic and integrations are unchanged. */
+#tokocv2MidtransModal{
+  padding:12px!important;
+  background:rgba(15,8,24,.68)!important;
+  backdrop-filter:blur(5px)!important;
+  -webkit-backdrop-filter:blur(5px)!important;
+}
+#tokocv2MidtransModal .tokocv2-midtrans-dialog{
+  width:min(100%,520px)!important;
+  max-height:min(88dvh,780px)!important;
+  padding:18px!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  border:1px solid #e9e2f0!important;
+  border-radius:20px!important;
+  box-shadow:0 24px 72px rgba(20,10,32,.28)!important;
+  background:#fff!important;
+  color:#241b30!important;
+  scrollbar-width:thin;
+  scrollbar-color:#c9b8dc transparent;
+}
+#tokocv2MidtransModal .tokocv2-midtrans-dialog-head{
+  position:sticky!important;
+  top:-18px!important;
+  z-index:3!important;
+  margin:-2px 0 10px!important;
+  padding:2px 0 10px!important;
+  background:rgba(255,255,255,.97)!important;
+  border-bottom:1px solid #f0ebf4!important;
+  font-size:19px!important;
+  line-height:1.3!important;
+  letter-spacing:-.25px!important;
+}
+#tokocv2MidtransModal .tokocv2-midtrans-close{
+  width:36px!important;height:36px!important;flex-basis:36px!important;
+  background:#f3eff7!important;color:#38264b!important;
+  font-size:23px!important;
+}
+#tokocv2MidtransModal .tokocv2-midtrans-dialog-subtitle{
+  margin:0 0 12px!important;
+  font-size:12px!important;line-height:1.55!important;color:#766d80!important;
+}
+#tokocv2MidtransModal #tokocv2MidtransEmbed{
+  min-height:0!important;
+  padding:13px!important;
+  border:1px solid #eae4f0!important;
+  border-radius:15px!important;
+  background:#fff!important;
+  overflow:visible!important;
+}
+#tokocv2MidtransModal #tokocv2MidtransEmbed > div:first-child{
+  gap:11px!important;
+  padding:0 0 12px!important;
+  margin:0 0 10px!important;
+  border-bottom:1px solid #eee9f3!important;
+}
+#tokocv2MidtransModal #tokocv2MidtransEmbed > div:first-child img{
+  width:52px!important;height:52px!important;flex-basis:52px!important;
+  border-radius:11px!important;
+}
+#tokocv2MidtransModal #tokocv2MidtransEmbed > div:first-child > div{
+  min-width:0!important;
+}
+#tokocv2MidtransModal #tokocv2MidtransEmbed > div:first-child > div > div:first-child{
+  font-size:14px!important;line-height:1.35!important;font-weight:800!important;
+  overflow-wrap:anywhere!important;
+}
+#tokocv2MidtransModal #tokocv2MidtransEmbed > div:first-child > div > div:nth-child(2){
+  font-size:21px!important;line-height:1.2!important;margin-top:4px!important;
+  color:#241b30!important;
+}
+#tokocv2MidtransModal #tokocv2MidtransEmbed > p{
+  overflow-wrap:anywhere!important;
+}
+#tokocv2MidtransModal #tokocv2MidtransEmbed > p:nth-of-type(1){
+  margin:0 0 11px!important;font-size:12px!important;line-height:1.45!important;
+  color:#62596d!important;
+}
+#tokocv2MidtransModal #tokocv2MidtransEmbed > div[style*="background:#f2f2f2"],
+#tokocv2MidtransModal #tokocv2MidtransEmbed > div[style*="background: rgb(242, 242, 242)"]{
+  margin:0 -13px 12px!important;
+  padding:11px 13px!important;
+  background:#f7f5fa!important;
+  border-top:1px solid #f0ebf4!important;
+  border-bottom:1px solid #f0ebf4!important;
+  font-size:13px!important;
+}
+#tokocv2MidtransModal #tokocv2MidtransEmbed .payment-method-logo{
+  max-width:70px!important;max-height:32px!important;object-fit:contain!important;
+}
+#tokocv2MidtransModal #tokocv2MidtransEmbed a{
+  min-height:48px!important;
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  box-sizing:border-box!important;
+  font-size:15px!important;letter-spacing:0!important;
+  box-shadow:0 5px 14px rgba(91,55,220,.16)!important;
+}
+#tokocv2MidtransModal #tokocv2MidtransEmbed img[alt="Kode QR pembayaran"]{
+  width:min(100%,260px)!important;
+  margin:14px auto!important;
+  padding:8px!important;
+  border:1px solid #eee9f3!important;
+  border-radius:13px!important;
+  background:#fff!important;
+}
+#tokocv2MidtransModal #tokocv2MidtransEmbed strong{
+  overflow-wrap:anywhere!important;
+}
+#tokocv2MidtransModal #tokocv2MidtransEmbed button{
+  min-height:38px!important;padding:8px 14px!important;
+  border-radius:9px!important;font-size:12px!important;
+}
+#tokocv2MidtransModal #tokocv2MidtransEmbed > div[style*="border:1px solid #eadff5"]{
+  margin:13px 0 0!important;padding:11px 12px!important;
+  border-color:#e8def3!important;border-radius:12px!important;
+  background:#faf7ff!important;
+}
+#tokocv2MidtransModal #tokocv2MidtransEmbed > div[style*="border:1px solid #eadff5"] strong{
+  color:#6545d8!important;font-size:19px!important;
+}
+#tokocv2MidtransModal #tokocv2MidtransEmbed > p:last-child{
+  margin:12px 0 0!important;font-size:11px!important;line-height:1.5!important;
+  color:#82798b!important;
+}
+@media(max-width:520px){
+  #tokocv2MidtransModal{padding:7px!important;align-items:center!important}
+  #tokocv2MidtransModal .tokocv2-midtrans-dialog{
+    width:100%!important;max-height:91dvh!important;
+    padding:14px!important;border-radius:17px!important;
+  }
+  #tokocv2MidtransModal .tokocv2-midtrans-dialog-head{
+    top:-14px!important;margin:-1px 0 9px!important;padding:1px 0 9px!important;
+    font-size:17px!important;
+  }
+  #tokocv2MidtransModal .tokocv2-midtrans-dialog-subtitle{
+    font-size:11px!important;margin-bottom:10px!important;
+  }
+  #tokocv2MidtransModal #tokocv2MidtransEmbed{
+    padding:11px!important;border-radius:13px!important;
+  }
+  #tokocv2MidtransModal #tokocv2MidtransEmbed > div:first-child img{
+    width:48px!important;height:48px!important;flex-basis:48px!important;
+  }
+  #tokocv2MidtransModal #tokocv2MidtransEmbed > div:first-child > div > div:nth-child(2){
+    font-size:19px!important;
+  }
+  #tokocv2MidtransModal #tokocv2MidtransEmbed > div[style*="background:#f2f2f2"],
+  #tokocv2MidtransModal #tokocv2MidtransEmbed > div[style*="background: rgb(242, 242, 242)"]{
+    margin-left:-11px!important;margin-right:-11px!important;padding:10px 11px!important;
+  }
+}
+@media(max-width:360px){
+  #tokocv2MidtransModal .tokocv2-midtrans-dialog{padding:11px!important}
+  #tokocv2MidtransModal #tokocv2MidtransEmbed{padding:9px!important}
+  #tokocv2MidtransModal #tokocv2MidtransEmbed a{font-size:14px!important}
+}
+</style>
+
 </head>
 <body>
 <div aria-label="Memuat TOKOCV2" id="tokocv2Loader" role="status">
