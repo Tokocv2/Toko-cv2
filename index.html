@@ -7153,7 +7153,7 @@ nav a.active,nav a:hover{background:#eaf7ef!important;color:#159b60!important}
     loader.classList.add('is-hidden');
     var caption=loader.querySelector('.loader-caption');
     if(caption) caption.textContent='MEMUAT TOKOCV2';
-  },2900);
+  },1000);
 })();
 </script>
 <script id="tokocv2-page-transition-loader">
@@ -7163,37 +7163,29 @@ nav a.active,nav a:hover{background:#eaf7ef!important;color:#159b60!important}
   if(!loader)return;
   var busy=false;
   var transitionTimer=null;
+
   function runWithLoader(action, force){
     if(busy && !force)return;
     busy=true;
     window.clearTimeout(transitionTimer);
     loader.classList.remove('is-hidden');
-    // Nama/logo TOKOCV2 tetap diam; hanya ring loading yang berputar.
     transitionTimer=window.setTimeout(function(){
       try { action(); }
       finally {
         transitionTimer=window.setTimeout(function(){
           loader.classList.add('is-hidden');
-          window.setTimeout(function(){busy=false;},450);
-        },900);
+          window.setTimeout(function(){busy=false;},120);
+        },260);
       }
-    },120);
+    },60);
   }
 
-  // Masuk ke transaksi dari kartu game maupun kartu produk digital.
+  // Loader saat membuka transaksi. Navigasi kembali dikelola oleh
+  // tokocv2-hardware-back-home-loader agar tidak ada dua loader bertumpuk.
   if(typeof window.choose==='function'){
     var originalChoose=window.choose;
     window.choose=function(game){
       runWithLoader(function(){ originalChoose.call(this,game); }, false);
-    };
-  }
-
-  // Semua jenis transaksi (game, pulsa, paket data, voucher, streaming,
-  // e-wallet, dan produk digital lainnya) kembali lewat fungsi yang sama.
-  if(typeof window.backToGames==='function'){
-    var originalBack=window.backToGames;
-    window.backToGames=function(){
-      runWithLoader(function(){ originalBack.call(this); }, true);
     };
   }
 })();
@@ -8270,157 +8262,147 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
 (function () {
   'use strict';
 
-  var topupPage = document.getElementById('topupPage');
+  var page = document.getElementById('topupPage');
   var loader = document.getElementById('tokocv2Loader');
-  if (!topupPage || !window.history || !history.pushState) return;
+  if (!page || !window.history || !history.pushState || !history.replaceState) return;
 
-  var HOME_KEY = '__tokocv2_navigation_home_v2';
-  var TX_KEY = '__tokocv2_navigation_transaction_v2';
-  var closeTimer = null;
-  var fallbackTimer = null;
-  var lastOpen = isTransactionOpen();
+  var HOME = '__tokocv2_home_v4';
+  var GUARD = '__tokocv2_home_guard_v4';
+  var TX = '__tokocv2_transaction_v4';
   var closing = false;
+  var hideTimer = null;
+  var closeTimer = null;
+  var wasOpen = page.hidden === false;
 
-  function isTransactionOpen() {
-    // Atribut hidden adalah sumber status yang dipakai oleh choose()
-    // dan __tokocv2BackToGamesCore(); jangan bergantung pada CSS display.
-    return topupPage.hidden === false;
+  function currentState() {
+    return history.state && typeof history.state === 'object' ? history.state : {};
   }
 
-  function getState() {
-    var state = history.state;
-    return state && typeof state === 'object' ? state : {};
+  function isOpen() {
+    return page.hidden === false;
   }
 
-  function markHomeEntry() {
-    var state = getState();
-    if (state[HOME_KEY] && !state[TX_KEY]) return;
-    history.replaceState(
-      Object.assign({}, state, {
-        [HOME_KEY]: true,
-        [TX_KEY]: false
-      }),
-      '',
-      window.location.href
-    );
+  function replaceState(extra) {
+    history.replaceState(Object.assign({}, currentState(), extra), '', location.href);
   }
 
-  function recordTransactionEntry() {
-    if (!isTransactionOpen() || closing) return;
-    var state = getState();
-    if (state[TX_KEY]) return;
-
+  function ensureHomeGuard() {
+    var state = currentState();
+    if (state[HOME] && state[GUARD] && !state[TX]) return;
     history.pushState(
-      Object.assign({}, state, {
-        [HOME_KEY]: true,
-        [TX_KEY]: true
-      }),
+      Object.assign({}, state, { [HOME]: true, [GUARD]: true, [TX]: false }),
       '',
-      window.location.href
+      location.href
     );
   }
 
-  function hideLoaderLater() {
-    window.clearTimeout(closeTimer);
-    closeTimer = window.setTimeout(function () {
-      if (loader) loader.classList.add('is-hidden');
-      closing = false;
-    }, 720);
+  // Tandai halaman utama dan sediakan satu history guard agar tombol Back
+  // perangkat tidak langsung meninggalkan situs ketika berada di beranda.
+  if (!currentState()[HOME]) {
+    history.replaceState(
+      Object.assign({}, currentState(), { [HOME]: true, [GUARD]: false, [TX]: false }),
+      '',
+      location.href
+    );
+  }
+  ensureHomeGuard();
+
+  function markTransactionEntry() {
+    if (!isOpen() || closing || currentState()[TX]) return;
+    history.pushState(
+      Object.assign({}, currentState(), { [HOME]: true, [GUARD]: false, [TX]: true }),
+      '',
+      location.href
+    );
   }
 
-  function closeTransactionNow() {
-    if (!isTransactionOpen() || closing) return;
+  function finishClose(fromPopState) {
+    if (!isOpen() || closing) return;
     closing = true;
-    window.clearTimeout(fallbackTimer);
-
+    window.clearTimeout(closeTimer);
+    window.clearTimeout(hideTimer);
     if (loader) loader.classList.remove('is-hidden');
 
-    window.setTimeout(function () {
-      // Panggil fungsi inti secara langsung. Jangan melewati wrapper loader
-      // lama karena wrapper tersebut menambahkan timer kedua.
-      if (typeof window.__tokocv2BackToGamesCore === 'function') {
-        window.__tokocv2BackToGamesCore();
-      } else {
-        topupPage.hidden = true;
-        var header = document.querySelector('header');
-        var main = document.querySelector('main.wrap');
-        var footer = document.querySelector('.tokocv2-reference-footer');
-        if (header) header.style.display = '';
-        if (main) main.style.display = '';
-        if (footer) footer.style.display = '';
-        window.scrollTo(0, 0);
+    closeTimer = window.setTimeout(function () {
+      try {
+        if (typeof window.__tokocv2BackToGamesCore === 'function') {
+          window.__tokocv2BackToGamesCore();
+        } else {
+          page.hidden = true;
+          var header = document.querySelector('header');
+          var main = document.querySelector('main.wrap');
+          var footer = document.querySelector('.tokocv2-reference-footer');
+          if (header) header.style.display = '';
+          if (main) main.style.display = '';
+          if (footer) footer.style.display = '';
+          window.scrollTo({ top: 0, behavior: 'auto' });
+        }
+
+        // Jika tombol kembali di dalam halaman ditekan, jangan memanggil
+        // history.back(): itu bisa keluar dari situs bila entry transaksi
+        // belum sempat tercatat. Ubah entry aktif menjadi beranda lalu
+        // pasang guard baru untuk tombol Back perangkat.
+        if (!fromPopState) {
+          replaceState({ [HOME]: true, [GUARD]: false, [TX]: false });
+          ensureHomeGuard();
+        } else if (!currentState()[GUARD]) {
+          ensureHomeGuard();
+        }
+      } catch (err) {
+        console.error('TOKOCV2: gagal kembali ke beranda', err);
+        page.hidden = true;
+      } finally {
+        wasOpen = false;
+        hideTimer = window.setTimeout(function () {
+          if (loader) loader.classList.add('is-hidden');
+          closing = false;
+        }, 320);
       }
-      lastOpen = false;
-      hideLoaderLater();
-    }, 120);
+    }, 150);
   }
 
-  // Tandai halaman beranda saat pertama kali dimuat. Saat transaksi dibuka,
-  // satu entri transaksi dibuat di atas entri beranda ini.
-  markHomeEntry();
-
-  // Perubahan hidden menangkap semua jalur buka transaksi: game, voucher,
-  // pulsa, paket data, e-wallet, dan produk digital.
+  // Pantau perubahan tampilan transaksi, termasuk game dan produk digital.
   var observer = new MutationObserver(function () {
-    var open = isTransactionOpen();
-    if (open && !lastOpen) recordTransactionEntry();
-    lastOpen = open;
+    var open = isOpen();
+    if (open && !wasOpen) markTransactionEntry();
+    wasOpen = open;
   });
-  observer.observe(topupPage, {
-    attributes: true,
-    attributeFilter: ['hidden']
-  });
+  observer.observe(page, { attributes: true, attributeFilter: ['hidden'] });
 
-  // Cadangan untuk kartu yang membuka transaksi melalui alur JavaScript
-  // yang tidak mengubah atribut pada tick yang sama.
-  document.addEventListener('click', function (event) {
-    var target = event.target && event.target.closest
-      ? event.target.closest('#gameGrid .game, .digital-card, [data-digital-product]')
-      : null;
-    if (!target) return;
+  // Cadangan untuk halaman yang membuka transaksi melalui elemen lain.
+  document.addEventListener('click', function () {
     window.setTimeout(function () {
-      if (isTransactionOpen()) {
-        recordTransactionEntry();
-        lastOpen = true;
+      if (isOpen()) {
+        markTransactionEntry();
+        wasOpen = true;
       }
-    }, 0);
+    }, 80);
   }, true);
 
-  // Tombol Back browser desktop, Android, dan gesture Back Safari/iPhone.
+  // Tombol Back Android/iPhone/desktop: saat transaksi terbuka, tutup
+  // transaksi dan tampilkan beranda. Saat sudah di beranda, tetap di situs.
   window.addEventListener('popstate', function () {
-    if (isTransactionOpen()) {
-      closeTransactionNow();
-    } else {
-      // Sinkronkan status dasar setelah kembali ke beranda.
-      markHomeEntry();
-      lastOpen = false;
-    }
-  });
-
-  // Tombol "Kembali ke Pilihan Game" juga memakai satu jalur navigasi.
-  // history.back() memicu popstate di atas; fungsi inti menutup transaksi.
-  window.backToGames = function () {
-    if (isTransactionOpen() && getState()[TX_KEY]) {
-      history.back();
-
-      // Fallback jika browser/webview tidak mengirim popstate seperti biasa.
-      window.clearTimeout(fallbackTimer);
-      fallbackTimer = window.setTimeout(function () {
-        if (isTransactionOpen()) {
-          markHomeEntry();
-          closeTransactionNow();
-        }
-      }, 900);
+    if (isOpen()) {
+      finishClose(true);
       return;
     }
+    wasOpen = false;
+    ensureHomeGuard();
+  });
 
-    closeTransactionNow();
+  // Tombol "Kembali ke Pilihan Game" di halaman transaksi.
+  // Tutup langsung, jangan bergantung pada history.back().
+  window.backToGames = function () {
+    if (!isOpen()) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
+    }
+    finishClose(false);
   };
 
-  // Jika halaman transaksi sudah terbuka saat script terpasang, daftarkan juga.
-  if (isTransactionOpen()) {
-    recordTransactionEntry();
-    lastOpen = true;
+  if (isOpen()) {
+    markTransactionEntry();
+    wasOpen = true;
   }
 })();
 </script>
@@ -16652,6 +16634,68 @@ html body #beranda #game-populer.game-popular-section .game-popular-heading{
   margin:0 0 16px!important;
   padding:0!important;
   min-height:32px!important;
+}
+</style>
+
+<style id="tokocv2-show-all-text-only-final">
+/* Top Up Game + Voucher: tombol ekspansi berupa teks saja, tanpa kolom/kotak. */
+html body #beranda #tokocv2TopupToggleWrap,
+html body #beranda #tokocv2VoucherToggleWrap {
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-height:0!important;
+  margin:18px auto 28px!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  clear:both!important;
+}
+html body #beranda #tokocv2TopupToggleButton,
+html body #beranda #tokocv2VoucherToggleButton {
+  appearance:none!important;
+  -webkit-appearance:none!important;
+  display:inline!important;
+  width:auto!important;
+  min-width:0!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:5px 8px!important;
+  border:0!important;
+  border-radius:0!important;
+  outline:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  color:#d9a8ff!important;
+  font-family:inherit!important;
+  font-size:15px!important;
+  font-weight:800!important;
+  line-height:1.4!important;
+  letter-spacing:.1px!important;
+  text-align:center!important;
+  text-decoration:none!important;
+  cursor:pointer!important;
+  transform:none!important;
+}
+html body #beranda #tokocv2TopupToggleButton:hover,
+html body #beranda #tokocv2VoucherToggleButton:hover {
+  color:#ffffff!important;
+  background:transparent!important;
+  box-shadow:none!important;
+}
+html body #beranda #tokocv2TopupToggleButton:active,
+html body #beranda #tokocv2VoucherToggleButton:active {
+  transform:scale(.98)!important;
+  background:transparent!important;
+}
+html body #beranda #tokocv2TopupToggleButton:focus-visible,
+html body #beranda #tokocv2VoucherToggleButton:focus-visible {
+  outline:2px solid rgba(217,168,255,.75)!important;
+  outline-offset:3px!important;
+  border-radius:4px!important;
 }
 </style>
 
