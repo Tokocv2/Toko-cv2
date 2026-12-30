@@ -3498,6 +3498,287 @@ html body .panel .product-card.active {
 }
 </style>
 
+
+<style id="tokocv2-simple-blue-gray-bottom-card-style">
+/* TOKOCV2: kartu putih dengan panel harga sederhana di bagian bawah.
+   Warna abu-abu untuk kartu normal, biru muda untuk kartu yang dipilih. */
+html body #topupPage #productCategories .category-products > .product-grid > .product-card{
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  overflow:hidden!important;
+  background:#fff!important;
+  background-image:none!important;
+  background-color:#fff!important;
+  border:1.5px solid #d9dee6!important;
+  border-radius:16px!important;
+  box-shadow:0 3px 9px rgba(31,48,70,.08)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  padding:10px 9px 0!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card::before,
+html body #topupPage #productCategories .category-products > .product-grid > .product-card::after{
+  display:none!important;
+  content:none!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card > *{
+  position:relative!important;
+  z-index:1!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-pick-badge{
+  background:#168fe8!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  border-radius:13px 0 13px 0!important;
+  box-shadow:none!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-price-area{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:2px!important;
+  flex:0 0 auto!important;
+  width:calc(100% + 18px)!important;
+  min-height:68px!important;
+  margin:auto -9px 0!important;
+  padding:9px 7px 10px!important;
+  background:#aeb8c5!important;
+  border-radius:38% 0 0 0 / 20px 0 0 0!important;
+  text-align:center!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-price-label{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  font-size:clamp(11px,3vw,14px)!important;
+  font-weight:600!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-price{
+  color:#ffe84a!important;
+  -webkit-text-fill-color:#ffe84a!important;
+  font-size:clamp(17px,5vw,25px)!important;
+  font-weight:900!important;
+  letter-spacing:-.25px!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.active,
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.selected{
+  background:#fff!important;
+  background-image:none!important;
+  border:2px solid #168fe8!important;
+  box-shadow:0 3px 10px rgba(22,143,232,.12)!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.active .product-price-area,
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.selected .product-price-area{
+  background:#168fe8!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.active .product-price,
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.selected .product-price{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+}
+@media(max-width:420px){
+  html body #topupPage #productCategories .category-products > .product-grid > .product-card{
+    border-radius:14px!important;
+    padding:9px 7px 0!important;
+  }
+  html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-price-area{
+    width:calc(100% + 14px)!important;
+    margin-left:-7px!important;
+    margin-right:-7px!important;
+    min-height:62px!important;
+    padding:8px 5px 9px!important;
+    border-radius:34% 0 0 0 / 17px 0 0 0!important;
+  }
+}
+</style>
+
+
+<style id="tokocv2-product-card-bottom-panel-final">
+/* Kartu produk TOKOCV2: bagian atas putih, panel harga hanya di bawah.
+   Kartu normal abu-abu; kartu terpilih biru muda. */
+html body #topupPage #productCategories .category-products .product-card,
+html body #topupPage .category-products .product-card,
+html body .topup-page #productCategories .category-products .product-card {
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:stretch!important;
+  justify-content:flex-start!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:0!important;
+  height:auto!important;
+  aspect-ratio:1 / 1.08!important;
+  padding:23px 0 0!important;
+  margin:0!important;
+  overflow:hidden!important;
+  text-align:center!important;
+  background:#fff!important;
+  background-image:none!important;
+  border:1.5px solid #d4d9e0!important;
+  border-radius:15px!important;
+  box-shadow:0 2px 7px rgba(30,45,65,.07)!important;
+  transform:none!important;
+  gap:0!important;
+}
+html body #topupPage #productCategories .category-products .product-card::before,
+html body #topupPage #productCategories .category-products .product-card::after,
+html body #topupPage .category-products .product-card::before,
+html body #topupPage .category-products .product-card::after {
+  content:none!important;
+  display:none!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-visual,
+html body #topupPage .category-products .product-card .product-visual {
+  display:flex!important;
+  flex:0 0 60px!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  height:60px!important;
+  min-height:60px!important;
+  max-height:60px!important;
+  margin:0!important;
+  padding:0!important;
+  overflow:hidden!important;
+  background:transparent!important;
+  color:transparent!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-visual img,
+html body #topupPage .category-products .product-card .product-visual img {
+  width:60px!important;
+  height:60px!important;
+  max-width:60px!important;
+  max-height:60px!important;
+  object-fit:contain!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-name,
+html body #topupPage .category-products .product-card .product-name {
+  display:block!important;
+  flex:0 0 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  margin:4px 0 0!important;
+  padding:0 7px!important;
+  color:#20242b!important;
+  -webkit-text-fill-color:#20242b!important;
+  font-size:clamp(11px,3.2vw,15px)!important;
+  line-height:1.2!important;
+  font-weight:850!important;
+  text-align:center!important;
+  overflow-wrap:anywhere!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-bonus,
+html body #topupPage .category-products .product-card .product-bonus {
+  display:none!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-price-area,
+html body #topupPage .category-products .product-card .product-price-area {
+  display:flex!important;
+  flex:1 0 58px!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:2px!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:58px!important;
+  margin:auto 0 0!important;
+  padding:7px 4px 8px!important;
+  background:#aeb8c5!important;
+  border:0!important;
+  border-radius:30% 0 0 0 / 18px 0 0 0!important;
+  text-align:center!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-price-label,
+html body #topupPage .category-products .product-card .product-price-label {
+  display:block!important;
+  margin:0!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  font-size:clamp(10px,2.8vw,13px)!important;
+  line-height:1.1!important;
+  font-weight:650!important;
+  text-align:center!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-price,
+html body #topupPage .category-products .product-card .product-price {
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  color:#ffeb32!important;
+  -webkit-text-fill-color:#ffeb32!important;
+  font-size:clamp(17px,5vw,24px)!important;
+  line-height:1.05!important;
+  font-weight:950!important;
+  letter-spacing:-.35px!important;
+  text-align:center!important;
+  overflow-wrap:anywhere!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-pick-badge,
+html body #topupPage .category-products .product-card .product-pick-badge {
+  position:absolute!important;
+  z-index:3!important;
+  top:0!important;
+  left:0!important;
+  right:auto!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-height:20px!important;
+  margin:0!important;
+  padding:4px 11px!important;
+  border:0!important;
+  border-radius:0 0 13px 0!important;
+  background:#168fe8!important;
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  font-size:10px!important;
+  line-height:1!important;
+  font-weight:900!important;
+  letter-spacing:.35px!important;
+}
+html body #topupPage #productCategories .category-products .product-card:has(.product-pick-badge),
+html body #topupPage .category-products .product-card:has(.product-pick-badge) {
+  padding-top:23px!important;
+}
+html body #topupPage #productCategories .category-products .product-card.active,
+html body #topupPage #productCategories .category-products .product-card.selected,
+html body #topupPage .category-products .product-card.active,
+html body #topupPage .category-products .product-card.selected {
+  background:#fff!important;
+  border:2px solid #168fe8!important;
+  box-shadow:0 2px 8px rgba(22,143,232,.12)!important;
+}
+html body #topupPage #productCategories .category-products .product-card.active .product-price-area,
+html body #topupPage #productCategories .category-products .product-card.selected .product-price-area,
+html body #topupPage .category-products .product-card.active .product-price-area,
+html body #topupPage .category-products .product-card.selected .product-price-area {
+  background:#168fe8!important;
+}
+html body #topupPage #productCategories .category-products .product-card:hover,
+html body #topupPage .category-products .product-card:hover {
+  transform:none!important;
+  box-shadow:0 2px 8px rgba(22,143,232,.12)!important;
+}
+@media(max-width:600px) {
+  html body #topupPage #productCategories .category-products .product-grid,
+  html body #topupPage .category-products .product-grid {
+    grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:10px!important;
+  }
+  html body #topupPage #productCategories .category-products .product-card,
+  html body #topupPage .category-products .product-card {
+    aspect-ratio:1 / 1.08!important;
+    border-radius:13px!important;
+  }
+}
+</style>
+
 </head>
 <body>
 
@@ -6960,14 +7241,24 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     opacity:1;visibility:visible;pointer-events:auto;transform:translateX(-50%) translateY(0);
   }
   #tokocv2FloatingProduct .tfp-handle{
-    position:relative;width:100%;height:22px;min-height:22px;display:flex;
-    align-items:center;justify-content:center;margin:0 auto 0;flex:0 0 auto;
-    cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;
+    position:relative;width:100%;height:25px;min-height:25px;display:flex;
+    flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    margin:0 auto;flex:0 0 auto;cursor:pointer;touch-action:none;
+    user-select:none;-webkit-user-select:none;
   }
   #tokocv2FloatingProduct .tfp-handle::before{
-    content:"";display:block;width:42px;height:5px;border-radius:99px;
-    background:#ddd8e5;transition:background .18s ease,width .18s ease;
+    content:"";display:block;width:46px;height:5px;border-radius:99px;
+    background:#cfc9d8;transition:background .18s ease,width .18s ease,transform .18s ease;
   }
+  #tokocv2FloatingProduct .tfp-handle::after{
+    content:"Ketuk untuk menutup";display:block;color:#91899a;
+    font-family:inherit;font-size:8px;line-height:1.1;font-weight:600;letter-spacing:.15px;opacity:.88;
+  }
+  #tokocv2FloatingProduct .tfp-handle:hover::before,
+  #tokocv2FloatingProduct .tfp-handle:focus-visible::before{
+    width:54px;background:#8b69d8;
+  }
+  #tokocv2FloatingProduct .tfp-handle:active::before{transform:scaleX(.92)}
   #tokocv2FloatingProduct .tfp-handle:active{cursor:grabbing}
   #tokocv2FloatingProduct .tfp-handle:focus-visible{
     outline:2px solid #7650df;outline-offset:2px;border-radius:10px;
@@ -7111,7 +7402,7 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
 </style>
 
 <section id="tokocv2FloatingProduct" aria-live="polite" aria-label="Ringkasan produk dan pilihan pembayaran">
-  <div class="tfp-handle" id="tokocv2FloatingHandle" role="button" tabindex="0" aria-label="Buka atau ciutkan pilihan pembayaran" aria-expanded="false"></div>
+  <div class="tfp-handle" id="tokocv2FloatingHandle" role="button" tabindex="0" aria-label="Ketuk atau geser ke bawah untuk menutup panel pembayaran" title="Ketuk atau geser ke bawah untuk menutup"></div>
   <div class="tfp-top">
     <div class="tfp-copy">
       <span class="tfp-label">PRODUK DIPILIH</span>
@@ -7240,7 +7531,7 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
   }
   #tokocv2FloatingProduct .tfp-method-preview,
   #tokocv2FloatingProduct .tfp-expand-button{display:none!important}
-  #tokocv2FloatingProduct .tfp-handle{height:15px;min-height:15px}
+  #tokocv2FloatingProduct .tfp-handle{height:25px;min-height:25px}
   #tokocv2FloatingProduct .tfp-top{gap:8px}
   #tokocv2FloatingProduct .tfp-label{font-size:9px}
   #tokocv2FloatingProduct .tfp-name{font-size:14px}
@@ -7281,43 +7572,42 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
   if(!bar || !nameEl || !priceEl || !methodsMount || !checkoutMount || !topupPage || !expandedContent || !expandButton)return;
 
   function setExpanded(open){
-    // Daftar metode pembayaran selalu terlihat di panel; tombol ungu toggle
-    // dihilangkan agar pelanggan tidak perlu menekan dua kali.
+    // Metode pembayaran tetap terbuka saat panel terlihat.
     expandedContent.hidden=false;
     bar.classList.add('is-expanded');
     expandButton.hidden=true;
     expandButton.setAttribute('aria-expanded','true');
-    const handle=document.getElementById('tokocv2FloatingHandle');
-    if(handle)handle.setAttribute('aria-expanded','true');
     if(preview)preview.hidden=true;
   }
-  setExpanded(false);
+  setExpanded(true);
   expandButton.addEventListener('click',function(){
-    setExpanded(expandedContent.hidden);
+    setExpanded(true);
   });
 
-  // Handle dapat diketuk untuk membuka/meringkas dan digeser untuk mengubah panel.
+  // Handle abu-abu berfungsi sebagai penutup: ketuk atau geser ke bawah.
   const handle=document.getElementById('tokocv2FloatingHandle');
+  function hideBar(){
+    bar.classList.remove('is-visible');
+    document.body.classList.remove('tokocv2-has-floating-product');
+    if(handle)handle.setAttribute('aria-label','Panel pembayaran ditutup. Pilih produk untuk membukanya kembali.');
+  }
   if(handle){
-    let startX=0,startY=0,dragged=false;
+    let startX=0,startY=0;
     handle.addEventListener('pointerdown',function(event){
-      startX=event.clientX;startY=event.clientY;dragged=false;
+      startX=event.clientX;startY=event.clientY;
       try{handle.setPointerCapture(event.pointerId)}catch(_){}
     });
     handle.addEventListener('pointerup',function(event){
       const dx=event.clientX-startX,dy=event.clientY-startY;
-      if(Math.abs(dy)>Math.abs(dx) && Math.abs(dy)>24){
-        dragged=true;
-        if(dy>0)setExpanded(false);
-        else setExpanded(true);
+      if(Math.abs(dy)>Math.abs(dx) && dy>24){
+        hideBar();
       }else if(Math.abs(dx)<12 && Math.abs(dy)<12){
-        setExpanded(expandedContent.hidden);
+        hideBar();
       }
     });
-    handle.addEventListener('pointercancel',function(){dragged=false});
     handle.addEventListener('keydown',function(event){
       if(event.key==='Enter'||event.key===' '){
-        event.preventDefault();setExpanded(expandedContent.hidden);
+        event.preventDefault();hideBar();
       }
     });
   }
@@ -7349,6 +7639,7 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
   function hideBar(){
     bar.classList.remove('is-visible');
     document.body.classList.remove('tokocv2-has-floating-product');
+    if(handle)handle.setAttribute('aria-label','Panel pembayaran ditutup. Pilih produk untuk membukanya kembali.');
   }
   function showSelectedProduct(card){
     const name=card.querySelector('.product-name')?.textContent?.trim()||'Produk dipilih';
@@ -7356,7 +7647,9 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     nameEl.textContent=name;
     priceEl.textContent=price;
     refreshFloatingTargetAssist();
-    setExpanded(false);
+    setExpanded(true);
+    const handle=document.getElementById('tokocv2FloatingHandle');
+    if(handle)handle.setAttribute('aria-label','Ketuk atau geser ke bawah untuk menutup panel pembayaran');
     bar.classList.add('is-visible');
     document.body.classList.add('tokocv2-has-floating-product');
   }
