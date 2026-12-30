@@ -3779,6 +3779,126 @@ html body #topupPage .category-products .product-card:hover {
 }
 </style>
 
+<style id="tokocv2-handle-tap-close-final">
+#tokocv2FloatingProduct .tfp-handle{cursor:pointer!important;touch-action:pan-y!important}
+#tokocv2FloatingProduct .tfp-handle::after{content:none!important;display:none!important}
+</style>
+<style id="tokocv2-payment-methods-start-collapsed">
+  /* Saat produk dipilih, metode lengkap disembunyikan sampai tombol ditekan. */
+  #tokocv2FloatingProduct:not(.is-expanded) .tfp-expanded-content{display:none!important}
+  #tokocv2FloatingProduct:not(.is-expanded) .tfp-method-preview{display:flex!important}
+  #tokocv2FloatingProduct:not(.is-expanded) .tfp-expand-button{display:flex!important}
+  #tokocv2FloatingProduct.is-expanded .tfp-method-preview{display:none!important}
+  #tokocv2FloatingProduct.is-expanded .tfp-expanded-content{display:flex!important}
+  #tokocv2FloatingProduct.is-expanded .tfp-expand-button{display:flex!important}
+</style>
+
+<style id="tokocv2-price-panel-solid-gray-yellow-final">
+/* Panel harga memenuhi seluruh sisi bawah kartu: tanpa celah/lekukan kosong. */
+html body #topupPage #productCategories .category-products .product-card .product-price-area,
+html body #topupPage .category-products .product-card .product-price-area{
+  box-sizing:border-box!important;
+  width:100%!important;
+  min-height:76px!important;
+  flex:1 0 76px!important;
+  margin: auto 0 0!important;
+  padding:10px 5px 12px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:#aeb8c5!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  text-align:center!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-price-label,
+html body #topupPage .category-products .product-card .product-price-label{
+  color:#fff!important;
+  -webkit-text-fill-color:#fff!important;
+  font-size:clamp(14px,3.8vw,17px)!important;
+  line-height:1.12!important;
+  font-weight:750!important;
+}
+html body #topupPage #productCategories .category-products .product-card .product-price,
+html body #topupPage .category-products .product-card .product-price{
+  color:#ffdf00!important;
+  -webkit-text-fill-color:#ffdf00!important;
+  font-size:clamp(21px,5.8vw,29px)!important;
+  line-height:1.08!important;
+  font-weight:950!important;
+  letter-spacing:-.35px!important;
+  text-align:center!important;
+}
+/* Harga tetap kuning pada kartu terpilih; panel tetap biru muda. */
+html body #topupPage #productCategories .category-products .product-card.active .product-price-area,
+html body #topupPage #productCategories .category-products .product-card.selected .product-price-area,
+html body #topupPage .category-products .product-card.active .product-price-area,
+html body #topupPage .category-products .product-card.selected .product-price-area{
+  background:#168fe8!important;
+  border-radius:0!important;
+}
+html body #topupPage #productCategories .category-products .product-card.active .product-price,
+html body #topupPage #productCategories .category-products .product-card.selected .product-price,
+html body #topupPage .category-products .product-card.active .product-price,
+html body #topupPage .category-products .product-card.selected .product-price{
+  color:#ffdf00!important;
+  -webkit-text-fill-color:#ffdf00!important;
+}
+@media(max-width:420px){
+  html body #topupPage #productCategories .category-products .product-card .product-price-area,
+  html body #topupPage .category-products .product-card .product-price-area{
+    min-height:80px!important;
+    flex-basis:80px!important;
+    padding:10px 5px 12px!important;
+    border-radius:0!important;
+  }
+  html body #topupPage #productCategories .category-products .product-card .product-price-label,
+  html body #topupPage .category-products .product-card .product-price-label{
+    font-size:15px!important;
+  }
+  html body #topupPage #productCategories .category-products .product-card .product-price,
+  html body #topupPage .category-products .product-card .product-price{
+    font-size:clamp(22px,6vw,28px)!important;
+  }
+}
+</style>
+
+
+<style id="tokocv2-remove-blue-selected-card">
+/* Kartu yang dipilih tetap memakai warna netral; tidak ada highlight biru. */
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.active,
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.selected,
+html body #topupPage .category-products .product-card.active,
+html body #topupPage .category-products .product-card.selected {
+  background:#fff!important;
+  background-color:#fff!important;
+  background-image:none!important;
+  border:1.5px solid #d9dee6!important;
+  box-shadow:0 3px 9px rgba(31,48,70,.08)!important;
+  outline:0!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.active .product-price-area,
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.selected .product-price-area,
+html body #topupPage .category-products .product-card.active .product-price-area,
+html body #topupPage .category-products .product-card.selected .product-price-area {
+  background:#aeb8c5!important;
+  border-radius:0!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.active .product-price,
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.selected .product-price,
+html body #topupPage .category-products .product-card.active .product-price,
+html body #topupPage .category-products .product-card.selected .product-price {
+  color:#ffdf00!important;
+  -webkit-text-fill-color:#ffdf00!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.active:focus,
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.selected:focus {
+  outline:0!important;
+}
+</style>
+
 </head>
 <body>
 
@@ -7251,8 +7371,7 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     background:#cfc9d8;transition:background .18s ease,width .18s ease,transform .18s ease;
   }
   #tokocv2FloatingProduct .tfp-handle::after{
-    content:"Ketuk untuk menutup";display:block;color:#91899a;
-    font-family:inherit;font-size:8px;line-height:1.1;font-weight:600;letter-spacing:.15px;opacity:.88;
+    content:none!important;display:none!important;
   }
   #tokocv2FloatingProduct .tfp-handle:hover::before,
   #tokocv2FloatingProduct .tfp-handle:focus-visible::before{
@@ -7572,16 +7691,22 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
   if(!bar || !nameEl || !priceEl || !methodsMount || !checkoutMount || !topupPage || !expandedContent || !expandButton)return;
 
   function setExpanded(open){
-    // Metode pembayaran tetap terbuka saat panel terlihat.
-    expandedContent.hidden=false;
-    bar.classList.add('is-expanded');
-    expandButton.hidden=true;
-    expandButton.setAttribute('aria-expanded','true');
-    if(preview)preview.hidden=true;
+    // Default ringkas: tampilkan ringkasan produk + contoh metode.
+    // Daftar metode lengkap hanya muncul setelah pelanggan menekan tombol.
+    const isOpen=Boolean(open);
+    expandedContent.hidden=!isOpen;
+    bar.classList.toggle('is-expanded',isOpen);
+    expandButton.hidden=false;
+    expandButton.setAttribute('aria-expanded',String(isOpen));
+    const label=expandButton.querySelector('.tfp-expand-label');
+    if(label) label.textContent=isOpen?'Tutup metode pembayaran':'Pilih pembayaran';
+    const chevron=expandButton.querySelector('.tfp-expand-chevron');
+    if(chevron) chevron.textContent=isOpen?'⌄':'⌃';
+    if(preview) preview.hidden=isOpen;
   }
-  setExpanded(true);
+  setExpanded(false);
   expandButton.addEventListener('click',function(){
-    setExpanded(true);
+    setExpanded(expandedContent.hidden);
   });
 
   // Handle abu-abu berfungsi sebagai penutup: ketuk atau geser ke bawah.
@@ -7593,18 +7718,23 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
   }
   if(handle){
     let startX=0,startY=0;
+    let movedDown=false;
     handle.addEventListener('pointerdown',function(event){
-      startX=event.clientX;startY=event.clientY;
-      try{handle.setPointerCapture(event.pointerId)}catch(_){}
+      startX=event.clientX;startY=event.clientY;movedDown=false;
     });
     handle.addEventListener('pointerup',function(event){
       const dx=event.clientX-startX,dy=event.clientY-startY;
       if(Math.abs(dy)>Math.abs(dx) && dy>24){
-        hideBar();
-      }else if(Math.abs(dx)<12 && Math.abs(dy)<12){
+        movedDown=true;
         hideBar();
       }
     });
+    handle.addEventListener('click',function(event){
+      event.preventDefault();
+      if(!movedDown) hideBar();
+      movedDown=false;
+    });
+    handle.addEventListener('pointercancel',function(){movedDown=false;});
     handle.addEventListener('keydown',function(event){
       if(event.key==='Enter'||event.key===' '){
         event.preventDefault();hideBar();
@@ -7647,7 +7777,7 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     nameEl.textContent=name;
     priceEl.textContent=price;
     refreshFloatingTargetAssist();
-    setExpanded(true);
+    setExpanded(false);
     const handle=document.getElementById('tokocv2FloatingHandle');
     if(handle)handle.setAttribute('aria-label','Ketuk atau geser ke bawah untuk menutup panel pembayaran');
     bar.classList.add('is-visible');
