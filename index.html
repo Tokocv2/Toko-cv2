@@ -15137,6 +15137,49 @@ html body #beranda #gamePopularGrid.game-popular-grid > .game-popular-card::afte
 }
 </style>
 
+
+<!-- TOKOCV2 fallback navigation: ensure game cards without inline handlers open the shared transaction page. -->
+<script id="tokocv2-game-navigation-fallback">
+(function () {
+  'use strict';
+  if (window.__TOKOCV2_GAME_NAV_FALLBACK__) return;
+  window.__TOKOCV2_GAME_NAV_FALLBACK__ = true;
+
+  const aliases = {
+    'cod mobile': 'Call of Duty: Mobile - Garena',
+    'call of duty mobile': 'Call of Duty: Mobile - Garena',
+    'free fire max': 'Free Fire',
+    'fc mobile': 'EA SPORTS FC™ Football Mobile',
+    'honkai star rail': 'Honkai: Star Rail',
+    'delta force': 'Garena® Delta Force',
+    'arena breakout': 'Arena Breakout: FPS Realistis',
+    'valorant': 'VALORANT',
+    'pokemon unite': 'Pokémon UNITE',
+    'ragnarok x': 'Ragnarok X: Next Generation'
+  };
+
+  function resolveGameName(button) {
+    const raw = (button.dataset.name || button.dataset.popularGame || button.getAttribute('aria-label') || button.textContent || '').trim();
+    const key = raw.toLowerCase().replace(/\s+/g, ' ');
+    return aliases[key] || raw;
+  }
+
+  document.addEventListener('click', function (event) {
+    const button = event.target.closest('button.game, button.game-popular-card');
+    if (!button) return;
+
+    // Never override a button that already has its own click action.
+    if (button.hasAttribute('onclick')) return;
+
+    const name = resolveGameName(button);
+    if (!name || typeof window.choose !== 'function') return;
+
+    event.preventDefault();
+    window.choose(name);
+  }, true);
+})();
+</script>
+
 </body>
 </html>
 <style id="tokocv2-banner-only-clean-final-20261204">
