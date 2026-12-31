@@ -15914,6 +15914,143 @@ html body #tokocv2FloatingProduct .tfp-expand-chevron{
 })();
 </script>
 
+
+<script id="tokocv2-universal-digital-transaction-router">
+(function () {
+  'use strict';
+  if (window.__TOKOCV2_UNIVERSAL_DIGITAL_ROUTER__) return;
+  window.__TOKOCV2_UNIVERSAL_DIGITAL_ROUTER__ = true;
+
+  var originalOpenDigitalCategory = window.openDigitalCategory;
+  function revealTransactionPage() {
+    var page = document.getElementById('topupPage');
+    document.querySelectorAll('header, main.wrap, .tokocv2-reference-footer').forEach(function (el) {
+      el.style.display = 'none';
+    });
+    if (page) {
+      page.hidden = false;
+      page.style.display = 'block';
+      page.removeAttribute('aria-hidden');
+    }
+    return page;
+  }
+
+  function openDigitalTransaction(category, brand) {
+    category = String(category || 'Produk Digital');
+    brand = String(brand || '');
+    var page = document.getElementById('topupPage');
+    var form = document.getElementById('orderForm');
+
+    try {
+      if (typeof originalOpenDigitalCategory === 'function') {
+        originalOpenDigitalCategory(category, brand);
+      }
+    } catch (error) {
+      console.error('[TOKOCV2] Router kategori digital utama gagal; fallback diaktifkan:', category, brand, error);
+    }
+
+    // Tegaskan state untuk semua kategori digital agar katalog dan checkout
+    // memakai state yang sama, tidak hanya kartu pada bagian Voucher.
+    try {
+      isDigitalMode = true;
+      activeDigitalCategory = category;
+      activeDigitalBrand = brand;
+      activePulsaOperator = category === 'Pulsa' ? brand : '';
+    } catch (error) {
+      console.error('[TOKOCV2] State kategori digital gagal diperbarui:', error);
+    }
+
+    if (form && page && page.hidden) {
+      try { form.reset(); } catch (_) {}
+    }
+
+    var selected = document.getElementById('selectedGame');
+    if (selected) selected.value = category;
+    var displayNames = window.TOKOCV2_DIGITAL_DISPLAY_NAMES || {};
+    var displayName = displayNames[brand] || brand || category;
+    var title = document.getElementById('topupGameTitle');
+    var banner = document.getElementById('topupBannerTitle');
+    var publisher = document.getElementById('topupPublisher');
+    if (title) title.textContent = brand ? category + ' · ' + displayName : category;
+    if (banner) banner.textContent = (displayName + (brand ? ' · ' + category : '')).toUpperCase();
+    if (publisher) publisher.textContent = 'TOKOCV2 · PRODUK DIGITAL';
+
+    var target = document.getElementById('digitalTargetSection');
+    if (target) target.hidden = false;
+    try {
+      if (typeof configureDigitalTargetField === 'function') configureDigitalTargetField(category, brand);
+    } catch (error) {
+      console.error('[TOKOCV2] Pengaturan data tujuan gagal:', category, brand, error);
+    }
+    var playerId = document.getElementById('playerId');
+    if (playerId) playerId.required = false;
+    var account = document.querySelector('.account-section');
+    var discount = document.querySelector('.discount-section');
+    var payment = document.getElementById('paymentSection');
+    var contact = document.querySelector('.contact-section');
+    if (account) account.hidden = true;
+    if (discount) discount.hidden = true;
+    if (payment) payment.hidden = false;
+    if (contact) contact.hidden = true;
+    var back = document.querySelector('.topup-back');
+    if (back) back.textContent = '← Kembali ke Produk Digital';
+
+    revealTransactionPage();
+
+    var products = document.getElementById('productCategories');
+    try {
+      if (Array.isArray(digiflazzProducts) && digiflazzProducts.length &&
+          typeof updateDigitalProductOptions === 'function') {
+        updateDigitalProductOptions();
+      } else if (typeof loadDigiflazzProducts === 'function') {
+        if (products) products.innerHTML = '<p class="products-loading">Memuat katalog ' + displayName + '...</p>';
+        Promise.resolve(loadDigiflazzProducts()).then(function () {
+          if (typeof updateDigitalProductOptions === 'function' &&
+              isDigitalMode && activeDigitalCategory === category && activeDigitalBrand === brand) {
+            updateDigitalProductOptions();
+          }
+        }).catch(function (error) {
+          console.error('[TOKOCV2] Gagal memuat katalog:', category, brand, error);
+          if (products) products.innerHTML = '<p class="products-empty">Katalog belum berhasil dimuat. Silakan coba lagi.</p>';
+        });
+      } else if (products) {
+        products.innerHTML = '<p class="products-empty">Katalog produk belum tersedia. Silakan muat ulang halaman.</p>';
+      }
+    } catch (error) {
+      console.error('[TOKOCV2] Gagal menampilkan katalog:', category, brand, error);
+      if (products) products.innerHTML = '<p class="products-empty">Produk belum dapat ditampilkan. Silakan muat ulang halaman.</p>';
+    }
+
+    if (page) requestAnimationFrame(function () {
+      page.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }
+
+  // Replace global entry point used by all existing inline category buttons.
+  window.openDigitalCategory = openDigitalTransaction;
+
+  // Capture digital cards first so old carousel/delegated handlers cannot swallow clicks.
+  document.addEventListener('click', function (event) {
+    var card = event.target && event.target.closest
+      ? event.target.closest(
+          '#pulsa-ai-grid .brand-product,' +
+          '.data-brand-grid .brand-product,' +
+          '.emoney-brand-grid .brand-product,' +
+          '.produk-digital-lainnya-section .digital-brand-grid .brand-product'
+        )
+      : null;
+    if (!card) return;
+    var onclick = card.getAttribute('onclick') || '';
+    var match = onclick.match(/openDigitalCategory\(\s*(['"])(.*?)\1\s*,\s*(['"])(.*?)\3\s*\)/);
+    if (!match) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.stopImmediatePropagation) event.stopImmediatePropagation();
+    openDigitalTransaction(match[2], match[4]);
+  }, true);
+})();
+</script>
+
 </body>
 </html>
 <style id="tokocv2-banner-only-clean-final-20261204">
