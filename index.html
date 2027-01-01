@@ -4170,6 +4170,174 @@ html body #topupPage #productCategories .category-products .product-grid .produc
 }
 </style>
 
+
+<style id="tokocv2-approved-card-design-preserve-original-size">
+/* Preserve the established product-card dimensions and two-column layout. */
+html body #topupPage #productCategories .category-products > .product-grid {
+  display:grid!important;
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+  gap:12px!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  padding:0!important;
+  overflow:visible!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card,
+html body #topupPage .category-products .product-card {
+  position:relative!important;
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  box-sizing:border-box!important;
+  width:100%!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+  aspect-ratio:0.81 / 1!important;
+  margin:0!important;
+  padding:12px 9px 0!important;
+  gap:5px!important;
+  overflow:hidden!important;
+  border:1px solid #e9e9ed!important;
+  border-radius:18px!important;
+  background:#fff!important;
+  box-shadow:0 4px 11px rgba(0,0,0,.13)!important;
+  transform:none!important;
+}
+
+/* Keep the original visual/name proportions; no fixed card height. */
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-visual,
+html body #topupPage .category-products .product-card .product-visual {
+  display:flex!important;
+  flex:0 0 39%!important;
+  width:100%!important;
+  height:39%!important;
+  min-height:0!important;
+  max-height:39%!important;
+  align-items:center!important;
+  justify-content:center!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:5px 0 0!important;
+  overflow:hidden!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-visual img,
+html body #topupPage .category-products .product-card .product-visual img {
+  display:block!important;
+  width:88%!important;
+  max-width:180px!important;
+  height:100%!important;
+  max-height:100%!important;
+  margin:0 auto!important;
+  object-fit:contain!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-name,
+html body #topupPage .category-products .product-card .product-name {
+  display:flex!important;
+  flex:0 0 auto!important;
+  align-items:center!important;
+  justify-content:center!important;
+  width:100%!important;
+  min-height:0!important;
+  margin:0!important;
+  padding:0 2px!important;
+  color:#211b2b!important;
+  font-size:clamp(13px,3.8vw,19px)!important;
+  font-weight:900!important;
+  line-height:1.16!important;
+  text-align:center!important;
+  overflow-wrap:anywhere!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-bonus,
+html body #topupPage .category-products .product-card .product-bonus {
+  display:none!important;
+}
+
+/* Lavender panel remains the lower half of each card, flush to its edges. */
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-price-area,
+html body #topupPage .category-products .product-card .product-price-area {
+  display:flex!important;
+  flex:1 0 50%!important;
+  width:calc(100% + 18px)!important;
+  min-width:calc(100% + 18px)!important;
+  max-width:none!important;
+  min-height:0!important;
+  margin:auto -9px 0!important;
+  padding:7px 5px!important;
+  box-sizing:border-box!important;
+  border:0!important;
+  border-radius:0 0 17px 17px!important;
+  background:#eee4fb!important;
+  background-color:#eee4fb!important;
+  background-image:none!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  text-align:center!important;
+  overflow:hidden!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-price-label,
+html body #topupPage .category-products .product-card .product-price-label {
+  display:block!important;
+  margin:0!important;
+  padding:0!important;
+  color:#77717f!important;
+  -webkit-text-fill-color:#77717f!important;
+  font-size:clamp(11px,3.2vw,14px)!important;
+  line-height:1.1!important;
+  font-weight:650!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-price,
+html body #topupPage .category-products .product-card .product-price {
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  color:#287b3b!important;
+  -webkit-text-fill-color:#287b3b!important;
+  font-size:clamp(14px,3.8vw,17px)!important;
+  line-height:1.08!important;
+  font-weight:800!important;
+  letter-spacing:-.15px!important;
+  text-align:center!important;
+  text-shadow:none!important;
+}
+
+/* Selected state changes only the outline; it never changes card geometry. */
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.active,
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.selected,
+html body #topupPage .category-products .product-card.active,
+html body #topupPage .category-products .product-card.selected {
+  border:2px solid #a020f0!important;
+  background:#fff!important;
+  box-shadow:0 2px 8px rgba(160,32,240,.14)!important;
+}
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.active .product-price-area,
+html body #topupPage #productCategories .category-products > .product-grid > .product-card.selected .product-price-area,
+html body #topupPage .category-products .product-card.active .product-price-area,
+html body #topupPage .category-products .product-card.selected .product-price-area {
+  background:#eee4fb!important;
+}
+@media(max-width:420px) {
+  html body #topupPage #productCategories .category-products > .product-grid {gap:10px!important}
+  html body #topupPage #productCategories .category-products > .product-grid > .product-card {
+    border-radius:15px!important;
+    padding:10px 7px 0!important;
+  }
+  html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-price-area {
+    margin-left:-7px!important;
+    margin-right:-7px!important;
+    width:calc(100% + 14px)!important;
+    min-width:calc(100% + 14px)!important;
+    border-radius:0 0 14px 14px!important;
+  }
+}
+</style>
+
 </head>
 <body>
 
@@ -17755,391 +17923,4 @@ html body #beranda #tokocv2VoucherToggleButton:focus-visible {
   border-radius:4px!important;
 }
 </style>
-
-
-
-<style id="tokocv2-price-selection-consistent">
-
-html body #topupPage #productCategories .category-products .product-card .product-price-area,
-html body #topupPage .category-products .product-card .product-price-area {
-  background:#aeb8c5!important;
-}
-html body #topupPage #productCategories .category-products .product-card .product-price,
-html body #topupPage .category-products .product-card .product-price {
-  color:#ffeb32!important;
-  -webkit-text-fill-color:#ffeb32!important;
-  font-size:clamp(19px,5.8vw,27px)!important;
-  line-height:1.05!important;
-  font-weight:950!important;
-  letter-spacing:-.35px!important;
-}
-html body #topupPage #productCategories .category-products .product-card.active,
-html body #topupPage #productCategories .category-products .product-card.selected,
-html body #topupPage .category-products .product-card.active,
-html body #topupPage .category-products .product-card.selected {
-  background:#fff!important;
-  border:2px solid #7b35c8!important;
-  box-shadow:0 2px 8px rgba(123,53,200,.10)!important;
-}
-html body #topupPage #productCategories .category-products .product-card.active .product-price-area,
-html body #topupPage #productCategories .category-products .product-card.selected .product-price-area,
-html body #topupPage .category-products .product-card.active .product-price-area,
-html body #topupPage .category-products .product-card.selected .product-price-area {
-  background:#aeb8c5!important;
-}
-html body #topupPage #productCategories .category-products .product-card.active .product-price,
-html body #topupPage #productCategories .category-products .product-card.selected .product-price,
-html body #topupPage .category-products .product-card.active .product-price,
-html body #topupPage .category-products .product-card.selected .product-price {
-  color:#ffeb32!important;
-  -webkit-text-fill-color:#ffeb32!important;
-  font-size:clamp(19px,5.8vw,27px)!important;
-}
-</style>
-
-
-<style id="tokocv2-price-panel-no-side-gap-final">
-
-html body #topupPage #productCategories .category-products > .product-grid > .product-card,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card:hover,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card:active,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card.active,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card.selected {
-  box-sizing:border-box!important;
-  padding-left:9px!important;
-  padding-right:9px!important;
-  padding-bottom:0!important;
-  overflow:hidden!important;
-}
-html body #topupPage #productCategories .category-products > .product-grid > .product-card > .product-price-area,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card:hover > .product-price-area,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card:active > .product-price-area,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card.active > .product-price-area,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card.selected > .product-price-area {
-  position:relative!important;
-  left:-9px!important;
-  align-self:stretch!important;
-  box-sizing:border-box!important;
-  width:calc(100% + 18px)!important;
-  min-width:calc(100% + 18px)!important;
-  max-width:none!important;
-  margin-left:-9px!important;
-  margin-right:-9px!important;
-  margin-bottom:0!important;
-  border:0!important;
-  border-radius:0!important;
-  background:#aeb8c5!important;
-}
-html body #topupPage #productCategories .category-products > .product-grid > .product-card > .product-price-area .product-price,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card:hover > .product-price-area .product-price,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card:active > .product-price-area .product-price,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card.active > .product-price-area .product-price,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card.selected > .product-price-area .product-price {
-  color:#ffe000!important;
-  -webkit-text-fill-color:#ffe000!important;
-  font-size:clamp(23px,6.2vw,30px)!important;
-  line-height:1.08!important;
-  font-weight:950!important;
-}
-</style>
-
-
-<style id="tokocv2-card-price-panel-layout-final">
-
-html body #topupPage #productCategories .category-products > .product-grid > .product-card,
-html body #topupPage .category-products .product-card {
-  box-sizing:border-box!important;
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:stretch!important;
-  overflow:hidden!important;
-  padding:11px 0 0!important;
-  gap:5px!important;
-  background:#fff!important;
-  background-color:#fff!important;
-  background-image:none!important;
-  transition:border-color .12s ease!important;
-  -webkit-tap-highlight-color:transparent!important;
-}
-html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-visual,
-html body #topupPage .category-products .product-card .product-visual {
-  width:100%!important;
-  box-sizing:border-box!important;
-  padding-left:8px!important;
-  padding-right:8px!important;
-}
-html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-name,
-html body #topupPage .category-products .product-card .product-name {
-  width:100%!important;
-  box-sizing:border-box!important;
-  padding-left:8px!important;
-  padding-right:8px!important;
-  margin:0!important;
-}
-html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-bonus,
-html body #topupPage .category-products .product-card .product-bonus {
-  display:none!important;
-}
-html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-price-area,
-html body #topupPage .category-products .product-card .product-price-area {
-  display:flex!important;
-  box-sizing:border-box!important;
-  flex:0 0 88px!important;
-  width:100%!important;
-  min-width:100%!important;
-  max-width:100%!important;
-  min-height:88px!important;
-  height:88px!important;
-  margin:auto 0 0!important;
-  padding:8px 5px!important;
-  border:0!important;
-  border-radius:0!important;
-  background:#aeb8c5!important;
-  flex-direction:column!important;
-  align-items:center!important;
-  justify-content:center!important;
-  gap:4px!important;
-  text-align:center!important;
-  overflow:hidden!important;
-}
-html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-price-label,
-html body #topupPage .category-products .product-card .product-price-label {
-  display:block!important;
-  margin:0!important;
-  padding:0!important;
-  color:#686575!important;
-  -webkit-text-fill-color:#686575!important;
-  font-size:clamp(13px,3.6vw,16px)!important;
-  line-height:1.1!important;
-  font-weight:650!important;
-}
-html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-price,
-html body #topupPage .category-products .product-card .product-price {
-  display:block!important;
-  width:100%!important;
-  margin:0!important;
-  padding:0!important;
-  color:#ffe000!important;
-  -webkit-text-fill-color:#ffe000!important;
-  font-size:clamp(22px,6vw,29px)!important;
-  line-height:1.08!important;
-  font-weight:950!important;
-  letter-spacing:-.3px!important;
-  text-align:center!important;
-  overflow-wrap:anywhere!important;
-}
-
-html body #topupPage #productCategories .category-products > .product-grid > .product-card:hover,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card:active,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card:focus,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card.active,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card.selected,
-html body #topupPage .category-products .product-card:hover,
-html body #topupPage .category-products .product-card:active,
-html body #topupPage .category-products .product-card:focus,
-html body #topupPage .category-products .product-card.active,
-html body #topupPage .category-products .product-card.selected {
-  background:#fff!important;
-  background-color:#fff!important;
-  background-image:none!important;
-  border-color:#a33bff!important;
-  box-shadow:0 3px 9px rgba(31,48,70,.08)!important;
-  transform:none!important;
-  outline:0!important;
-}
-html body #topupPage #productCategories .category-products > .product-grid > .product-card:hover .product-price-area,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card:active .product-price-area,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card:focus .product-price-area,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card.active .product-price-area,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card.selected .product-price-area,
-html body #topupPage .category-products .product-card:hover .product-price-area,
-html body #topupPage .category-products .product-card:active .product-price-area,
-html body #topupPage .category-products .product-card:focus .product-price-area,
-html body #topupPage .category-products .product-card.active .product-price-area,
-html body #topupPage .category-products .product-card.selected .product-price-area {
-  background:#aeb8c5!important;
-  border:0!important;
-  border-radius:0!important;
-}
-html body #topupPage #productCategories .category-products > .product-grid > .product-card:hover .product-price,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card:active .product-price,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card:focus .product-price,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card.active .product-price,
-html body #topupPage #productCategories .category-products > .product-grid > .product-card.selected .product-price,
-html body #topupPage .category-products .product-card:hover .product-price,
-html body #topupPage .category-products .product-card:active .product-price,
-html body #topupPage .category-products .product-card:focus .product-price,
-html body #topupPage .category-products .product-card.active .product-price,
-html body #topupPage .category-products .product-card.selected .product-price {
-  color:#ffe000!important;
-  -webkit-text-fill-color:#ffe000!important;
-  font-size:clamp(22px,6vw,29px)!important;
-}
-@media(max-width:420px) {
-  html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-price-area,
-  html body #topupPage .category-products .product-card .product-price-area {
-    flex-basis:84px!important;
-    height:84px!important;
-    min-height:84px!important;
-    padding:7px 4px!important;
-  }
-}
-</style>
-
-
 <!-- TOKOCV2 FINAL PRODUCT CARD STYLE — MATCH USER APPROVED REFERENCE -->
-<style id="tokocv2-approved-lavender-price-cards">
-  html body #topupPage #productCategories .category-products > .product-grid {
-    display:grid!important;
-    grid-template-columns:repeat(2,minmax(0,1fr))!important;
-    gap:10px!important;
-  }
-
-  html body #topupPage #productCategories .category-products > .product-grid > .product-card,
-  html body #topupPage .category-products .product-card {
-    box-sizing:border-box!important;
-    display:flex!important;
-    flex-direction:column!important;
-    align-items:stretch!important;
-    justify-content:flex-start!important;
-    height:170px!important;
-    min-height:170px!important;
-    max-height:170px!important;
-    padding:0!important;
-    gap:0!important;
-    overflow:hidden!important;
-    border:1px solid #e7e0ef!important;
-    border-radius:16px!important;
-    background:#fff!important;
-    box-shadow:0 1px 3px rgba(45,25,70,.06)!important;
-    transform:none!important;
-  }
-
-  html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-visual,
-  html body #topupPage .category-products .product-card .product-visual {
-    display:flex!important;
-    flex:0 0 38%!important;
-    width:100%!important;
-    min-height:0!important;
-    height:38%!important;
-    max-height:38%!important;
-    align-items:center!important;
-    justify-content:center!important;
-    box-sizing:border-box!important;
-    padding:7px 8px 0!important;
-    margin:0!important;
-  }
-
-  html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-visual img,
-  html body #topupPage .category-products .product-card .product-visual img {
-    display:block!important;
-    width:auto!important;
-    max-width:76%!important;
-    height:100%!important;
-    max-height:100%!important;
-    object-fit:contain!important;
-    margin:0 auto!important;
-  }
-
-  html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-name,
-  html body #topupPage .category-products .product-card .product-name {
-    display:flex!important;
-    flex:0 0 12%!important;
-    align-items:center!important;
-    justify-content:center!important;
-    width:100%!important;
-    min-height:0!important;
-    margin:0!important;
-    padding:0 7px!important;
-    box-sizing:border-box!important;
-    color:#211b2b!important;
-    font-size:clamp(10px,3.1vw,13px)!important;
-    font-weight:850!important;
-    line-height:1.15!important;
-    text-align:center!important;
-    overflow-wrap:anywhere!important;
-  }
-
-  html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-bonus,
-  html body #topupPage .category-products .product-card .product-bonus {
-    display:none!important;
-  }
-
-  html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-price-area,
-  html body #topupPage .category-products .product-card .product-price-area {
-    display:flex!important;
-    flex:0 0 50%!important;
-    width:100%!important;
-    min-width:100%!important;
-    max-width:100%!important;
-    height:50%!important;
-    min-height:0!important;
-    box-sizing:border-box!important;
-    margin:0!important;
-    padding:7px 5px!important;
-    border:0!important;
-    border-radius:0!important;
-    background:#eee4fb!important;
-    flex-direction:column!important;
-    align-items:center!important;
-    justify-content:center!important;
-    gap:3px!important;
-    text-align:center!important;
-    overflow:hidden!important;
-  }
-
-  html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-price-label,
-  html body #topupPage .category-products .product-card .product-price-label {
-    display:block!important;
-    margin:0!important;
-    padding:0!important;
-    color:#77717f!important;
-    -webkit-text-fill-color:#77717f!important;
-    font-size:clamp(11px,3.2vw,14px)!important;
-    line-height:1.1!important;
-    font-weight:650!important;
-  }
-
-  html body #topupPage #productCategories .category-products > .product-grid > .product-card .product-price,
-  html body #topupPage .category-products .product-card .product-price {
-    display:block!important;
-    width:100%!important;
-    margin:0!important;
-    padding:0!important;
-    color:#287b3b!important;
-    -webkit-text-fill-color:#287b3b!important;
-    font-size:clamp(15px,4.5vw,19px)!important;
-    line-height:1.08!important;
-    font-weight:850!important;
-    letter-spacing:-.2px!important;
-    text-align:center!important;
-    overflow-wrap:anywhere!important;
-  }
-
-  html body #topupPage #productCategories .category-products > .product-grid > .product-card.active,
-  html body #topupPage #productCategories .category-products > .product-grid > .product-card.selected,
-  html body #topupPage .category-products .product-card.active,
-  html body #topupPage .category-products .product-card.selected {
-    border:2px solid #a020f0!important;
-    box-shadow:0 2px 8px rgba(160,32,240,.14)!important;
-    background:#fff!important;
-  }
-
-  html body #topupPage #productCategories .category-products > .product-grid > .product-card:hover,
-  html body #topupPage .category-products .product-card:hover {
-    transform:none!important;
-    box-shadow:0 2px 8px rgba(45,25,70,.08)!important;
-  }
-
-  @media(max-width:380px) {
-    html body #topupPage #productCategories .category-products > .product-grid {
-      gap:9px!important;
-    }
-    html body #topupPage #productCategories .category-products > .product-grid > .product-card,
-    html body #topupPage .category-products .product-card {
-      height:166px!important;
-      min-height:166px!important;
-      max-height:166px!important;
-    }
-  }
-</style>
