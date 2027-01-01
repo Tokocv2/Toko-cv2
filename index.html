@@ -4080,6 +4080,96 @@ html body header.site-header .brand .tokocv2-header-logo{
   }
 </style>
 
+
+<style id="tokocv2-card-layout-hard-fix-20270101">
+/* Final fix is deliberately inside HEAD so the browser applies it before rendering. */
+html body #topupPage #productCategories .category-products .product-grid > .product-card,
+html body #topupPage #productCategories .category-products .product-grid .product-card {
+  position:relative!important;
+  box-sizing:border-box!important;
+  overflow:hidden!important;
+  padding:0!important;
+}
+
+/* Pin the lavender price panel to the card's exact left/right/bottom edges.
+   This removes the persistent white strip on the right and keeps the panel at half height. */
+html body #topupPage #productCategories .category-products .product-grid > .product-card > .product-price-area,
+html body #topupPage #productCategories .category-products .product-grid .product-card .product-price-area,
+html body #topupPage #productCategories .category-products .product-grid .product-card:hover .product-price-area,
+html body #topupPage #productCategories .category-products .product-grid .product-card:active .product-price-area,
+html body #topupPage #productCategories .category-products .product-grid .product-card:focus .product-price-area,
+html body #topupPage #productCategories .category-products .product-grid .product-card.active .product-price-area,
+html body #topupPage #productCategories .category-products .product-grid .product-card.selected .product-price-area {
+  position:absolute!important;
+  left:0!important;
+  right:0!important;
+  bottom:0!important;
+  top:auto!important;
+  display:flex!important;
+  width:auto!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:50%!important;
+  min-height:50%!important;
+  max-height:50%!important;
+  flex:0 0 50%!important;
+  box-sizing:border-box!important;
+  margin:0!important;
+  padding:7px 5px!important;
+  border:0!important;
+  border-radius:0 0 14px 14px!important;
+  background:#eee4fb!important;
+  background-color:#eee4fb!important;
+  background-image:none!important;
+  flex-direction:column!important;
+  align-items:center!important;
+  justify-content:center!important;
+  gap:3px!important;
+  overflow:hidden!important;
+}
+
+/* Prevent older yellow/large-font declarations from winning, including hover states. */
+html body #topupPage #productCategories .category-products .product-grid .product-card .product-price,
+html body #topupPage #productCategories .category-products .product-grid .product-card:hover .product-price,
+html body #topupPage #productCategories .category-products .product-grid .product-card:active .product-price,
+html body #topupPage #productCategories .category-products .product-grid .product-card:focus .product-price,
+html body #topupPage #productCategories .category-products .product-grid .product-card.active .product-price,
+html body #topupPage #productCategories .category-products .product-grid .product-card.selected .product-price {
+  display:block!important;
+  width:100%!important;
+  margin:0!important;
+  padding:0!important;
+  color:#287b3b!important;
+  -webkit-text-fill-color:#287b3b!important;
+  font-size:clamp(14px,3.8vw,17px)!important;
+  line-height:1.08!important;
+  font-weight:800!important;
+  letter-spacing:-.15px!important;
+  text-align:center!important;
+  text-shadow:none!important;
+  transform:none!important;
+}
+
+html body #topupPage #productCategories .category-products .product-grid .product-card .product-price-label,
+html body #topupPage #productCategories .category-products .product-grid .product-card:hover .product-price-label,
+html body #topupPage #productCategories .category-products .product-grid .product-card:active .product-price-label,
+html body #topupPage #productCategories .category-products .product-grid .product-card:focus .product-price-label,
+html body #topupPage #productCategories .category-products .product-grid .product-card.active .product-price-label,
+html body #topupPage #productCategories .category-products .product-grid .product-card.selected .product-price-label {
+  color:#77717f!important;
+  -webkit-text-fill-color:#77717f!important;
+  font-size:clamp(11px,3.1vw,13px)!important;
+  line-height:1.1!important;
+  font-weight:650!important;
+}
+
+html body #topupPage #productCategories .category-products .product-grid .product-card.active,
+html body #topupPage #productCategories .category-products .product-grid .product-card.selected {
+  border:2px solid #a020f0!important;
+  box-shadow:0 2px 8px rgba(160,32,240,.14)!important;
+}
+</style>
+
 </head>
 <body>
 
@@ -4314,7 +4404,7 @@ html body header.site-header .brand .tokocv2-header-logo{
 <button class="brand-product" onclick="openDigitalCategory('Paket Data','Indosat')" style="--brand-color:#ed1c24; --brand-tile-dark:#a11318; --brand-tile-deep:#720d11;" type="button"><span aria-label="Indosat / IM3" class="brand-logo data-indosat brand-indosat" data-brand-name="Indosat / IM3"><img alt="" decoding="async" loading="lazy" src="/assets/seo-media/1a1b63b26b380b452437.webp"/></span><b>Indosat / IM3</b></button>
 <button class="brand-product" onclick="openDigitalCategory('Paket Data','XL')" style="--brand-color:#0057b8; --brand-tile-dark:#003b7d; --brand-tile-deep:#002a58;" type="button"><span aria-label="XL" class="brand-logo data-xl brand-xl" data-brand-name="XL"><img alt="" decoding="async" loading="lazy" src="/assets/seo-media/4ddb74d6787ce8683901.webp"/></span><b>XL</b></button>
 <button class="brand-product" onclick="openDigitalCategory('Paket Data','AXIS')" style="--brand-color:#6b2c91; --brand-tile-dark:#491e63; --brand-tile-deep:#331546;" type="button"><span aria-label="AXIS" class="brand-logo data-axis brand-axis" data-brand-name="AXIS"><img alt="" decoding="async" loading="lazy" src="/assets/seo-media/218e6a4e996265d81979.webp"/></span><b>AXIS</b></button>
-<button class="brand-product" onclick="openDigitalCategory('Paket Data','Tri (3)')" style="--brand-color:#e6007e; --brand-tile-dark:#9c0056; --brand-tile-deep:#6e003c;" type="button"><span aria-label="Tri (3)" class="brand-logo tri brand-tri" data-brand-name="Tri (3)"><img alt="" decoding="async" loading="lazy" src="/assets/seo-media/2a874724bd1ffc697c45.webp"/></span><b>Tri (3)</b></button>
+<button class="brand-product" onclick="openDigitalCategory('Paket Data','Tri (3)')" style="--brand-color:#e6007e; --brand-tile-dark:#9c0056; --brand-tile-deep:#6e003c;" type="button"><span aria-label="Tri (3)" class="brand-logo tri brand-tri" data-brand-name="Tri (3)"><img alt="Logo Tri" decoding="async" loading="lazy" src="data:image/jpeg;base64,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" style="display:block;width:100%;height:100%;object-fit:contain;background:#fff"/></span><b>Tri (3)</b></button>
 <button class="brand-product" onclick="openDigitalCategory('Paket Data','Smartfren')" style="--brand-color:#e31837; --brand-tile-dark:#9a1025; --brand-tile-deep:#6d0c1a;" type="button"><span aria-label="Smartfren" class="brand-logo smartfren brand-smartfren" data-brand-name="Smartfren"><img alt="" decoding="async" loading="lazy" src="/assets/seo-media/c7a9824703fcf55ae1d0.webp"/></span><b>Smartfren</b></button>
 <button class="brand-product" onclick="openDigitalCategory('Paket Data','by.U')" style="--brand-color:#5b2ca0; --brand-tile-dark:#3e1e6d; --brand-tile-deep:#2c154d;" type="button"><span aria-label="by.U" class="brand-logo telkomsel brand-byu" data-brand-name="by.U"><img alt="" decoding="async" loading="lazy" src="/assets/seo-media/b5eb402d32d046ff491d.webp"/></span><b>by.U</b></button>
 <button class="brand-product" onclick="openDigitalCategory('Paket Data','Live.On')" style="--brand-color:#00a6ce; --brand-tile-dark:#00718c; --brand-tile-deep:#005063;" type="button"><span aria-label="Live.On" class="brand-logo xl brand-liveon" data-brand-name="Live.On"><img alt="" decoding="async" loading="lazy" src="/assets/seo-media/69e813af44b670c0efe4.webp"/></span><b>Live.On</b></button>
@@ -18053,99 +18143,3 @@ html body #topupPage .category-products .product-card.selected .product-price {
     }
   }
 </style>
-
-
-<style id="tokocv2-force-lavender-green-price-final">
-/* Final override: must win over legacy yellow/large-price rules and sticky mobile hover states. */
-html body #topupPage #productCategories .category-products .product-grid .product-card .product-price-area,
-html body #topupPage #productCategories .category-products .product-grid .product-card:hover .product-price-area,
-html body #topupPage #productCategories .category-products .product-grid .product-card:active .product-price-area,
-html body #topupPage #productCategories .category-products .product-grid .product-card:focus .product-price-area,
-html body #topupPage #productCategories .category-products .product-grid .product-card.active .product-price-area,
-html body #topupPage #productCategories .category-products .product-grid .product-card.selected .product-price-area {
-  background-color:#eee4fb!important;
-  background-image:none!important;
-  border:0!important;
-  border-radius:0!important;
-  flex:0 0 50%!important;
-  height:50%!important;
-  min-height:0!important;
-  max-height:50%!important;
-  box-sizing:border-box!important;
-  padding:7px 5px!important;
-  display:flex!important;
-  flex-direction:column!important;
-  align-items:center!important;
-  justify-content:center!important;
-  gap:3px!important;
-}
-
-html body #topupPage #productCategories .category-products .product-grid .product-card .product-price,
-html body #topupPage #productCategories .category-products .product-grid .product-card:hover .product-price,
-html body #topupPage #productCategories .category-products .product-grid .product-card:active .product-price,
-html body #topupPage #productCategories .category-products .product-grid .product-card:focus .product-price,
-html body #topupPage #productCategories .category-products .product-grid .product-card.active .product-price,
-html body #topupPage #productCategories .category-products .product-grid .product-card.selected .product-price,
-html body #topupPage .category-products .product-card .product-price {
-  color:#287b3b!important;
-  -webkit-text-fill-color:#287b3b!important;
-  font-family:inherit!important;
-  font-size:clamp(14px,3.8vw,17px)!important;
-  line-height:1.08!important;
-  font-weight:800!important;
-  letter-spacing:-.15px!important;
-  text-shadow:none!important;
-  transform:none!important;
-}
-
-html body #topupPage #productCategories .category-products .product-grid .product-card .product-price-label,
-html body #topupPage #productCategories .category-products .product-grid .product-card:hover .product-price-label,
-html body #topupPage #productCategories .category-products .product-grid .product-card:active .product-price-label,
-html body #topupPage #productCategories .category-products .product-grid .product-card:focus .product-price-label,
-html body #topupPage #productCategories .category-products .product-grid .product-card.active .product-price-label,
-html body #topupPage #productCategories .category-products .product-grid .product-card.selected .product-price-label {
-  color:#77717f!important;
-  -webkit-text-fill-color:#77717f!important;
-  font-size:clamp(11px,3.1vw,13px)!important;
-  line-height:1.1!important;
-  font-weight:650!important;
-}
-
-html body #topupPage #productCategories .category-products .product-grid .product-card.active,
-html body #topupPage #productCategories .category-products .product-grid .product-card.selected {
-  border:2px solid #a020f0!important;
-  box-shadow:0 2px 8px rgba(160,32,240,.14)!important;
-}
-</style>
-
-
-<style id="tokocv2-remove-price-panel-side-gap">
-/* Remove the narrow white gutters around the lavender price strip. */
-html body #topupPage #productCategories .category-products .product-grid .product-card .product-price-area,
-html body #topupPage #productCategories .category-products .product-grid .product-card:hover .product-price-area,
-html body #topupPage #productCategories .category-products .product-grid .product-card:active .product-price-area,
-html body #topupPage #productCategories .category-products .product-grid .product-card:focus .product-price-area,
-html body #topupPage #productCategories .category-products .product-grid .product-card.active .product-price-area,
-html body #topupPage #productCategories .category-products .product-grid .product-card.selected .product-price-area {
-  display:flex!important;
-  align-self:stretch!important;
-  width:calc(100% + 2px)!important;
-  min-width:calc(100% + 2px)!important;
-  max-width:none!important;
-  margin-left:-1px!important;
-  margin-right:-1px!important;
-  margin-top:0!important;
-  margin-bottom:-1px!important;
-  box-sizing:border-box!important;
-  border:0!important;
-  border-radius:0 0 14px 14px!important;
-  background:#eee4fb!important;
-  background-image:none!important;
-  overflow:hidden!important;
-}
-html body #topupPage #productCategories .category-products .product-grid .product-card {
-  padding:0!important;
-  overflow:hidden!important;
-}
-</style>
-
