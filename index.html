@@ -8414,9 +8414,38 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
   #tokocv2FloatingProduct .tfp-assist-field small{font-size:10px;line-height:1.35;color:#81788b}
 </style>
 
+
+<style id="tokocv2-floating-game-and-item-logos">
+  #tokocv2FloatingProduct .tfp-top{align-items:center!important;gap:10px!important}
+  #tokocv2FloatingProduct .tfp-identity{
+    flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    gap:5px;min-width:0;
+  }
+  #tokocv2FloatingProduct .tfp-game-logo{
+    display:block;width:37px;height:37px;object-fit:contain;border-radius:10px;
+    background:#f4efff;border:1px solid #eee6fb;padding:2px;box-sizing:border-box;
+  }
+  #tokocv2FloatingProduct .tfp-item-logo{
+    display:block;width:35px;height:35px;object-fit:contain;border-radius:9px;
+    background:#f8f5fc;padding:2px;box-sizing:border-box;
+  }
+  #tokocv2FloatingProduct .tfp-copy{flex:1 1 auto;min-width:0}
+  #tokocv2FloatingProduct .tfp-name{overflow-wrap:anywhere}
+  @media(max-width:380px){
+    #tokocv2FloatingProduct .tfp-identity{gap:3px}
+    #tokocv2FloatingProduct .tfp-game-logo{width:32px;height:32px}
+    #tokocv2FloatingProduct .tfp-item-logo{width:30px;height:30px}
+    #tokocv2FloatingProduct .tfp-top{gap:7px!important}
+  }
+</style>
+
 <section id="tokocv2FloatingProduct" aria-live="polite" aria-label="Ringkasan produk dan pilihan pembayaran">
   <div class="tfp-handle" id="tokocv2FloatingHandle" role="button" tabindex="0" aria-label="Ketuk atau geser ke bawah untuk menutup panel pembayaran" title="Ketuk atau geser ke bawah untuk menutup"></div>
   <div class="tfp-top">
+    <div class="tfp-identity" aria-label="Logo game dan ikon produk">
+      <img class="tfp-game-logo" id="tokocv2FloatingGameLogo" alt="Logo game" hidden/>
+      <img class="tfp-item-logo" id="tokocv2FloatingItemLogo" alt="Ikon produk yang dipilih" hidden/>
+    </div>
     <div class="tfp-copy">
       <span class="tfp-label">PRODUK DIPILIH</span>
       <span class="tfp-name" id="tokocv2FloatingProductName">Pilih produk</span>
@@ -8669,6 +8698,36 @@ body.tokocv2-has-floating-product{padding-bottom:150px}
     const price=card.querySelector('.product-price')?.textContent?.trim()||'';
     nameEl.textContent=name;
     priceEl.textContent=price;
+
+    // Sinkronkan logo game aktif dan ikon item dari kartu produk yang dipilih.
+    const gameLogoEl=document.getElementById('tokocv2FloatingGameLogo');
+    const itemLogoEl=document.getElementById('tokocv2FloatingItemLogo');
+    const activeGameLogo=document.getElementById('topupGameIcon');
+    const activeGameSrc=activeGameLogo?.currentSrc||activeGameLogo?.src||'';
+    const selectedItemImg=card.querySelector('.product-visual img, .product-image img, img');
+    const selectedItemSrc=selectedItemImg?.currentSrc||selectedItemImg?.src||'';
+
+    if(gameLogoEl){
+      if(activeGameSrc && !activeGameSrc.endsWith('/undefined')){
+        gameLogoEl.src=activeGameSrc;
+        gameLogoEl.alt=(document.getElementById('topupGameTitle')?.textContent?.trim()||'Logo game');
+        gameLogoEl.hidden=false;
+      }else{
+        gameLogoEl.removeAttribute('src');
+        gameLogoEl.hidden=true;
+      }
+    }
+    if(itemLogoEl){
+      if(selectedItemSrc && !selectedItemSrc.endsWith('/undefined')){
+        itemLogoEl.src=selectedItemSrc;
+        itemLogoEl.alt=name;
+        itemLogoEl.hidden=false;
+      }else{
+        itemLogoEl.removeAttribute('src');
+        itemLogoEl.hidden=true;
+      }
+    }
+
     refreshFloatingTargetAssist();
     setExpanded(false);
     const handle=document.getElementById('tokocv2FloatingHandle');
