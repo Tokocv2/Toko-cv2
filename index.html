@@ -16372,6 +16372,93 @@ html body #tokocv2FloatingProduct .tfp-expand-chevron{
   }, true);
 })();
 </script>
+
+<style id="tokocv2-touch-stable-price-panel-final">
+/* TOKOCV2: visual-only correction. Do not alter the original card dimensions. */
+
+/* Keep the price panel identical in every interaction state. */
+html body #topupPage #productCategories .category-products .product-grid .product-card .product-price-area,
+html body #topupPage #productCategories .category-products .product-grid .product-card:hover .product-price-area,
+html body #topupPage #productCategories .category-products .product-grid .product-card:active .product-price-area,
+html body #topupPage #productCategories .category-products .product-grid .product-card:focus .product-price-area,
+html body #topupPage #productCategories .category-products .product-grid .product-card:focus-visible .product-price-area,
+html body #topupPage #productCategories .category-products .product-grid .product-card.active .product-price-area,
+html body #topupPage #productCategories .category-products .product-grid .product-card.selected .product-price-area {
+  background:#eee4fb!important;
+  background-color:#eee4fb!important;
+  background-image:none!important;
+  color:inherit!important;
+  box-shadow:none!important;
+  filter:none!important;
+  transform:none!important;
+}
+
+/* Price label: muted grey, centered, compact. */
+html body #topupPage #productCategories .category-products .product-grid .product-card .product-price-label,
+html body #topupPage #productCategories .category-products .product-grid .product-card:hover .product-price-label,
+html body #topupPage #productCategories .category-products .product-grid .product-card:active .product-price-label,
+html body #topupPage #productCategories .category-products .product-grid .product-card:focus .product-price-label,
+html body #topupPage #productCategories .category-products .product-grid .product-card:focus-visible .product-price-label,
+html body #topupPage #productCategories .category-products .product-grid .product-card.active .product-price-label,
+html body #topupPage #productCategories .category-products .product-grid .product-card.selected .product-price-label {
+  color:#77717f!important;
+  -webkit-text-fill-color:#77717f!important;
+  font-size:clamp(12px,3.2vw,14px)!important;
+  font-weight:650!important;
+  line-height:1.15!important;
+  text-align:center!important;
+  margin:0!important;
+  padding:0!important;
+}
+
+/* Price: one consistent dark green and smaller type, never yellow/purple. */
+html body #topupPage #productCategories .category-products .product-grid .product-card .product-price,
+html body #topupPage #productCategories .category-products .product-grid .product-card:hover .product-price,
+html body #topupPage #productCategories .category-products .product-grid .product-card:active .product-price,
+html body #topupPage #productCategories .category-products .product-grid .product-card:focus .product-price,
+html body #topupPage #productCategories .category-products .product-grid .product-card:focus-visible .product-price,
+html body #topupPage #productCategories .category-products .product-grid .product-card.active .product-price,
+html body #topupPage #productCategories .category-products .product-grid .product-card.selected .product-price {
+  color:#287b3b!important;
+  -webkit-text-fill-color:#287b3b!important;
+  font-size:clamp(16px,4vw,18px)!important;
+  font-weight:800!important;
+  line-height:1.15!important;
+  letter-spacing:0!important;
+  text-align:center!important;
+  text-shadow:none!important;
+  transform:none!important;
+  margin:0!important;
+  padding:0!important;
+}
+
+/* Remove touch/hover motion and color flashes without changing selected state. */
+html body #topupPage #productCategories .category-products .product-grid .product-card,
+html body #topupPage #productCategories .category-products .product-grid .product-card:hover,
+html body #topupPage #productCategories .category-products .product-grid .product-card:active,
+html body #topupPage #productCategories .category-products .product-grid .product-card:focus,
+html body #topupPage #productCategories .category-products .product-grid .product-card:focus-visible {
+  transition:none!important;
+  animation:none!important;
+  transform:none!important;
+  filter:none!important;
+  -webkit-tap-highlight-color:transparent!important;
+}
+html body #topupPage #productCategories .category-products .product-grid .product-card:hover,
+html body #topupPage #productCategories .category-products .product-grid .product-card:active,
+html body #topupPage #productCategories .category-products .product-grid .product-card:focus,
+html body #topupPage #productCategories .category-products .product-grid .product-card:focus-visible {
+  background-color:#fff!important;
+  box-shadow:0 5px 13px rgba(0,0,0,.15)!important;
+  outline:none!important;
+}
+/* Only the actual selected product gets the purple selection outline. */
+html body #topupPage #productCategories .category-products .product-grid .product-card.active,
+html body #topupPage #productCategories .category-products .product-grid .product-card.selected {
+  border:2px solid #a020f0!important;
+}
+</style>
+
 </body>
 </html>
 <style id="tokocv2-banner-only-clean-final-20261204">
